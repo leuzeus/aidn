@@ -1,5 +1,23 @@
 # ADR-0025 — Typed host operations in the common process IR
 
+## Retained session closure to integration
+
+Integration resolves cycle provenance through the fixed historical reader for
+retained closure, checkpoint and delivery entries. Each journal is authenticated
+with its originating configuration before its result is used in the current
+subject. The current instance key cannot authenticate another instance's cycle.
+Identical accepted records shared by completion and promotion retain one entry
+in the status inventory; conflicting bodies with one ID refuse.
+
+Delivery entry/proof v2 admits only the characterized six-operation settled
+prefix after an accepted-close v2 continuation, with integration still READY.
+It pins the original instance, writer, checkpoint, finalizer, delivery and
+cycle selection, and requires the physical close event, canonical postimages
+and unchanged source chain. It does not replay the close hook, import an
+integration choice, alter old receipts or reconcile historical Native UNKNOWN.
+V1 retains its original recovery boundary. This is a technical continuation
+of the same business session and cycle, not a complete-run qualification.
+
 ## R05 evidence at the session final hook, 2026-11-24
 
 The session finalizer passes the accepted R05 objective completion through a

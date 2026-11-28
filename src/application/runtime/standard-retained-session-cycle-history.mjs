@@ -15,6 +15,15 @@ export async function readRetainedSessionCycleHistory({ configuration, environme
     && historical.instance.initial_parameters.entry_point.kind === 'retained_promotion');
   const promotion = await createRetainedPromotionSource({ configuration, environment, createAuthority })
     .readRecorded(historical.instance.initial_parameters.entry_point, { readValidation });
+  const history = reconcileRetainedSessionCycleHistory(source, promotion);
+  require(H(readAgentRunFile(ref.path, { sha256: ref.sha256 }).value) === H(execution));
+  return history;
+}
+// Both inputs are supplied by the fixed authenticated source readers above.
+// Identical records can occur twice when completion and promotion share one
+// original instance. Conflicting bodies for the same ID always refuse.
+export function reconcileRetainedSessionCycleHistory(source, promotion) {
+  const historical = source.checkpoint.historical;
   const entry = historical.records[0].results[0].output, selected = historical.records[1].results[0].output;
   require(H(entry.observations.continuation) === H(retainedPromotionContinuation(promotion.proof)));
   const { completed } = promotion, closed = completed.closed;
@@ -29,10 +38,14 @@ export async function readRetainedSessionCycleHistory({ configuration, environme
     && plan.record_plan_sha256 === H(promotion.promotion.plan) && plan.record_output_sha256 === H(promotion.promotion.output)
     && H(plan.request) === H(promotion.promotion.plan.request)
     && output.effect_status === 'confirmed' && output.facts.baseline_promotion_completed === true);
-  const records = [...completed.records, ...promotion.records, ...historical.records]
+  const candidates = [...completed.records, ...promotion.records, ...historical.records]
     .filter(row => ['cycle_close_finalize', 'baseline_promotion_record', 'baseline_promotion_finalize'].includes(row.intent.binding_ref));
-  require(new Set(records.map(row => row.operation_id)).size === records.length
-    && H(readAgentRunFile(ref.path, { sha256: ref.sha256 }).value) === H(execution));
+  const unique = new Map();
+  for (const record of candidates) {
+    require(!unique.has(record.operation_id) || H(unique.get(record.operation_id)) === H(record));
+    unique.set(record.operation_id, record);
+  }
+  const records = [...unique.values()];
   return { closed, terminal: completed.terminal,
     material_sha256: H({ delivery: source.proof, promotion: promotion.proof, completion: completed.proof, records }),
     records: records.map(record => ({ record, output: record.results[0].output })) };

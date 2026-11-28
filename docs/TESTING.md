@@ -1,5 +1,23 @@
 # Testing Guide
 
+## Integration after a retained session close
+
+Run `node tools/perf/verify-standard-retained-session-delivery-fixtures.mjs`.
+The completed-delivery v2 boundary checks the exact six settled operations and
+the real reducer's next integration decision. Altered source hashes, unfinished
+or UNKNOWN effects, foreign records, later events and caller-supplied choices
+refuse. Its closed proof preserves the accepted closure without granting an
+integration or repeating a close hook. V1 remains unchanged.
+
+Cycle-history fixtures check the original closure, terminal and promotion
+relationships. Completion and promotion may reference identical authenticated
+records from one original instance; conflicting bodies for one ID refuse.
+These synthetic cases do not authenticate a real historical key. The fixed
+host reader must separately verify each source with its original configuration,
+then observe the canonical CLOSED session, terminal owned cycle, exact physical
+close event and current Git postimages. Installed PostgreSQL continuation and
+GitHub delivery remain distinct pilot evidence.
+
 ## Session delivery routing across call scopes
 
 Run `node tools/perf/verify-standard-retained-session-closure-fixtures.mjs` and

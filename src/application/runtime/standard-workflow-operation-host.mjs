@@ -610,7 +610,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
   }
   const ordinaryIntegrationAuthority = processAuthority ? createStandardSessionBranchIntegrationAuthority({ targetRoot,
     readAcceptedOperation: acceptedForPromotion, readDeliverySource: readSessionDeliverySource,
-    readRetainedCycle: instance => instance.initial_parameters?.entry_point?.kind === 'retained_session_delivery'
+    readRetainedCycle: instance => ['retained_session_closure', 'retained_session_checkpoint', 'retained_session_delivery'].includes(instance.initial_parameters?.entry_point?.kind)
       ? processAuthority.readRetainedSessionCycleHistory(instance, retainedClosureOptions()) : null }) : null;
   const usesRetainedIntegration = instance => instance.initial_parameters?.entry_point?.kind === 'retained_session_integration'
     && !instance.events.some(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'session_branch_integration_decision');

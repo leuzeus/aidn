@@ -1544,9 +1544,20 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     return retained.alignment === null ? null : retainObjectiveAlignment(retained.alignment, input, verified);
   }
   async function readRetainedSessionCycleHistory(instance, { readValidation } = {}) {
-    const source = await readRetainedSessionDelivery(instance);
+    const readSource = async () => {
+      const kind = instance.initial_parameters?.entry_point?.kind;
+      if (kind === 'retained_session_delivery') return readRetainedSessionDelivery(instance);
+      if (kind === 'retained_session_checkpoint') {
+        const checkpoint = await readRetainedSessionCheckpoint(instance);
+        return { checkpoint, proof: { session_id: checkpoint.source.session_id, checkpoint_proof_sha256: shadowHash(checkpoint.proof) } };
+      }
+      if (kind !== 'retained_session_closure') fail('STANDARD_SESSION_INTEGRATION_HISTORY_CHANGED');
+      const historical = await readRetainedSessionClosure(instance);
+      return { checkpoint: { historical, instance }, proof: { session_id: historical.proof.session_id, closure_proof_sha256: shadowHash(historical.proof) } };
+    };
+    const source = await readSource();
     const history = await readSessionCycleHistory({ configuration, environment, createAuthority: createStandardProcessAuthority, source, readValidation });
-    if (shadowHash((await readRetainedSessionDelivery(instance)).proof) !== shadowHash(source.proof)) fail('STANDARD_SESSION_INTEGRATION_HISTORY_CHANGED');
+    if (shadowHash((await readSource()).proof) !== shadowHash(source.proof)) fail('STANDARD_SESSION_INTEGRATION_HISTORY_CHANGED');
     return history;
   }
   async function retainedPostMergeEntry(instance, parameters, options) {
