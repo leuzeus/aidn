@@ -1,5 +1,16 @@
 # CLI Surface Inventory
 
+The existing `runtime workflow-run` retained entry accepts
+`retained_post_merge` v2 with `boundary: authorized_merge_aligned`, the protected
+original configuration, its frozen instance digest, fetch ID and measurement
+ID. This explicit entry resumes only fresh R09 measurement and completion after
+an authorized merge; it supplies no new merge, fetch, synchronization or Human
+authorization. The source verifies accepted history, the settled Native owner,
+current provider binding and aligned Git tips before admission. An UNKNOWN
+without accepted reconciliation refuses. The original instance and its failed
+results remain unchanged. The v1 captured external merge entry stays supported.
+Existing preview/`--execute`/`--expect-plan` behavior is unchanged.
+
 `codex workflow-step --transaction --skills <known-skills> --json` prepares one
 bounded, read-only workflow observation. It selects grouped consultation,
 compact.v2, token-efficiency.v1 and transition history, with a 16 KiB target and

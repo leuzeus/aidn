@@ -22,7 +22,7 @@ import { shadowHash as H } from '../../src/core/workflow/shadow-json.mjs';
 import { assertRetainedMergeCaptureBoundary, assertRetainedMergeCaptureEntry, assertRetainedMergeCaptureProof, retainedMergeCaptureContinuation, retainedMergeCaptureSelection } from '../../src/core/workflow/standard-retained-merge-capture.mjs';
 import { controlReservationId, controlInboxId, controlDelivery } from '../../src/core/workflow/process-control-inbox.mjs';
 import { externalMergeQuestion } from '../../src/core/workflow/standard-pr-external-merge.mjs';
-import { assertRetainedPostMergeBoundary, assertRetainedPostMergeEntry, assertRetainedPostMergeProof, retainedPostMergeContinuation } from '../../src/core/workflow/standard-retained-post-merge.mjs';
+import { assertRetainedPostMergeBoundary, assertRetainedAlignedPostMergeBoundary, assertRetainedAlignedNativeBoundary, assertRetainedPostMergeEntry, assertRetainedPostMergeProof, retainedPostMergeContinuation } from '../../src/core/workflow/standard-retained-post-merge.mjs';
 const model=JSON.parse(fs.readFileSync(new URL('../../package/catalogs/process-models/aidn-standard.v1.json',import.meta.url)));
 const digest='a'.repeat(64),updateId='op_'+'b'.repeat(40);
 const entry={kind:'retained_external_merge',original_configuration:{path:'/protected/original.json',sha256:digest},update_operation_id:updateId};
@@ -247,6 +247,85 @@ await test('published R09 continuation starts with fresh measurement and no repe
   assert.deepEqual(validateJsonSchemaDefinition(schema,'#',{contractKind:'workflow-definition'}),[]);
  }
 });
+
+function alignedAuthorizedBoundary() {
+ const names=['workflow_entry_select','session_pr_update_push','session_pr_merge_consent','session_pr_merge_execute','session_pr_post_merge_fetch','session_pr_post_merge_measure'];
+ const bindings=[...names,'session_pr_post_merge_complete'];
+ const fixture={contract_version:'agentic-process-model.v2',model_id:'aligned-merge-fixture',revision:1,participants:[{id:'project'}],roles:[],policies:[],entry:'root',
+  nodes:[{id:'root',kind:'sequence',participant_ref:'project',children:[...names,'pr_post_merge_complete']},
+   ...bindings.map((binding,i)=>({id:i===names.length?'pr_post_merge_complete':binding,kind:'operation',participant_ref:'project',binding_ref:binding}))],
+  operation_pins:Object.fromEntries(standardWorkflowOperationBindings().filter(b=>bindings.includes(b.id)).map(b=>[b.id,H(b)])),
+  data_bindings:{contract_version:'process-data-bindings.v4',parameter_keys:['entry_point'],inputs:bindings.map((binding,i)=>({node_id:i===names.length?'pr_post_merge_complete':binding,fields:{}}))}};
+ let instance=createAgenticProcess({instanceId:'aligned-original',scopeId:'fixture',model:fixture,policyPins:{},parameters:{entry_point:{kind:'retained_session_pr_open'}}});
+ const records=[];
+ for(const[index,binding]of names.entries()) {
+  const observations=binding==='session_pr_post_merge_measure'?{reason_code:'STANDARD_PR_POST_MERGE_ALIGNED'}:
+   binding==='session_pr_merge_execute'?{merge:{confirmation:'observed'}}:binding==='session_pr_post_merge_fetch'?{fetch:{confirmation:'observed'}}:{};
+  const next=accept(instance,binding,index,{outcome:'completed',effect_status:'no_effect',observations}),record=next.record;
+  if(['session_pr_merge_execute','session_pr_post_merge_fetch'].includes(binding)) {
+   const unknown={outcome:'reconciliation_required',effect_status:'unknown',observations:{}},receipt={...record.results[0].receipt,
+    receipt_id:'unknown-'+index,outcome:unknown.outcome,effect_status:unknown.effect_status,output_sha256:H(unknown)};
+   instance=advanceAgenticProcess(instance,{event_id:'intent-'+index,kind:'operation_intent',occurrence_id:record.intent.occurrence_id,intent:record.intent});
+   instance=advanceAgenticProcess(instance,{event_id:'unknown-'+index,kind:'operation_result',occurrence_id:record.intent.occurrence_id,receipt});
+   instance=advanceAgenticProcess(instance,{event_id:'result-'+index,kind:'operation_result',occurrence_id:record.intent.occurrence_id,receipt:record.results[0].receipt});
+   record.results.unshift({output:unknown,receipt});
+  } else instance=next.instance;
+  records.push(record);
+ }
+ records.at(-1).preview.input={fetch_operation_id:records[4].operation_id};
+ return structuredClone({instance,records,entry:{kind:'retained_post_merge',version:2,boundary:'authorized_merge_aligned',original_configuration:entry.original_configuration,
+  original_instance_sha256:instance.instance_sha256,fetch_operation_id:records[4].operation_id,measurement_operation_id:records.at(-1).operation_id}});
+}
+await test('authorized aligned boundary preserves both UNKNOWN results and their accepted reconciliations',()=>{
+ const f=alignedAuthorizedBoundary(),before=H(f);assertRetainedAlignedPostMergeBoundary(f);assert.equal(H(f),before);
+ assert.equal(f.records[3].results.length,2);assert.equal(f.records[4].results.length,2);
+});
+for(const[name,change]of Object.entries({source:f=>f.entry.original_instance_sha256='b'.repeat(64),
+ entry:f=>f.instance.initial_parameters.entry_point.kind='retained_external_merge_capture',
+ unaccepted:f=>f.instance.events.splice(f.instance.events.findIndex(e=>e.kind==='operation_result'),1),
+ extra:f=>f.records.push(f.records[0]),foreign:f=>f.records[3].intent.instance_id='other',scope:f=>f.records[3].intent.scope_id='other',
+ unknown:f=>f.records[4].results.pop(),unknownOtherEffect:f=>f.records[2].results.push(f.records[2].results[0]),
+ wrongRecovery:f=>f.records[3].results.at(-1).output.observations.merge.confirmation='acknowledged',
+ retry:f=>f.records[4].results.push(f.records[4].results.at(-1)),dispatching:f=>f.records[3].phase='dispatching',
+ fetch:f=>f.entry.fetch_operation_id=updateId,measurement:f=>f.entry.measurement_operation_id=updateId,
+ diverged:f=>f.records.at(-1).results[0].output.observations.reason_code='STANDARD_PR_POST_MERGE_DIVERGED',
+ order:f=>f.records.reverse()})) await test('authorized aligned boundary refuses '+name,()=>{
+ const f=alignedAuthorizedBoundary();change(f);assert.throws(()=>assertRetainedAlignedPostMergeBoundary(f));
+});
+await test('v2 R09 entry starts at measurement with no new Human, Native or completed effect',()=>{
+ const f=alignedAuthorizedBoundary(),p={version:2,boundary:'authorized_merge_aligned',original_instance_id:'aligned-original',
+  original_instance_sha256:f.instance.instance_sha256,original_configuration_sha256:digest,lineage_sha256:digest,provider_sha256:digest,
+  session_id:'S001',update_operation_id:updateId,inherited_entry_receipt_sha256:digest,opening_operation_id:'op_'+'c'.repeat(40),opening_receipt_sha256:digest,
+  consent_operation_id:'op_'+'d'.repeat(40),consent_receipt_sha256:digest,merge_operation_id:f.records[3].operation_id,merge_receipt_sha256:digest,
+  fetch_operation_id:f.entry.fetch_operation_id,fetch_receipt_sha256:digest,measurement_operation_id:f.entry.measurement_operation_id,measurement_receipt_sha256:digest,native_journal_sha256:digest};
+ assertRetainedPostMergeProof(p);const params={...parameters,entry_point:f.entry};
+ let state=createAgenticProcess({instanceId:'aligned-successor',scopeId:'fixture',model,policyPins:agenticPolicyPins(model),parameters:params});
+ const selected=accept(state,'workflow_entry_select',0,selectStandardEntry(params,null,retainedPostMergeContinuation(p)));
+ assertStandardOperationOutput(selected.record.results[0].output);state=enter(selected.instance,[selected.record]);
+ const choice=accept(state,'session_pr_retained_merge_select',1,retainedMergeCaptureSelection(false,f.entry.fetch_operation_id));
+ state=enter(choice.instance,[selected.record,choice.record]);const cursor=inspectAgenticProcess(state);
+ assert.equal(cursor.occurrences.find(r=>r.occurrence_id===cursor.ready[0]).node_id,'pr_post_merge_measure');
+ assert.equal(state.events.filter(e=>e.kind==='operation_intent').length,2);assert(!state.events.some(e=>['control','assign'].includes(e.kind)));
+ for(const key of ['consent_receipt_sha256','native_journal_sha256','measurement_receipt_sha256']) {const changed={...p};delete changed[key];assert.throws(()=>assertRetainedPostMergeProof(changed));}
+ for(const kind of ['entry','proof']) {const schema=JSON.parse(fs.readFileSync(new URL('../../src/core/contracts/workflow-definition/standard-retained-post-merge-'+kind+'.v2.schema.json',import.meta.url)));
+  assert.deepEqual(validateJsonSchemaDefinition(schema,'#',{contractKind:'workflow-definition'}),[]);}
+});
+
+function alignedNative() {
+ const {instance}=alignedAuthorizedBoundary();
+ return {instance,journal:{instance_id:instance.instance_id,scope_id:instance.scope_id,model_sha256:instance.model_sha256,
+  allocations:[{phase:'closed',tree_closed:true,first_failure:null}]},checkpoint:{state:{parent_closed:true,
+  instance:{instance_id:instance.instance_id,scope_id:instance.scope_id,model_sha256:instance.model_sha256,events:instance.events.slice(0,2)}}}};
+}
+await test('retained Native checkpoint is a closed authenticated prefix, not an exact late-instance digest',()=>{
+ const f=alignedNative(),before=H(f);assertRetainedAlignedNativeBoundary(f);assert.equal(H(f),before);
+});
+for(const[name,change]of Object.entries({open:f=>f.journal.allocations[0].phase='open',tree:f=>f.journal.allocations[0].tree_closed=false,
+ failed:f=>f.journal.allocations[0].first_failure={code:'FAILED'},owner:f=>f.journal.instance_id='foreign',scope:f=>f.journal.scope_id='foreign',
+ model:f=>f.journal.model_sha256='b'.repeat(64),extra:f=>f.journal.allocations.push(f.journal.allocations[0]),
+ parent:f=>f.checkpoint.state.parent_closed=false,checkpointOwner:f=>f.checkpoint.state.instance.instance_id='foreign',
+ checkpointScope:f=>f.checkpoint.state.instance.scope_id='foreign',prefix:f=>f.checkpoint.state.instance.events.reverse()}))
+ await test('retained Native boundary refuses '+name,()=>{const f=alignedNative();change(f);assert.throws(()=>assertRetainedAlignedNativeBoundary(f));});
 
 function recordedDecisionBoundary() {
  const base=postMergeBoundary(),p={...proof,opening_operation_id:'op_'+'c'.repeat(40),opening_receipt_sha256:digest,

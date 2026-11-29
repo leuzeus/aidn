@@ -12,6 +12,7 @@ import { resolveProcessOperationInput } from '../../src/core/workflow/process-in
 import { standardWorkflowOperationBindings } from '../../src/application/runtime/standard-workflow-operations.mjs';
 import { validateJsonSchemaDefinition } from '../../src/core/contracts/json-schema-validator.mjs';
 import { shadowHash as H } from '../../src/core/workflow/shadow-json.mjs';
+import { admittedRetainedPrOpening } from '../../src/application/runtime/standard-retained-pr-opening-history.mjs';
 const digest='a'.repeat(64),openId='op_'+'b'.repeat(40),entryId='op_'+'c'.repeat(40);
 const entry={kind:'retained_session_pr_open',original_configuration:{path:'/protected/original.json',sha256:digest},open_operation_id:openId};
 const proof={original_instance_id:'original',original_instance_sha256:digest,original_configuration_sha256:digest,lineage_sha256:digest,
@@ -80,4 +81,35 @@ await test('new contracts remain closed and supported',()=>{
   const schema=JSON.parse(fs.readFileSync(new URL('../../src/core/contracts/workflow-definition/'+name+'.schema.json',import.meta.url)));assert.deepEqual(validateJsonSchemaDefinition(schema,'#',{contractKind:'workflow-definition'}),[]);
  }
 });
-console.log(JSON.stringify({status:'PASS',checks,historical_reader:'NOT_RUN',actual_pr_record:'NOT_RUN',native_calls:0,p0:false}));
+function historicalOpening() {
+ const source=fixture(), current={instance_id:'current',initial_parameters:{entry_point:entry},events:[]};
+ const continuation={source_instance_id:source.instance.instance_id,source_instance_sha256:H(source.instance),open_operation_id:openId};
+ const rows=['workflow_entry_select','session_pr_merge_execute','session_pr_post_merge_fetch','session_pr_post_merge_measure'].map((binding,index)=>{
+  const id='op_'+String(index+1).repeat(40),intent={operation_id:id,binding_ref:binding,instance_id:'current'};
+  const output={outcome:'completed',effect_status:'no_effect',observations:index?{}:{entry_point:'retained_session_pr_open',continuation}};
+  const receipt={operation_id:id,output_sha256:H(output)};
+  const record={operation_id:id,intent,results:[{output,receipt}]};
+  current.events.push({kind:'operation_intent',intent:structuredClone(intent)},{kind:'operation_result',receipt:structuredClone(receipt)});return {record,output};
+ });
+ const owner={instance:source.instance}, opening={record:source.records.at(-1),output:source.records.at(-1).results[0].output};
+ const history={owners:new Map([['original',owner]]),lineage:[{instance_id:'original',configuration_ref:entry.original_configuration}],
+  accepted:(id,binding)=>{assert.equal(id,openId);assert.equal(binding,'session_pr_open');return opening;}};
+ return {instance:current,selected:rows[0],history,rows,readCurrent:(_state,id,binding)=>{const row=rows.find(r=>r.record.operation_id===id);assert.equal(row.record.intent.binding_ref,binding);return row;}};
+}
+await test('historical opening requires its accepted entry and strict current receipt order',()=>{
+ const f=historicalOpening(),before=H(f.instance),source=admittedRetainedPrOpening(f);
+ assert.equal(source.opening.record.operation_id,openId);
+ assert.equal(source.assertOrder(f.instance,[openId,...f.rows.slice(1).map(r=>r.record.operation_id)]),true);
+ assert.equal(H(f.instance),before);
+});
+for(const[name,change]of Object.entries({source:f=>f.selected.output.observations.continuation.source_instance_id='foreign',
+ version:f=>f.selected.output.observations.continuation.source_instance_sha256='b'.repeat(64),
+ opening:f=>f.selected.output.observations.continuation.open_operation_id=entryId,
+ configuration:f=>f.history.lineage[0].configuration_ref={...entry.original_configuration,sha256:'b'.repeat(64)},
+ entry:f=>f.selected.record.intent.instance_id='foreign',unaccepted:f=>f.instance.events.splice(1,1),
+ order:f=>{const event=f.instance.events.splice(3,1)[0];f.instance.events.push(event);},
+ receipt:f=>f.rows[2].record.results[0].receipt.output_sha256='b'.repeat(64)}))
+ await test('historical opening refuses '+name,()=>{
+  const f=historicalOpening();change(f);assert.throws(()=>admittedRetainedPrOpening(f).assertOrder(f.instance,[openId,...f.rows.slice(1).map(r=>r.record.operation_id)]));
+ });
+console.log(JSON.stringify({status:'PASS',checks,historical_reader:'FIXTURE_ONLY',actual_pr_record:'NOT_RUN',native_calls:0,p0:false}));

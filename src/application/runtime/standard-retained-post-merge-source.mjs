@@ -7,6 +7,7 @@ import { assertRetainedPostMergeEntry, assertRetainedPostMergeProof, assertRetai
 import { readAgentRunFile } from './agent-run-configuration-service.mjs';
 import { readRetainedPrHistory } from './standard-retained-pr-history.mjs';
 import { createRetainedMergeCaptureSource } from './standard-retained-merge-capture-source.mjs';
+import { createRetainedAlignedPostMergeSource } from './standard-retained-aligned-post-merge-source.mjs';
 import { createStandardWorkflowArtifacts } from './standard-workflow-artifacts.mjs';
 import { createStandardHumanDecisions } from './standard-workflow-human-decisions.mjs';
 import { createPretriageMergeSource } from './standard-session-pr-pretriage-merge.mjs';
@@ -15,6 +16,7 @@ import { postMergeSessionSource, assertPostMergeSessionLink, readPrOpeningLocato
 const require = (ok, code = 'STANDARD_RETAINED_POST_MERGE_SOURCE_CHANGED') => { if (!ok) throw Object.assign(Error(code), { code }); };
 
 export function createRetainedPostMergeSource({ configuration, environment, createAuthority }) {
+  const aligned = createRetainedAlignedPostMergeSource({ configuration, environment });
   const artifacts = createStandardWorkflowArtifacts({ targetRoot: configuration.target_root, env: environment });
   const options = { targetRoot: artifacts.root, stateMode: artifacts.describe().state_mode, env: environment };
   const inbox = createProcessDecisionInboxStore(options);
@@ -27,6 +29,7 @@ export function createRetainedPostMergeSource({ configuration, environment, crea
   }
   function capture(entry) {
     assertRetainedPostMergeEntry(entry);
+    if (entry.version === 2) return aligned.readRecorded(entry);
     const history = readRetainedPrHistory({ configuration, environment, originalConfiguration: entry.original_configuration });
     const owner = history.owners.values().next().value, { execution, instance, records } = owner;
     require(H(execution.criteria) === H(configuration.criteria) && H(execution.authorities) === H(configuration.authorities)
@@ -84,6 +87,7 @@ export function createRetainedPostMergeSource({ configuration, environment, crea
       } };
   }
   async function inspect(entry, { signal } = {}) {
+    if (entry?.version === 2) return aligned.inspect(entry, { signal });
     require(!signal?.aborted && !artifacts.ownerPending(), 'STANDARD_RETAINED_POST_MERGE_OWNER_UNSETTLED');
     const before = capture(entry);
     await before.human.verifyCaptured(before.disposition, signal, { historical: true, acknowledged: true });
