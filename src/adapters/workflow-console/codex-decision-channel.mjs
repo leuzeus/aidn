@@ -106,6 +106,7 @@ export function codexDecisionForm(offer, allowedChoices = offer.question.choices
   const proposalForm = q.contract_version === "standard-baseline-promotion-question.v1" && view.proposal !== null;
   const sessionClosureForm = view.session_report !== null;
   const integrationForm = q.contract_version === "standard-session-branch-integration-question.v1";
+  const mergeForm = /^standard-pr-merge-consent-question\.v[12]$/.test(q.contract_version);
   function field(name, spec, chain, title, optional) {
     if (Object.hasOwn(spec, "const")) return () => spec.const;
     const schema = (spec.oneOf ?? spec.anyOf)?.find(s => s.type !== "null") ?? spec;
@@ -135,12 +136,12 @@ export function codexDecisionForm(offer, allowedChoices = offer.question.choices
   }
   for (const [name, spec] of Object.entries(offer.fields)) {
     if (name === "cycle_sha256") continue;
-    if (name === "rationale" && integrationForm) {
+    if (name === "rationale" && (integrationForm || mergeForm)) {
       const read = field(name, { ...spec, minLength: 0 }, name, "Commentaire (facultatif)", true);
       // Preserve the legacy non-empty field with a factual choice observation,
       // never an invented personal reason. The reply itself remains required.
       readers.push([name, (data, choice) => read(data)
-        || "Choix exprimé dans le formulaire Codex sur l’intégration présentée : " + codexChoiceLabel(choice) + "."]);
+        || "Choix exprimé dans le formulaire Codex sur " + (mergeForm ? "la fusion présentée" : "l’intégration présentée") + " : " + codexChoiceLabel(choice) + "."]);
       continue;
     }
     if (name === "rationale" && (nominalClosure || proposalForm || sessionClosureForm)) {
