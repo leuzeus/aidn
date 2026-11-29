@@ -1130,7 +1130,7 @@ a fresh provider event, then follows the existing external-merge incident
 disposition and R09 suffix. It does not replay delivery or establish nominal
 R08 review/merge qualification. Historical instances and receipts stay intact.
 
-`retained_session_pr_open` continues the exact settled five-operation prefix
+`retained_session_pr_open` v1 continues the exact settled five-operation prefix
 of a retained-integration instance through the existing opened PR. Supply the
 protected `original_configuration` path/hash and `open_operation_id`. Admission
 authenticates the original authorities, conserved integration choice, physical
@@ -1140,6 +1140,17 @@ another PR. Original journals remain immutable. Public PR record input v2 is
 empty; the fixed host selects the accepted current opening or this admitted
 historical opening. Internal v1 plans retain explicit references. No Native
 budget, review verdict or consent to merge is implied.
+
+Its v2 entry adds `version: 2`,
+`boundary: "pr_open_after_automatic_delivery"` and the exact
+`original_instance_sha256`. It accepts only the seven settled operations of a
+retained-delivery v3 origin: entry, delivery checkpoint, completed-cycle
+selection, automatic integration, admission, push and PR opening. Admission
+authenticates the accepted COMMITTING close and its integration authorization
+instead of requiring another Human choice. The real reducer must be ready only
+for PR recording; Native work, an unsettled effect or an extra operation refuses.
+Current canonical/provider and physical postconditions remain mandatory. The
+successor enters the same PR record step without repeating completed effects.
 
 The existing STANDARD workflow-run configuration also accepts the explicit
 parameters.entry_point kind retained_post_merge, with a protected hashed
