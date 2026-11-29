@@ -79,6 +79,7 @@ import { createStandardSessionPrOpen } from "./standard-session-pr-open.mjs";
 import { createStandardSessionPush } from "./standard-session-push.mjs";
 import { createStandardSessionPrAdmission } from "./standard-session-pr-admission.mjs";
 import { readSessionPrRecordHistory } from "./standard-session-pr-record-history.mjs";
+import { readRetainedPrOpeningHistory } from './standard-retained-pr-opening-history.mjs';
 import { createStandardSessionClosureAuthority } from "./standard-session-closure-authority.mjs";
 import { createStandardSessionClosureReview } from "./standard-session-closure-review.mjs";
 import { createStandardSessionCloseRecord } from "./standard-session-close-record.mjs";
@@ -897,11 +898,18 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     verifyFreshDecision: (record, signal) => human.verifyCaptured(record, signal, { acknowledged: true }) });
   const retainedPostMerge = instance => ['retained_post_merge','retained_post_merge_decision'].includes(instance.initial_parameters?.entry_point?.kind)
     ? processAuthority.readRetainedPostMerge(instance) : null;
+  const retainedOpening = instance => {
+    if (instance.initial_parameters?.entry_point?.kind !== 'retained_session_pr_open') return null;
+    const selected = instance.events.find(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'workflow_entry_select');
+    return readRetainedPrOpeningHistory({ configuration: reconciliationConfiguration, environment, instance,
+      selected: acceptedForPromotion(instance, selected?.intent.operation_id, 'workflow_entry_select'), readCurrent: acceptedForPromotion });
+  };
   const postMergePorts = { ...acceptedReviewPorts,
     reviewPort: processAuthority?.postMergeReviewPort?.(sessionReviewPort) ?? sessionReviewPort,
-    readRetainedOpening: instance => retainedPostMerge(instance)?.opening ?? null,
+    readRetainedOpening: instance => retainedPostMerge(instance)?.opening ?? retainedOpening(instance)?.opening ?? null,
     readRetainedFetch: (instance, input) => retainedPostMerge(instance)?.alignmentSource(input) ?? null,
-    assertRetainedOrder: (instance, ids) => retainedPostMerge(instance)?.assertOrder(instance, ids) ?? false };
+    assertRetainedOrder: (instance, ids) => retainedPostMerge(instance)?.assertOrder(instance, ids)
+      ?? retainedOpening(instance)?.assertOrder(instance, ids) ?? false };
   const postMerge = createStandardSessionPrPostMergeFetch(postMergePorts);
   const postMergeScope = () => postMergeProjectScope(targetRoot);
   const postMergeDecision = createStandardPostMergeDecision({ ...postMergePorts, artifacts, postMerge, scopeSha: postMergeScope, now });

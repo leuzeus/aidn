@@ -1,5 +1,30 @@
 # Testing Guide
 
+## Completion after an inherited PR opening
+
+Run the retained session PR opening and retained external merge fixtures. The
+historical opening reader authenticates the accepted entry and its exact source
+instance, configuration and opening receipt. It preserves each historical
+signer and requires accepted entry, merge, fetch and measurement order. A fresh
+provider binding remains required for current operations; historical admission
+does not rebind an old provider manifest to its current bytes.
+
+The separate `retained_post_merge` v2 boundary covers an authorized merge whose
+fetch and zero-divergence measurement have already completed. It pins the frozen
+origin and every accepted receipt. Only merge and fetch may retain two results:
+an original UNKNOWN followed by the accepted observational reconciliation on the
+same occurrence. Other unsettled effects refuse. The original Native journal
+must be authenticated, closed and linked to its unchanged checkpoint prefix.
+The successor performs a fresh measurement and completion, without repeating
+merge, fetch, source synchronization, a Human decision or Native work. The v1
+captured external merge boundary keeps its existing strict contract.
+
+Fixtures prove contract, ordering and reducer behavior with synthetic receipts.
+Separately qualify real signed lineage, consent, closed Native checkpoint and
+fresh Git/provider alignment, then the installed public continuation. Keep the
+original instance immutable and report assisted physical recovery separately
+from a nominal full run. Neither a prototype nor fixture PASS establishes P0.
+
 ## PR recording across authenticated session-close history
 
 Run `node tools/perf/verify-standard-retained-session-pr-open-fixtures.mjs`.
