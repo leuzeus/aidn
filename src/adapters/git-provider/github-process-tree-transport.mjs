@@ -56,11 +56,11 @@ export function createGithubProcessTreeTransport({ executable, helper, cwd, prof
       coverage_basis: 'commands_started_by_this_fixed_transport', snapshot_only: true,
       complete_resource_closure: false, permits_effects: false, permits_handoff: false, written: false });
   }
-  async function run(command, args, options) {
+  async function execute(command, args, options, preparationMs = 0) {
     const started = performance.now(), { signal, timeout, maxBuffer, input, env, beforeResume } = options ?? {};
     if (signal?.aborted) throw error('GITHUB_OBSERVATION_ABORTED');
     const commandCwd = typeof options?.cwd === 'string' ? workingRoots.find(value => physicalKey(options.cwd) === physicalKey(value)) : null;
-    if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 86400000
+    if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout + preparationMs > 86400000
       || !Number.isSafeInteger(maxBuffer) || maxBuffer < 1 || maxBuffer > 1073741824
       || !Array.isArray(args) || args.some(value => typeof value !== 'string' || value.includes('\0'))
       || typeof command !== 'string' || physicalKey(command) !== physicalKey(binary.path)
@@ -72,10 +72,11 @@ export function createGithubProcessTreeTransport({ executable, helper, cwd, prof
       throw error('GITHUB_OBSERVATION_TRANSPORT_INVALID');
     assertPins();
     const id = 'github.' + randomUUID(), deadline = new AbortController();
-    // This is the caller's original per-command budget, including preparation.
-    // The controller's timeoutSignal can only shorten its finite request.
-    const remaining = () => Math.floor(timeout - (performance.now() - started));
-    const timer = setTimeout(() => deadline.abort(), Math.max(1, remaining()));
+    // Ordinary commands retain their original inclusive budget. The fixed
+    // mutation profile separately bounds preflight and command execution;
+    // its absolute combined deadline can never be extended at resume.
+    const remaining = () => Math.floor(timeout + preparationMs - (performance.now() - started));
+    let timer = setTimeout(() => deadline.abort(), Math.max(1, remaining()));
     let resumed = false, mayHaveResumed = false, invoked = false, proof = null, firstError = null, output = [], outputBytes = 0;
     const check = () => {
       if (signal?.aborted) throw error('GITHUB_OBSERVATION_ABORTED', resumed);
@@ -84,7 +85,8 @@ export function createGithubProcessTreeTransport({ executable, helper, cwd, prof
     };
     revision++;
     active.set(id, { command_id: id, command_sha256: H({ executable: binary, cwd: commandCwd, args,
-      input_sha256: createHash('sha256').update(input ?? '').digest('hex') }),
+      input_sha256: createHash('sha256').update(input ?? '').digest('hex'),
+      ...(preparationMs ? { preparation_budget_ms: preparationMs, execution_budget_ms: timeout } : {}) }),
       phase: 'preparing', pid: null, job_name: null });
     try {
       check();
@@ -96,7 +98,15 @@ export function createGithubProcessTreeTransport({ executable, helper, cwd, prof
         const row = active.get(id);
         if (event.type === 'prepared') {
           Object.assign(row, { phase: 'prepared', pid: event.pid, job_name: event.job_name });
-          try { check(); await beforeResume?.(remaining()); check(); mayHaveResumed = true; }
+          try {
+            check(); await beforeResume?.(Math.min(timeout, remaining())); check();
+            if (preparationMs) {
+              if (performance.now() - started >= preparationMs) throw error('GITHUB_OBSERVATION_TIMEOUT');
+              clearTimeout(timer);
+              timer = setTimeout(() => deadline.abort(), Math.max(1, Math.min(timeout, remaining())));
+            }
+            mayHaveResumed = true;
+          }
           catch (cause) {
             firstError = error(/^[A-Z][A-Z0-9_]{0,127}$/.test(cause?.code ?? '') ? cause.code : 'GITHUB_OBSERVATION_PERMISSION_CHANGED');
             throw firstError;
@@ -133,7 +143,11 @@ export function createGithubProcessTreeTransport({ executable, helper, cwd, prof
       throw error('GITHUB_OBSERVATION_TREE_CLOSURE_UNCONFIRMED', mayHaveResumed);
     } finally { clearTimeout(timer); active.delete(id); revision++; output = []; }
   }
-  return Object.freeze({ run, observeResources, assertCurrent(snapshot) {
+  const run = (command, args, options) => execute(command, args, options);
+  // Only the fixed provider host selects this profile; workflow JSON cannot.
+  // Five minutes is the existing R08 qualification observation limit.
+  const runPreparedMutation = (command, args, options) => execute(command, args, options, 300000);
+  return Object.freeze({ run, runPreparedMutation, observeResources, assertCurrent(snapshot) {
     if (H(snapshot) !== H(observeResources())) throw error('GITHUB_OBSERVATION_TREE_SNAPSHOT_CHANGED');
   } });
 }

@@ -91,6 +91,30 @@ try {
       options({ timeout: 4000, beforeResume() { permissionEntered = true; return permission; } })), { code: 'GITHUB_OBSERVATION_TIMEOUT', effect_status: 'no_effect' });
     releasePermission(); await new Promise(resolve => setImmediate(resolve));
     check('caller deadline includes a pending permission callback and prevents late resume', permissionEntered && !fs.existsSync(denied));
+    const preparedTransport = make(), preparedEffect = path.join(owned, 'prepared-effect');
+    const preparedResult = await preparedTransport.runPreparedMutation(process.execPath,
+      ['-e', 'require("node:fs").writeFileSync(process.argv[1],"allowed");process.stdout.write("prepared")', preparedEffect],
+      options({ timeout: 2000, beforeResume: () => new Promise(resolve => setTimeout(resolve, 2200)) }));
+    check('prepared mutation completes after a preflight longer than its command budget', preparedResult.status === 0
+      && preparedResult.stdout === 'prepared' && fs.readFileSync(preparedEffect, 'utf8') === 'allowed');
+    fs.unlinkSync(preparedEffect);
+    const preparedAbort = new AbortController(); let releasePrepared;
+    const pendingPrepared = new Promise(resolve => { releasePrepared = resolve; });
+    await assert.rejects(preparedTransport.runPreparedMutation(process.execPath,
+      ['-e', 'require("node:fs").writeFileSync(process.argv[1],"bad")', preparedEffect],
+      options({ timeout: 2000, signal: preparedAbort.signal, beforeResume() {
+        setTimeout(() => preparedAbort.abort(), 20); return pendingPrepared;
+      } })), { code: 'GITHUB_OBSERVATION_ABORTED', effect_status: 'no_effect' });
+    releasePrepared(); await new Promise(resolve => setImmediate(resolve));
+    check('cancellation during prepared preflight prevents late effect', !fs.existsSync(preparedEffect));
+    await assert.rejects(preparedTransport.runPreparedMutation(process.execPath,
+      ['-e', 'require("node:fs").writeFileSync(process.argv[1],"started");setInterval(()=>{},1000)', preparedEffect],
+      options({ timeout: 1000 })), { code: 'GITHUB_OBSERVATION_TIMEOUT', effect_status: 'unknown' });
+    const preparedFinal = preparedTransport.observeResources();
+    check('prepared command keeps its execution deadline and confirms all three Job closures', fs.existsSync(preparedEffect)
+      && preparedFinal.active_commands.length === 0 && preparedFinal.unconfirmed_commands === 0
+      && preparedFinal.confirmed_closed_commands === 3 && preparedFinal.recent_closures.every(row => row.termination_proof.active_processes === 0));
+    fs.unlinkSync(preparedEffect);
     await assert.rejects(transport.run(process.execPath, ['-e', 'process.stdout.write("x".repeat(10000));setInterval(()=>{},1000)'],
       options({ maxBuffer: 64 })), { code: 'GITHUB_OBSERVATION_BUFFER_LIMIT' });
     checks.push('combined output budget closes the owned tree');
