@@ -6,6 +6,13 @@ import { shadowHash } from "../../core/workflow/shadow-json.mjs";
 // their separately retained build-lock/installed-version pins. npm distributions
 // exclude package-lock.json; direct code pins must use distributed assets only.
 const files = [
+  'src/application/runtime/standard-pending-session-integration-source.mjs',
+  'src/core/workflow/standard-pending-session-integration.mjs',
+  ...['entry', 'proof'].map(kind => `src/core/contracts/workflow-definition/standard-retained-session-delivery-${kind}.v3.schema.json`),
+  'src/application/runtime/standard-session-branch-integration-automatic.mjs',
+  'src/core/contracts/workflow-definition/standard-session-branch-integrate-input.v3.schema.json',
+  'src/core/contracts/workflow-definition/standard-session-branch-integrate-plan.v2.schema.json',
+  'src/core/contracts/workflow-definition/standard-session-branch-integrate-output.v2.schema.json',
   'src/application/runtime/standard-retained-session-delivery-source.mjs',
   'src/application/runtime/standard-retained-session-cycle-history.mjs',
   'src/core/workflow/standard-retained-session-delivery.mjs',

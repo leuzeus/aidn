@@ -7,6 +7,8 @@ import { checkShadowJson, shadowHash } from '../../core/workflow/shadow-json.mjs
 import { validateJsonSchema } from '../../core/contracts/json-schema-validator.mjs';
 import inputSchema from '../../core/contracts/workflow-definition/standard-session-pr-admission-input.v1.schema.json' with { type: 'json' };
 import outputSchema from '../../core/contracts/workflow-definition/standard-session-pr-admission-output.v1.schema.json' with { type: 'json' };
+import integrationPlan from '../../core/contracts/workflow-definition/standard-session-branch-integrate-plan.v2.schema.json' with { type: 'json' };
+import integrationOutput from '../../core/contracts/workflow-definition/standard-session-branch-integrate-output.v2.schema.json' with { type: 'json' };
 const fail = code => { throw Object.assign(Error(code), { code }); };
 const valid = (value, schema) => !checkShadowJson(value) && !validateJsonSchema(value, schema, '$', { contractKind: 'workflow-definition' }).length;
 // A fresh read-only re-anchor on the integrated session branch. It observes the
@@ -18,9 +20,21 @@ export function createStandardSessionPrAdmission({ targetRoot, readIntegration }
   async function source(instance, input) {
     if (!valid(input, inputSchema)) fail('STANDARD_SESSION_PR_INPUT_INVALID');
     const accepted = await readIntegration(instance, input), plan = accepted?.plan;
+    if (!plan || !accepted.output) fail('STANDARD_SESSION_PR_INTEGRATION_REQUIRED');
+    const automatic = plan?.contract_version === 'standard-session-branch-integrate-plan.v2';
+    const authorized = automatic ? valid(plan, integrationPlan) && valid(accepted.output, integrationOutput)
+      && accepted.output.observations.authorization?.kind === 'accepted-session-closure'
+      && shadowHash(accepted.output.observations.authorization) === shadowHash(plan.authorization)
+      && plan.authorization.scope_sha256 === shadowHash(plan.review)
+      && plan.input.delivery_operation_id === plan.review.delivery_operation_id && plan.input.closure_operation_id === plan.review.closure_operation_id
+      : accepted?.output?.observations?.decision_operation_id === plan?.input?.decision_operation_id
+        && (accepted?.output?.contract_version === 'standard-session-branch-integrate-output.v1'
+          || accepted?.output?.observations?.authorization?.kind === 'human-decision'
+            && accepted.output.observations.authorization.source_operation_id === plan?.input.decision_operation_id
+            && accepted.output.observations.authorization.source_sha256 === plan?.decision_source_sha256);
     if (accepted?.integration_operation_id !== input.integration_operation_id || accepted.output?.outcome !== 'completed'
       || accepted.output.effect_status !== 'confirmed' || accepted.output.facts.session_branch_integrated !== true
-      || accepted.output.observations.decision_operation_id !== plan?.input.decision_operation_id
+      || !authorized
       || plan.operation_ref !== 'session_branch_integrate' || !/^[a-f0-9]{64}$/.test(accepted.plan_sha256 ?? '')
       || shadowHash(plan) !== accepted.plan_sha256) fail('STANDARD_SESSION_PR_INTEGRATION_REQUIRED');
     const git = createLocalWorkflowBranchIntegration({ targetRoot: root });

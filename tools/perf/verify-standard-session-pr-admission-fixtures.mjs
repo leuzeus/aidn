@@ -8,11 +8,13 @@ import { createFreshStandardWorkflowFixture } from './standard-workflow-fixture-
 import { createStandardWorkflowOperations } from '../../src/application/runtime/standard-workflow-operations.mjs';
 import { createStandardWorkflowArtifacts } from '../../src/application/runtime/standard-workflow-artifacts.mjs';
 import { createStandardSessionBranchIntegration } from '../../src/application/runtime/standard-session-branch-integration.mjs';
+import { createAutomaticSessionBranchIntegration } from '../../src/application/runtime/standard-session-branch-integration-automatic.mjs';
 import { createStandardSessionPrAdmission } from '../../src/application/runtime/standard-session-pr-admission.mjs';
 import { assertStandardOperationOutput } from '../../src/core/workflow/standard-operation-contracts.mjs';
 import { validateJsonSchemaDefinition } from '../../src/core/contracts/json-schema-validator.mjs';
 import { shadowHash } from '../../src/core/workflow/shadow-json.mjs';
 const mode = process.argv.find(v => v.startsWith('--mode='))?.slice(7) ?? 'dual';
+const automatic = process.argv.includes('--automatic');
 if (!['dual', 'db-only'].includes(mode)) throw Error('FIXTURE_MODE_INVALID');
 const H = 'a'.repeat(64), op = x => 'op_' + x.repeat(40), owned = [], temporary = fs.realpathSync(os.tmpdir());
 const git = (root, ...args) => execFileSync('git', ['-C', root, '-c', 'core.hooksPath=NUL', ...args], { encoding: 'utf8', windowsHide: true, stdio: 'pipe' }).trim();
@@ -64,11 +66,14 @@ try {
   const readSource = async () => ({ session_id: 'S001', session_path: names[0], cycle_id: 'C001', cycle_path: cyclePath, source_branch: cycleBranch, target_branch: sessionBranch,
     delivery_operation_id: op('a'), delivery_output_sha256: H, closure_operation_id: op('b'), closure_output_sha256: H, material_sha256: H, delivery_head: head,
     documents: names.map(name => ({ ref: 'audit:' + name, sha256: artifacts.read(name, { required: true }).sha256, metadata_sha256: artifacts.metadataHash(name) })) });
-  const integrate = createStandardSessionBranchIntegration({ targetRoot: root, readSource, readCurrent: () => instance,
+  const integrate = automatic ? createAutomaticSessionBranchIntegration({ targetRoot: root, readCurrent: () => instance,
+    readSource: async () => ({ canonical: await readSource(), authorization: { kind: 'accepted-session-closure', source_operation_id: op('c'), source_sha256: H, material_sha256: H } }) }) : createStandardSessionBranchIntegration({ targetRoot: root, readSource, readCurrent: () => instance,
     readDecision: async () => ({ decision_operation_id: op('d'), choice: 'integrate-to-session', source_sha256: H, plan: decisionPlan }) });
-  const selection = await integrate.prepareDecision(instance, { contract_version: 'standard-session-branch-integration-review-input.v1', delivery_operation_id: op('a'), closure_operation_id: op('b') }); decisionPlan = selection.plan;
-  const plan = await integrate.prepare(instance, { contract_version: 'standard-session-branch-integrate-input.v1', decision_operation_id: op('d') }, op('e'));
+  if (!automatic) { const selection = await integrate.prepareDecision(instance, { contract_version: 'standard-session-branch-integration-review-input.v1', delivery_operation_id: op('a'), closure_operation_id: op('b') }); decisionPlan = selection.plan; }
+  const plan = await integrate.prepare(instance, automatic ? { contract_version: 'standard-session-branch-integrate-input.v3', delivery_operation_id: op('a'), closure_operation_id: op('b') }
+    : { contract_version: 'standard-session-branch-integrate-input.v1', decision_operation_id: op('d') }, op('e'));
   const integrated = await integrate.apply(instance, plan, { write: true, expectPlan: plan.plan_sha256, assertAuthorized() {} }); assert.equal(integrated.outcome, 'completed', JSON.stringify(integrated));
+  if (automatic) { assertStandardOperationOutput(integrated);assert.equal(integrated.observations.authorization.kind, 'accepted-session-closure');assert.equal(integrated.observations.decision_operation_id, undefined); }
   let accepted = { integration_operation_id: op('e'), plan_sha256: plan.plan_sha256, plan: plan.plan, output: integrated };
   const input = { contract_version: 'standard-session-pr-admission-input.v1', integration_operation_id: op('e') }, admission = createStandardSessionPrAdmission({ targetRoot: root, readIntegration: async () => structuredClone(accepted) });
   await test('actual integration provides an unchanged context; read-only preparation preserves every project byte', async () => {
@@ -85,5 +90,5 @@ try {
     git(root, 'symbolic-ref', 'HEAD', 'refs/heads/' + cycleBranch); before = tree(root); assert.equal((await admission.observe(instance, input)).outcome, 'blocked'); assert.deepEqual(tree(root), before); git(root, 'symbolic-ref', 'HEAD', 'refs/heads/' + sessionBranch);
     git(root, 'config', 'filter.tripwire.clean', 'echo substituted >> .git/FILTER_EXECUTED; cat'); before = tree(root); assert.equal((await admission.observe(instance, input)).outcome, 'blocked'); assert.deepEqual(tree(root), before); assert.equal(fs.existsSync(marker), false);
   });
-  console.log(JSON.stringify({ status: 'PASS', checks, state_mode: mode, git_integration_reload_pr_admission: 'ACTUAL', stores: mode === 'files' ? 'ACTUAL_FILES' : 'ACTUAL_SQLITE', accepted_human_and_closure_sources: 'FIXTURE', remote_effects: 0, native: 'NOT_RUN', installed_archive: 'NOT_RUN' }));
+  console.log(JSON.stringify({ status: 'PASS', checks, state_mode: mode, integration: automatic ? 'accepted-session-closure' : 'human-decision', git_integration_reload_pr_admission: 'ACTUAL', stores: 'ACTUAL_SQLITE', accepted_human_and_closure_sources: 'FIXTURE', remote_effects: 0, native: 'NOT_RUN', installed_archive: 'NOT_RUN' }));
 } finally { for (const root of owned.reverse()) { const real = fs.realpathSync(root); assert.equal(path.dirname(real), temporary); assert.ok(path.basename(real).startsWith('aidn-standard-fresh-')); fs.rmSync(real, { recursive: true, force: true }); } }

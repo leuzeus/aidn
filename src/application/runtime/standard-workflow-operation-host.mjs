@@ -1,4 +1,5 @@
 import { readSessionDeliveryPostimages } from './session-delivery-postimages.mjs';
+import { createAutomaticSessionBranchIntegration } from './standard-session-branch-integration-automatic.mjs';
 import { createOperationProviderRegistry } from "../workflow/operation-provider-registry.mjs";
 import { assertRetainedClosureTerminalMaterial } from "../../core/workflow/standard-retained-closure.mjs";
 import { assertOperationReliability, assertRetryBudget, assertWaitDeadline } from "../../core/workflow/operation-reliability.mjs";
@@ -623,7 +624,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       fail('STANDARD_RETAINED_SESSION_INTEGRATION_SUBJECT_CHANGED');
     return source.canonical;
   } };
-  const sessionBranchIntegration = integrationAuthority ? createStandardSessionBranchIntegration({ targetRoot, now,
+  const manualSessionBranchIntegration = integrationAuthority ? createStandardSessionBranchIntegration({ targetRoot, now,
     readSource: (instance, input) => integrationAuthority.readSource(instance, input), readCurrent: id => current(id).record,
     async readDecision(instance, input) {
       if (usesRetainedIntegration(instance)) {
@@ -640,12 +641,42 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       return { decision_operation_id: input.decision_operation_id, choice: capture.source.choice,
         source_sha256: shadowHash(capture.source), plan: selected.record.preview.prepared.plan };
     } }) : null;
+  async function readAutomaticIntegrationSource(instance, input) {
+    const canonical = await integrationAuthority.readSource(instance, { contract_version: 'standard-session-branch-integration-review-input.v1',
+      delivery_operation_id: input.delivery_operation_id, closure_operation_id: input.closure_operation_id });
+    const delivery = acceptedForPromotion(instance, input.delivery_operation_id, 'session_delivery_checkpoint');
+    const id = delivery.record.preview.prepared.plan.input.finalization_operation_id;
+    const retainedDelivery = instance.initial_parameters?.entry_point?.kind === 'retained_session_delivery'
+      ? await processAuthority.readRetainedSessionDelivery(instance) : null;
+    const closed = retainedDelivery?.finalizer ?? acceptedForPromotion(instance, id, 'session_close_finalize');
+    const plan = closed.record.preview.prepared.plan;
+    if (closed.record.operation_id !== id || closed.output.effect_status !== 'confirmed' || closed.output.facts.session_close_completed !== true
+      || plan.mode !== 'COMMITTING' || plan.session_id !== canonical.session_id || plan.branch !== canonical.source_branch)
+      fail('STANDARD_SESSION_INTEGRATION_CLOSURE_AUTHORIZATION_REQUIRED');
+    return { canonical, authorization: { kind: 'accepted-session-closure', source_operation_id: id, source_sha256: shadowHash(closed.output),
+      material_sha256: shadowHash({ canonical, closure: closed.output, delivery: delivery.output }) } };
+  }
+  const automaticSessionBranchIntegration = integrationAuthority ? createAutomaticSessionBranchIntegration({ targetRoot, now,
+    readSource: readAutomaticIntegrationSource, readCurrent: id => current(id).record }) : null;
+  const sessionBranchIntegration = manualSessionBranchIntegration && { ...manualSessionBranchIntegration, async apply(instance, prepared, options) {
+    if (prepared.plan?.contract_version === 'standard-session-branch-integrate-plan.v2') return automaticSessionBranchIntegration.apply(instance, prepared, options);
+    const value = await manualSessionBranchIntegration.apply(instance, prepared, options), plan = prepared.plan;
+    return { ...value, contract_version: 'standard-session-branch-integrate-output.v2', observations: { ...value.observations,
+      ...(value.outcome === 'completed' ? { authorization: { kind: 'human-decision', source_operation_id: plan.input.decision_operation_id,
+        source_sha256: plan.decision_source_sha256, scope_sha256: shadowHash(plan.review),
+        material_sha256: shadowHash({ source_sha256: plan.decision_source_sha256, review: plan.review }) } } : {}) } };
+  } };
   async function prepareSessionBranchIntegration(instance, operationId) {
     const selected = instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'session_branch_integration_decision');
     const id = selected?.intent.operation_id ?? (usesRetainedIntegration(instance)
       ? (await processAuthority.readRetainedSessionIntegration(instance, retainedClosureOptions())).record.operation_id : null);
-    if (!id) fail('STANDARD_SESSION_INTEGRATION_DECISION_REQUIRED');
-    return sessionBranchIntegration.prepare(instance, { contract_version: 'standard-session-branch-integrate-input.v1', decision_operation_id: id }, operationId);
+    if (id) return sessionBranchIntegration.prepare(instance, { contract_version: 'standard-session-branch-integrate-input.v1', decision_operation_id: id }, operationId);
+    const deliveryId = instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'session_delivery_checkpoint')?.intent.operation_id;
+    const selectedCloseId = instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'cycle_close_completed_select')?.intent.operation_id;
+    if (!deliveryId || !selectedCloseId) fail('STANDARD_SESSION_INTEGRATION_CLOSURE_AUTHORIZATION_REQUIRED');
+    const selectedClose = acceptedForPromotion(instance, selectedCloseId, 'cycle_close_completed_select');
+    return automaticSessionBranchIntegration.prepare(instance, { contract_version: 'standard-session-branch-integrate-input.v3',
+      delivery_operation_id: deliveryId, closure_operation_id: selectedClose.output.observations.closure_operation_id }, operationId);
   }
   async function readSessionIntegration(instance, input) {
       const selected = acceptedForPromotion(instance, input.integration_operation_id, "session_branch_integrate", "STANDARD_SESSION_PR_INTEGRATION_REQUIRED");

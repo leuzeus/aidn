@@ -1,5 +1,35 @@
 # ADR-0025 — Typed host operations in the common process IR
 
+## Routine local integration after an accepted COMMITTING close
+
+The nominal integration preparation child no longer asks for a second Human
+decision to fast-forward a retained cycle to its owning session branch. Its
+fixed host authenticates the accepted R07 close and delivery chain, including
+the terminal cycle decision, validation, postimages and ownership, before
+preparing the internal integrate-input v3 / plan v2. The exact Git observation
+remains part of the plan and of the separately granted deterministic effect.
+The existing finite Git transaction, resource fence, fresh authorization and
+post-effect observation remain mandatory. Unknown effects retain their owner
+and cannot produce a positive fact or be repeated.
+
+Integrate-output v2 names `accepted-session-closure` with source and scope
+digests. It never claims a Human answer or supplies a decision operation ID.
+The historical explicit Human path remains supported and is identified as
+`human-decision`. Neither path grants a remote merge, a new business objective
+or acceptance of a new risk. Private PR admission checks the exact appropriate
+authorization and the physical integration.
+
+Delivery entry/proof v3 is limited to the four-operation prefix of delivery v2:
+accepted entry, delivery checkpoint, completed-cycle selection and one staged,
+unowned, unanswered integration question. The fixed reader authenticates the
+originating configuration, journals, parent v2 delivery proof and canonical
+state; it refuses dispatch, results, response or inbox evidence, unsettled
+Native ownership and any extra work. The original instance and question remain
+immutable. The successor rechecks delivery and cycle selection before its own
+automatic integration. No mode, close, implementation or Native result is
+replayed, no signed answer is invented and historical accounting remains
+unchanged. This bounded technical continuation does not qualify a complete run.
+
 ## Retained session closure to integration
 
 Integration resolves cycle provenance through the fixed historical reader for

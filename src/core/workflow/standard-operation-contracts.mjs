@@ -666,10 +666,15 @@ export function assertStandardOperationOutput(value) {
     return value;
   }
   if (value?.contract_version === "standard-session-branch-integration-decision-output.v1") return assertSessionBranchIntegrationDecisionOutput(value);
-  if (value?.contract_version === "standard-session-branch-integrate-output.v1") {
-    if (checkShadowJson(value) || validateJsonSchema(value, integrationOutput, "$", { contractKind: "workflow-definition" }).length
+  if (["standard-session-branch-integrate-output.v1", "standard-session-branch-integrate-output.v2"].includes(value?.contract_version)) {
+    if (checkShadowJson(value) || validateJsonSchema(value, value.contract_version.endsWith('.v2') ? integrationOutputV2 : integrationOutput, "$", { contractKind: "workflow-definition" }).length
       || value.effect_status !== ({ completed: "confirmed", blocked: "no_effect", reconciliation_required: "unknown" })[value.outcome]
       || shadowHash(value.facts) !== shadowHash(value.outcome === "completed" ? { session_branch_integrated: true } : {})) fail("STANDARD_OPERATION_OUTPUT_INVALID");
+    if (value.contract_version.endsWith('.v2') && value.outcome === 'completed') {
+      const a = value.observations.authorization;
+      if (a.kind === 'accepted-session-closure' ? Object.hasOwn(value.observations, 'decision_operation_id')
+        : value.observations.decision_operation_id !== a.source_operation_id) fail('STANDARD_OPERATION_OUTPUT_INVALID');
+    }
     return value;
   }
   if(value?.contract_version === "standard-session-delivery-checkpoint-output.v1") {
@@ -842,6 +847,7 @@ export function assertStandardPrCorrectionPlan(value) {
 import integrationReviewInput from "../contracts/workflow-definition/standard-session-branch-integration-review-input.v1.schema.json" with { type: "json" };
 import integrationInput from "../contracts/workflow-definition/standard-session-branch-integrate-input.v1.schema.json" with { type: "json" };
 import integrationOutput from "../contracts/workflow-definition/standard-session-branch-integrate-output.v1.schema.json" with { type: "json" };
+import integrationOutputV2 from "../contracts/workflow-definition/standard-session-branch-integrate-output.v2.schema.json" with { type: "json" };
 import { assertSessionBranchIntegrationDecisionOutput } from "./standard-session-branch-integration-decision.mjs";
 
 export function assertStandardPrCorrectionCheckpointPlan(value) {

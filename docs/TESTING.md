@@ -1,5 +1,19 @@
 # Testing Guide
 
+## Routine local integration after an accepted COMMITTING close
+
+Run the existing session branch integration port fixtures (including the
+automatic writer), retained session delivery fixtures (including the unanswered
+v3 boundary), and session PR admission with `--mode=dual --automatic` and
+`--mode=db-only --automatic`. The automatic writer exercises actual finite Git
+integration, fresh grants, changed source/instance refusals and UNKNOWN after
+an effect. Its closure capability is injected fixture evidence; it does not
+authenticate a real Human or run a Native actor. The v3 boundary uses the actual
+reducer with synthetic receipts and preserves the unanswered origin. Test the
+fixed historical reader separately on authenticated preserved evidence, then
+the installed public continuation; neither fixture result substitutes for
+that qualification or a complete P0 run.
+
 ## Canonical Markdown topology without execution-journal bodies
 
 Run `node tools/perf/verify-project-artifact-store-fixtures.mjs`. The fixed

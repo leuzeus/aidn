@@ -1015,7 +1015,8 @@ const sessionPreparationRef = pinTarget(sessionPreparationTarget);
 node('session_close_prepare', 'call', { target: sessionPreparationRef });
 inputs.push({ node_id: 'session_close_prepare', fields: {} });
 // The retained decision enters the ordinary integration effect directly. The
-// delivery/selection/H preparation is a fixed call with no caller input.
+// delivery/selection preparation is a fixed call with no caller input. An
+// accepted COMMITTING close authorizes routine, guarded local fast-forward.
 // Existing close routing remains in its original fact scope.
 const integrationPreparationChildren = sessionSuffix.splice(1, sessionSuffix.indexOf('session_branch_integrate') - 1);
 const integrationPreparationNames = new Set(integrationPreparationChildren);
@@ -1026,11 +1027,12 @@ for (const row of integrationPreparationInputs) for (const field of Object.value
 }
 for (let i = nodes.length - 1; i >= 0; i--) if (integrationPreparationNames.has(nodes[i].id)) nodes.splice(i, 1);
 for (let i = inputs.length - 1; i >= 0; i--) if (integrationPreparationNames.has(inputs[i].node_id)) inputs.splice(i, 1);
-const integrationPreparationTarget = { contract_version: 'agentic-process-model.v2', model_id: 'aidn-standard-integration-preparation', revision: 1,
+const automaticPreparationNodes = integrationPreparationNodes.filter(row => row.id !== 'session_branch_integration_decide');
+const integrationPreparationTarget = { contract_version: 'agentic-process-model.v2', model_id: 'aidn-standard-integration-preparation', revision: 2,
   participants: [{ id: 'project' }], roles: [], policies: [], entry: 'integration_prepare',
-  nodes: [{ id: 'integration_prepare', kind: 'sequence', participant_ref: 'project', children: integrationPreparationChildren }, ...integrationPreparationNodes],
-  operation_pins: pinsFor(integrationPreparationNodes), call_interface: { parameters: {}, returns: {} },
-  data_bindings: { contract_version: 'process-data-bindings.v4', parameter_keys: [], inputs: integrationPreparationInputs } };
+  nodes: [{ id: 'integration_prepare', kind: 'sequence', participant_ref: 'project', children: integrationPreparationChildren.filter(id => id !== 'session_branch_integration_decide') }, ...automaticPreparationNodes],
+  operation_pins: pinsFor(automaticPreparationNodes), call_interface: { parameters: {}, returns: {} },
+  data_bindings: { contract_version: 'process-data-bindings.v4', parameter_keys: [], inputs: integrationPreparationInputs.filter(row => row.node_id !== 'session_branch_integration_decide') } };
 const integrationPreparationRef = pinTarget(integrationPreparationTarget);
 const ordinarySessionPreparation = sessionSuffix.shift();
 sessionSuffix.unshift('session_integration_preparation_route');

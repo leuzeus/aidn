@@ -95,7 +95,7 @@ test("the published JSON is loaded as the exact common IR with fixed real operat
   for (const key of ["cycle_id", "title", "objective"]) assert.deepEqual(assets.model.data_bindings.inputs.find(row => row.node_id === "correction_initialize").fields[key],
     { source: "operation_output", node_id: "session_pr_correction_decide", path: ["observations", "candidate_cycle", key] });
   // Fresh and corrective R05 share the target's finalizer binding.
-  assert.equal(assets.catalog.bindings.length, 255); assert.equal(assets.catalog.activities.length, 24);
+  assert.equal(assets.catalog.bindings.length, 254); assert.equal(assets.catalog.activities.length, 24);
   assert.deepEqual(assets.catalog.bindings.filter(row => row.model_ref?.model_id === "aidn-standard-mode-handoff")
     .map(row => [row.node_id, row.binding.id]).sort(), [
       ["mode_handoff_decide", "mode_work_continue_decision"], ["mode_handoff_summary", "handoff_summary_prepare"],
@@ -550,19 +550,19 @@ test("delivery checkpoint follows confirmed session finalization with no implied
   assert.equal(children.indexOf("session_delivery_checkpoint"), children.indexOf("session_integration_preparation_route") + 1);
   assert.deepEqual(assets.model.call_targets.find(row => row.model_id === "aidn-standard-integration-preparation").model.data_bindings.inputs.find(row => row.node_id === "session_delivery_checkpoint").fields, {});
 });
-test("local integration has a separate explicit human subject and deterministic Git effect after delivery", () => {
+test("routine local integration follows the accepted close chain without a repeated Human question", () => {
   const children = committingSteps();
   assert.equal(children.indexOf('session_completion_select'), children.indexOf('session_delivery_checkpoint') + 1);
-  assert.equal(children.indexOf("session_branch_integration_decide"), children.indexOf("session_completion_select") + 1);
-  assert.equal(children.indexOf("session_branch_integrate"), children.indexOf("session_branch_integration_decide") + 1);
-  const human = assets.catalog.bindings.find(row => row.node_id === "session_branch_integration_decide").binding;
+  assert.equal(children.includes("session_branch_integration_decide"), false);
+  assert.equal(children.indexOf("session_branch_integrate"), children.indexOf("session_completion_select") + 1);
+  assert.equal(assets.catalog.bindings.some(row => row.node_id === "session_branch_integration_decide"), false);
   const effect = assets.catalog.bindings.find(row => row.node_id === "session_branch_integrate").binding;
-  assert.equal(human.executor_kind, "human"); assert.equal(human.effect_class, "read-only");
   assert.equal(effect.executor_kind, "deterministic"); assert.equal(effect.effect_class, "mutating");
-  assert.equal(human.skill_id, "pr-orchestrate"); assert.equal(effect.skill_id, "pr-orchestrate");
-  assert.deepEqual(human.allowed_modes, ["COMMITTING"]); assert.deepEqual(effect.allowed_modes, ["COMMITTING"]);
+  assert.equal(effect.skill_id, "pr-orchestrate");
+  assert.deepEqual(effect.allowed_modes, ["COMMITTING"]);
   assert.deepEqual(assets.model.call_targets.find(row => row.model_id === 'aidn-standard-session-pr-opening').model.data_bindings.inputs.find(row => row.node_id === "session_branch_integrate").fields, {});
   assert.equal(effect.input_contract, "standard-session-branch-integrate-input.v2");
+  assert.equal(effect.output_contract, "standard-session-branch-integrate-output.v2");
 });
 test("PR admission is a read-only re-anchor after the separately confirmed Git integration", () => {
   const children = committingSteps();
@@ -863,7 +863,7 @@ test("the ordinary loader authenticates the two final-verification operations fo
   const input = fresh(), loaded = assets;
   assert.equal(loaded.model.nodes.length, 288);
   assert.equal(loaded.catalog.bindings.filter(row => !row.model_ref).length, 124);
-  assert.equal(loaded.catalog.bindings.filter(row => row.model_ref).length, 131);
+  assert.equal(loaded.catalog.bindings.filter(row => row.model_ref).length, 130);
   assert.ok(read('package/catalogs/process-models/aidn-standard.v1.json').length <= 262144);
   const target = loaded.model.call_targets.find(row => row.model_id === 'aidn-standard-final-verification'), { model: child, ...identity } = target;
   assert.equal(loaded.model.call_targets.length, 28);

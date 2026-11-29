@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import './verify-automatic-session-integration-fixtures.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createStandardSessionBranchIntegration } from '../../src/application/runtime/standard-session-branch-integration.mjs';
 import { createStandardWorkflowArtifacts } from '../../src/application/runtime/standard-workflow-artifacts.mjs';
+import { createProjectArtifactStore } from '../../src/application/runtime/project-artifact-store-service.mjs';
 import { LOCAL_ARTIFACT_FENCE_PATH } from '../../src/application/runtime/local-artifact-resource-fence.mjs';
 import { shadowHash } from '../../src/core/workflow/shadow-json.mjs';
 const temp = fs.realpathSync(os.tmpdir()), roots = [], H = 'a'.repeat(64), op = x => 'op_' + x.repeat(40);
@@ -24,6 +26,9 @@ function fixture() {
   put(root, '.gitignore', '.aidn/runtime/\n' + fenceIgnore + '\n');
   const names = ['sessions/S001.md', 'cycles/C001-feature-example/status.md', 'CURRENT-STATE.md', 'snapshots/context-snapshot.md'];
   for (const name of names) put(root, 'docs/audit/' + name, '# Fixture canonical document\n');
+  const store = createProjectArtifactStore({ targetRoot: root });
+  try { for (const name of names) store.upsertArtifact({ path: name, kind: 'other', family: 'normative', content_format: 'utf8', content: '# Fixture canonical document\n' }); }
+  finally { store.close(); }
   put(root, 'product.mjs', 'export const value = 1;\n'); git(root, 'add', '.'); git(root, 'commit', '-m', 'fixture session');
   git(root, 'switch', '-c', source); put(root, 'product.mjs', 'export const value = 2;\n'); git(root, 'add', '.'); git(root, 'commit', '-m', 'fixture retained delivery');
   const artifacts = createStandardWorkflowArtifacts({ targetRoot: root }), head = git(root, 'rev-parse', 'HEAD'), instance = { instance_id: 'fixture', instance_sha256: H };
@@ -94,5 +99,5 @@ try {
     assert.deepEqual(await g.make().prepare(g.instance, g.effectInput, op('e')), { can_apply: false, reason_code: 'STANDARD_EFFECT_OWNER_RECONCILIATION_REQUIRED' });
     assert.equal(git(g.root, 'reflog', '-1', '--format=%gs', 'HEAD'), before);
   });
-  console.log(JSON.stringify({ status: 'PASS', checks, git: 'ACTUAL', artifacts: 'ACTUAL_FILES', accepted_human_and_closure_sources: 'FIXTURE_CAPABILITIES', model_calls: 0, complete_standard_workflow: false, native: 'NOT_RUN', installed_archive: 'NOT_RUN' }));
+  console.log(JSON.stringify({ status: 'PASS', checks, git: 'ACTUAL', artifacts: 'ACTUAL_SQLITE', accepted_human_and_closure_sources: 'FIXTURE_CAPABILITIES', model_calls: 0, complete_standard_workflow: false, native: 'NOT_RUN', installed_archive: 'NOT_RUN' }));
 } finally { for (const root of roots.reverse()) { const real = fs.realpathSync(root); assert.equal(path.dirname(real), temp); assert.ok(path.basename(real).startsWith('aidn-session-integration-')); fs.rmSync(real, { recursive: true, force: true }); } }
