@@ -3,6 +3,7 @@ import { createCodexDecisionChannel, codexDecisionForm } from "../../src/adapter
 import { presentCodexDecision, codexChoiceLabel } from "../../src/adapters/workflow-console/codex-decision-presentation.mjs";
 import { operatorOffer, assertOperatorClaim } from "../../src/adapters/workflow-console/standard-operator-offer.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
+import { mergeConsentQuestion } from "../../src/core/workflow/standard-pr-merge-consent.mjs";
 
 const common = { operation_id: "op_" + "a".repeat(40), instance_id: "fixture", scope_id: "b".repeat(64),
   occurrence_id: "root/1", intent_sha256: "c".repeat(64), session_id: "S001" };
@@ -104,6 +105,38 @@ for (const choice of integration.choices) {
 assert.throws(() => integrationForm.read({ rationale: 'Aucun choix explicite.' }), /CODEX_DECISION_FIELDS_INVALID/);cases++;
 assert.throws(() => integrationForm.read({ choice: codexChoiceLabel('integrate-to-session'), rationale: 42 }), /CODEX_DECISION_FIELDS_INVALID/);cases++;
 assert.equal(shadowHash(integration), integrationBefore);
+
+// The source contract retains a nonempty rationale; the interface does not
+// require a personal justification for the explicit commit-bound choice.
+const qualification = { triage_operation_id: 'op_' + 'e'.repeat(40), update_operation_id: 'op_' + 'f'.repeat(40),
+  source_sha256: 'a'.repeat(64), repository_id: 'R_fixture', pull_request_id: 'PR_fixture', pull_request_number: 7,
+  head_oid: 'a'.repeat(40), base_oid: 'b'.repeat(40), head_ref: 'S001-fixture', base_ref: 'main', actor_id: 'actor_fixture',
+  resolution_operation_id: 'op_' + '1'.repeat(40), resolution_receipt_sha256: 'c'.repeat(64), resolution_expires_at_ms: null,
+  policy_sha256: 'd'.repeat(64), checks: [{ name: 'product-tests', kind: 'check_run', producer_id: 'fixture_app', result_id: 'fixture_check', result_sha256: 'e'.repeat(64) }] };
+for (const version of [1, 2]) {
+  const q = mergeConsentQuestion({ operation_id: common.operation_id,
+    intent: { instance_id: common.instance_id, scope_id: common.scope_id, occurrence_id: common.occurrence_id },
+    preview: { binding: { output_contract: 'standard-pr-merge-consent-output.v' + version },
+      input: { checks_operation_id: 'op_' + '2'.repeat(40), triage_operation_id: qualification.triage_operation_id },
+      prepared: { subject: qualification, prepared_at_ms: 1000, expires_at_ms: 100000 } } });
+  const original = shadowHash(q), mergeOffer = operatorOffer(q, 'fixture:merge-v' + version), mergeForm = codexDecisionForm(mergeOffer);
+  assert.deepEqual(mergeForm.request.requestedSchema.required, ['choice']);
+  assert.equal(mergeForm.request.requestedSchema.properties.rationale.title, 'Commentaire (facultatif)');
+  assert(!Object.hasOwn(mergeForm.request.requestedSchema.properties.rationale, 'minLength'));
+  assert.equal(mergeForm.request.requestedSchema.properties.rationale.maxLength, 2048);
+  assert(!mergeForm.request.message.includes(qualification.pull_request_id)); cases++;
+  for (const choice of q.choices) for (const rationale of [undefined, '', '  ', 'Commentaire fourni.']) {
+    const answer = mergeForm.read({ choice: codexChoiceLabel(choice), ...(rationale !== undefined && { rationale }) });
+    assert.equal(answer.choice, choice); assertOperatorClaim(claim(answer, mergeOffer), q, mergeOffer.source_ref);
+    assert.equal(answer.fields.rationale, rationale?.trim() || 'Choix exprimé dans le formulaire Codex sur la fusion présentée : ' + codexChoiceLabel(choice) + '.'); cases++;
+  }
+  assert.throws(() => mergeForm.read({ rationale: 'Pas de choix.' }), /CODEX_DECISION_FIELDS_INVALID/); cases++;
+  assert.throws(() => mergeForm.read({ choice: codexChoiceLabel('approve_merge'), rationale: 42 }), /CODEX_DECISION_FIELDS_INVALID/); cases++;
+  const answer = mergeForm.read({ choice: codexChoiceLabel('approve_merge') }), changed = structuredClone(q);
+  changed.subject.head_oid = 'f'.repeat(40);
+  assert.throws(() => assertOperatorClaim(claim(answer, mergeOffer), changed, mergeOffer.source_ref), /OPERATOR_DECISION_CHANGED/); cases++;
+  assert.equal(shadowHash(q), original);
+}
 
 let registry = [], submissions = 0, observed = [];
 const channel = createCodexDecisionChannel({ session: { question: async () => ({ status: "question", offer }),

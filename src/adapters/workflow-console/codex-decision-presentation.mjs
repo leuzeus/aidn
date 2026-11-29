@@ -38,7 +38,7 @@ const labels = {
   discard: "À abandonner", open_loops: "Points ouverts", blockers: "Blocages", next_entry_point: "Prochaine étape",
 };
 const omitted = new Set(["contract_version", "evidence_refs", "scope_id", "instance_id", "occurrence_id", "intent_sha256",
-  "operation_id", "authority_id", "source_event_id", "source_ref", "repository_id", "cycle_path", "target_root",
+  "operation_id", "authority_id", "source_event_id", "source_ref", "repository_id", "pull_request_id", "cycle_path", "target_root",
   "state_mode", "skill_completion", "implementation_sha256"]);
 const readable = value => value.replace(/[_-]/g, " ").replace(/^./u, c => c.toUpperCase());
 export const codexChoiceLabel = choice => names[choice] ?? readable(choice);
