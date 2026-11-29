@@ -14,6 +14,14 @@ export function assertProjectArtifactPathInventory(store) {
   return store;
 }
 
+// Canonical Markdown topology is read in one statement, without transferring
+// unrelated execution journals. No full-content inventory fallback is safe.
+export function assertProjectMarkdownArtifactInventory(store) {
+  assertProjectArtifactStore(store);
+  if (typeof store.listMarkdownArtifacts !== 'function') throw new TypeError('ProjectArtifactStore requires listMarkdownArtifacts');
+  return store;
+}
+
 // Atomic canonical discovery for reconciliation. All identities and metadata
 // remain present; the fixed projection selects the bodies used by one instance.
 // A missing adapter capability has no full-content fallback.

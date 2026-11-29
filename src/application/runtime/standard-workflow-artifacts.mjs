@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { readAidnProjectConfig, resolveConfigStateMode, validateAidnProjectConfig } from "../../lib/config/aidn-config-lib.mjs";
 import { resolveEffectiveRuntimePersistence, resolveRuntimeSqliteFile } from "./runtime-persistence-service.mjs";
 import { createProjectArtifactStore } from "./project-artifact-store-service.mjs";
-import { assertProjectArtifactPathInventory, assertProjectReconciliationArtifactInventory } from "../../core/ports/project-artifact-store-port.mjs";
+import { assertProjectArtifactPathInventory, assertProjectReconciliationArtifactInventory, assertProjectMarkdownArtifactInventory } from "../../core/ports/project-artifact-store-port.mjs";
 import { agentRunPhysicalPath, readAgentRunFile } from "./agent-run-configuration-service.mjs";
 import { artifactContentHash, artifactMetadataHash } from "../../core/workflow/artifact-compare-swap.mjs";
 import { buildCanonicalFromMarkdown } from "../../lib/workflow/markdown-render-lib.mjs";
@@ -252,7 +252,7 @@ export function createStandardWorkflowArtifacts({ targetRoot, env = process.env 
     const store = open(true);
     try {
       if (expectedBackend && store.backend !== expectedBackend) fail("STANDARD_CANONICAL_BACKEND_CONFLICT");
-      const rows = store.listArtifacts(10000);
+      const rows = assertProjectMarkdownArtifactInventory(store).listMarkdownArtifacts(10000);
       if (rows.length >= 10000) fail("STANDARD_ARTIFACT_INVENTORY_TRUNCATED");
       return rows;
     } finally { store.close(); }

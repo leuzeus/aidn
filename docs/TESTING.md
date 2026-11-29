@@ -1,5 +1,18 @@
 # Testing Guide
 
+## Canonical Markdown topology without execution-journal bodies
+
+Run `node tools/perf/verify-project-artifact-store-fixtures.mjs`. The fixed
+`listMarkdownArtifacts` capability selects canonical `.md` rows and their
+metadata in one read-only transaction. PostgreSQL retains scope precedence and
+the existing 32 MiB worker limit; SQLite uses the same exact suffix selection.
+STANDARD topology discovery does not load unrelated JSON execution journals or
+fall back to visible files or a full-content inventory when this capability is
+unavailable. The fixture checks current/legacy scope selection, one canonical
+query, actual SQLite bytes and unchanged retained journal content, plus an
+output-limited worker double. Real PostgreSQL and installed workflow evidence
+remain separate pilot observations.
+
 ## Integration after a retained session close
 
 Run `node tools/perf/verify-standard-retained-session-delivery-fixtures.mjs`.

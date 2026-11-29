@@ -232,6 +232,9 @@ function createMissingReadOnlyArtifactStore(sqliteFile) {
     listArtifacts() {
       return [];
     },
+    listMarkdownArtifacts() {
+      return [];
+    },
     listArtifactPaths() {
       return [];
     },
@@ -467,6 +470,10 @@ export function createArtifactStore(options = {}) {
     listArtifacts(limit = 50) {
       const safeLimit = Math.max(1, Number(limit || 50));
       return listStmt.all(safeLimit).map((row) => mapArtifactRow(row));
+    },
+    listMarkdownArtifacts(limit = 50) {
+      const safeLimit = Math.max(1, Math.min(10000, Math.floor(Number(limit) || 50)));
+      return db.prepare(`${buildArtifactSelectSql()} WHERE substr(path, -3) = '.md' ORDER BY updated_at DESC, path LIMIT ?`).all(safeLimit).map(mapArtifactRow);
     },
     listArtifactPaths(limit = 50) {
       const safeLimit = Math.max(1, Math.min(10000, Math.floor(Number(limit) || 50)));

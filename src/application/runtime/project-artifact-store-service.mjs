@@ -10,7 +10,7 @@ import { assertProjectArtifactStore } from '../../core/ports/project-artifact-st
 
 const workerModule = new URL('./project-artifact-store-worker.mjs', import.meta.url);
 const workerOutputBytes = 32 * 1024 * 1024;
-const readActions = new Set(['get', 'get-many', 'list', 'list-paths', 'list-reconciliation']);
+const readActions = new Set(['get', 'get-many', 'list', 'list-markdown', 'list-paths', 'list-reconciliation']);
 let postgresReadWorker;
 
 function runPostgresRead(input, timeout) {
@@ -100,6 +100,7 @@ export function createProjectArtifactStore(options = {}) {
       return rows;
     },
     listArtifacts: limit => call('list', { limit }),
+    listMarkdownArtifacts: limit => call('list-markdown', { limit }),
     listArtifactPaths: limit => call('list-paths', { limit }),
     listReconciliationArtifacts: (instanceId, limit = 10000) => call('list-reconciliation', { instanceId, limit }),
     materializeArtifacts(materialize = {}) {
