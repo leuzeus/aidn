@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './verify-session-pr-record-provenance-fixtures.mjs';
 import fs from 'node:fs';
 import { assertRetainedSessionPrOpenBoundary, assertRetainedSessionPrOpenEntry, assertRetainedSessionPrOpenProof, retainedSessionPrOpenContinuation } from '../../src/core/workflow/standard-retained-session-pr-open.mjs';
 import { selectStandardEntry } from '../../src/core/workflow/standard-workflow-entry-selection.mjs';

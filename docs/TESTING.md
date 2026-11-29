@@ -1,5 +1,24 @@
 # Testing Guide
 
+## PR recording across authenticated session-close history
+
+Run `node tools/perf/verify-standard-retained-session-pr-open-fixtures.mjs`.
+The included provenance cases keep current receipts on the current signer and
+allow only the two historical close bindings through the fixed lineage reader.
+Changed entry, source instance or source version refuses before lookup. The v2
+PR-open boundary uses the real reducer with seven settled automatic-delivery
+operations and synthetic receipts; unfinished, UNKNOWN, foreign, extra or
+unaccepted work refuses. Authorization must match the exact accepted COMMITTING
+close and integration scope, without inventing a Human decision. The existing
+v1 manual-integration boundary remains covered.
+
+These fixtures do not authenticate a live historical key or write PR metadata.
+Separately qualify the source on preserved signed history and the actual open
+provider PR, then the installed public continuation at the record step. No
+completed integration, push, PR opening or session closure is replayed. The
+ordinary PR writer still checks current canonical bytes, physical close events,
+provider state and its granted effect; a continuation is not a full P0 run.
+
 ## Routine local integration after an accepted COMMITTING close
 
 Run the existing session branch integration port fixtures (including the
