@@ -76,6 +76,35 @@ assert(mergeView.message.includes("example/project")); assert(mergeView.message.
 assert(mergeView.message.includes("https://github.com/example/project/commit/"));
 assert(!mergeView.message.includes("private-node-id")); assert(!mergeView.message.includes("scope_sha256")); cases++;
 
+const integrationScope = { source_branch: 'C001-feature-fixture', target_branch: 'S001-fixture' };
+const integration = { ...common, contract_version: 'standard-session-branch-integration-question.v1',
+  choices: ['integrate-to-session', 'refused', 'deferred', 'cancelled'], review: {
+    session_id: 'S001', session_path: 'sessions/S001.md', cycle_id: 'C001', cycle_path: 'cycles/C001-feature-fixture/status.md', ...integrationScope,
+    delivery_operation_id: 'op_' + 'a'.repeat(40), delivery_output_sha256: 'a'.repeat(64), closure_operation_id: 'op_' + 'b'.repeat(40),
+    closure_output_sha256: 'b'.repeat(64), material_sha256: 'c'.repeat(64), delivery_head: 'd'.repeat(40),
+    documents: ['sessions/S001.md', 'cycles/C001-feature-fixture/status.md', 'CURRENT-STATE.md', 'snapshots/context-snapshot.md']
+      .map(name => ({ ref: 'audit:' + name, sha256: 'e'.repeat(64), metadata_sha256: 'f'.repeat(64) })),
+    git: { ...integrationScope, source_ref: 'refs/heads/' + integrationScope.source_branch, target_ref: 'refs/heads/' + integrationScope.target_branch,
+      source_head: 'd'.repeat(40), target_head: 'c'.repeat(40), current_ref: 'refs/heads/' + integrationScope.source_branch, head: 'd'.repeat(40),
+      index_sha256: 'a'.repeat(64), filter_context_sha256: 'b'.repeat(64), worktree_bindings_sha256: 'c'.repeat(64), clean: true, lock_present: false,
+      source_lock_present: false, source_symbolic: false, target_symbolic: false, fast_forward: true, target_checked_out_elsewhere: false,
+      head_reflog: { byte_length: 0, sha256: 'd'.repeat(64) }, target_reflog: { byte_length: 0, sha256: 'e'.repeat(64) } } } };
+const integrationBefore = shadowHash(integration), integrationOffer = operatorOffer(integration, 'fixture:integration'), integrationForm = codexDecisionForm(integrationOffer);
+assert.deepEqual(integrationForm.request.requestedSchema.required, ['choice']);
+assert.equal(integrationForm.request.requestedSchema.properties.rationale.title, 'Commentaire (facultatif)');
+assert(!Object.hasOwn(integrationForm.request.requestedSchema.properties.rationale, 'minLength'));
+assert.equal(integrationForm.request.requestedSchema.properties.rationale.maxLength, 2048);cases++;
+for (const choice of integration.choices) {
+  for (const rationale of [undefined, '', '  ', 'Commentaire fourni.']) {
+    const decoded = integrationForm.read({ choice: codexChoiceLabel(choice), ...(rationale !== undefined && { rationale }) });
+    assert.equal(decoded.choice, choice);assertOperatorClaim(claim(decoded, integrationOffer), integration, integrationOffer.source_ref);
+    assert.equal(decoded.fields.rationale, rationale?.trim() || 'Choix exprimé dans le formulaire Codex sur l’intégration présentée : ' + codexChoiceLabel(choice) + '.');cases++;
+  }
+}
+assert.throws(() => integrationForm.read({ rationale: 'Aucun choix explicite.' }), /CODEX_DECISION_FIELDS_INVALID/);cases++;
+assert.throws(() => integrationForm.read({ choice: codexChoiceLabel('integrate-to-session'), rationale: 42 }), /CODEX_DECISION_FIELDS_INVALID/);cases++;
+assert.equal(shadowHash(integration), integrationBefore);
+
 let registry = [], submissions = 0, observed = [];
 const channel = createCodexDecisionChannel({ session: { question: async () => ({ status: "question", offer }),
   session: () => ({ principals: registry }), submit: () => { submissions++; throw Error("UNEXPECTED_SUBMIT"); } },
