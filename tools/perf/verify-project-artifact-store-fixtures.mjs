@@ -11,6 +11,7 @@ import { artifactContentHash, artifactMetadataHash } from '../../src/core/workfl
 import { createStandardWorkflowArtifacts } from '../../src/application/runtime/standard-workflow-artifacts.mjs';
 import { resolveEffectiveRuntimePersistence } from '../../src/application/runtime/runtime-persistence-service.mjs';
 import { createProjectArtifactStore } from '../../src/application/runtime/project-artifact-store-service.mjs';
+import { assertProjectMarkdownArtifactInventory } from '../../src/core/ports/project-artifact-store-port.mjs';
 import { executePostgresArtifactCommand, validateArtifactPath } from '../../src/adapters/runtime/postgres-artifact-command-lib.mjs';
 import { createPostgresRuntimeArtifactStore } from '../../src/adapters/runtime/postgres-runtime-artifact-store.mjs';
 import { createRuntimePersistenceFakePgClientFactory } from './runtime-persistence-fake-pg-lib.mjs';
@@ -33,6 +34,7 @@ export async function verifyProjectArtifactCommands() {
       if (sql.startsWith('SELECT DISTINCT scope_key')) return { rows: scopes.map(scope_key => ({ scope_key })) };
       if (sql.startsWith('SELECT path FROM aidn_runtime.v_materializable_artifacts')) return { rows: readRows.filter(row => row.scope_key === values[0]).sort((a,b)=>a.path.localeCompare(b.path)).slice(0,values[1]).map(row=>({path:row.path})) };
       if (sql.includes('path=ANY($2::text[])')) return { rows: readRows.filter(row => row.scope_key === values[0] && values[1].includes(row.path)) };
+      if (sql.includes("right(path, 3)='.md'")) return { rows: readRows.filter(row => row.scope_key === values[0] && row.path.endsWith('.md')).slice(0, values[1]) };
       if (sql.includes('COALESCE(MAX(artifact_id)')) return { rows: [{ id: '8' }] };
       if (sql.startsWith('SELECT artifact_path')) return { rows: headPath ? [{ artifact_path: headPath }] : [] };
       return { rows: [] };
@@ -73,7 +75,7 @@ export async function verifyProjectArtifactCommands() {
   // result order cannot change the selected authority when both coexist.
   for (const present of [['legacy', 'scope'], ['scope', 'legacy'], ['legacy']]) {
     const expected = present.includes('scope') ? 'scope' : 'legacy';
-    for (const action of ['get', 'list', 'upsert']) {
+    for (const action of ['get', 'list', 'list-markdown', 'upsert']) {
       const scoped = fake({ scopes: present });
       await executePostgresArtifactCommand(scoped, ['scope', 'legacy'], action, {
         path: 'notes/test.md', artifact: { path: 'notes/test.md', content: 'scoped' },
@@ -108,6 +110,18 @@ export async function verifyProjectArtifactCommands() {
   assert.equal(inventory.queries.at(-1).sql,'COMMIT');
   assert(inventory.queries.some(q=>q.sql==='SELECT path FROM aidn_runtime.v_materializable_artifacts WHERE scope_key=$1 ORDER BY path LIMIT $2'));
   assert(!inventory.queries.some(q=>/SELECT \*|LOCK TABLE|INSERT|UPDATE|DELETE/.test(q.sql)));count++;
+  const topology = fake({ scopes: ['legacy', 'scope'], readRows: [
+    { scope_key: 'scope', path: first, content: 'canonical', content_format: 'utf8' },
+    { scope_key: 'legacy', path: first, content: 'stale legacy' },
+    { scope_key: 'scope', path: 'workflows/operation-records/large.json', get content() { throw Error('topology must not load a journal body'); } },
+    { scope_key: 'scope', path: 'notes/upper.MD', get content() { throw Error('selection must match the canonical suffix exactly'); } },
+  ] });
+  const topologyRows = await executePostgresArtifactCommand(topology, ['scope', 'legacy'], 'list-markdown', { limit: 10000 });
+  assert.deepEqual(topologyRows.map(row => [row.path, row.content]), [[first, 'canonical']]);
+  assert.equal(topology.queries[0].sql, 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  assert.equal(topology.queries.filter(q => q.sql.includes('v_materializable_artifacts')).length, 1);
+  assert.equal(topology.queries.at(-1).sql, 'COMMIT');
+  assert(!topology.queries.some(q => /INSERT|UPDATE|LOCK TABLE/.test(q.sql)));count++;
   for (const paths of [[], [first, first], [first, '../invalid']]) {
     const invalid = fake();
     await assert.rejects(executePostgresArtifactCommand(invalid, ['scope'], 'get-many', { paths }), /ARTIFACT_/);
@@ -130,12 +144,17 @@ export async function verifyProjectArtifactCommands() {
   worker.close();
   const namesOnlyActions=[];
   const namesOnly=createProjectArtifactStore({backend:'postgres',connectionRef:'env:PROJECT_DB',readOnly:true,
-    workerRunner(_exe,_args,{input}){const r=JSON.parse(input);namesOnlyActions.push(r.action);return r.action==='list-paths'
-      ? {status:0,stdout:JSON.stringify({ok:true,result:[first,second]})}
+    workerRunner(_exe,_args,{input,maxBuffer}){assert.equal(maxBuffer,32*1024*1024);const r=JSON.parse(input);namesOnlyActions.push(r.action);return r.action==='list-paths'
+      ? {status:0,stdout:JSON.stringify({ok:true,result:[first,second]})} : r.action==='list-markdown'
+      ? {status:0,stdout:JSON.stringify({ok:true,result:[{path:first,content:'canonical'}]})}
       : {status:null,error:{code:'ENOBUFS'}};}});
   assert.deepEqual(namesOnly.listArtifactPaths(10000),[first,second]);
+  assert.deepEqual(assertProjectMarkdownArtifactInventory(namesOnly).listMarkdownArtifacts(10000),[{path:first,content:'canonical'}]);
   assert.throws(()=>namesOnly.listArtifacts(10000),/ARTIFACT_POSTGRES_WORKER_OUTPUT_LIMIT/);
-  assert.deepEqual(namesOnlyActions,['list-paths','list']);namesOnly.close();count++;
+  assert.deepEqual(namesOnlyActions,['list-paths','list-markdown','list']);namesOnly.close();count++;
+  let broadFallback = false;
+  assert.throws(() => assertProjectMarkdownArtifactInventory({ upsertArtifact() {}, getArtifact() {}, listArtifacts() { broadFallback = true; }, materializeArtifacts() {}, close() {} }), /requires listMarkdownArtifacts/);
+  assert.equal(broadFallback, false);count++;
   for (const lifecycle_status of ['running', 'recovery_required']) {
     const fenced = fake({ scopes: ['legacy', 'scope'], executionSchema: true, reservations: [
       { run_id: 'run-1', runtime_scope_id: 'scope', reservation_active: true, lifecycle_status, lease_expires_at: '2000-01-01T00:00:00Z' },
@@ -148,7 +167,7 @@ export async function verifyProjectArtifactCommands() {
     assert(tableLock >= 0 && scopeLock > tableLock);
     assert.deepEqual(fenced.queries.find(q => q.sql.startsWith('SELECT run_id')).values, ['scope']); count++;
   }
-  for (const action of ['get', 'list']) {
+  for (const action of ['get', 'list', 'list-markdown']) {
     const reservedReader = fake({ executionSchema: true, reservations: [{ runtime_scope_id: 'scope', reservation_active: true }] });
     await executePostgresArtifactCommand(reservedReader, ['scope'], action, { path: 'CURRENT-STATE.md' });
     assert(!reservedReader.queries.some(q => q.sql.includes('execution_runs') || q.sql.includes('LOCK TABLE'))); count++;
@@ -193,8 +212,14 @@ export async function verifyProjectArtifactCommands() {
       const artifact = { path: 'sessions/S001-test.md', kind: 'session', session_id: 'S001', content_format: 'utf8',
         content: 'mode: THINKING\nsession_branch: S001-original\nparent_session: none\n' };
       store.compareAndSwapArtifact({ artifact, expectedSha256: null });
+      const sessionBefore = store.getArtifact(artifact.path);
+      store.upsertArtifact({ path: 'workflows/operation-records/large.json', kind: 'other', content_format: 'utf8', content: 'x'.repeat(1048576) });
+      store.upsertArtifact({ path: 'notes/upper.MD', kind: 'other', content_format: 'utf8', content: 'case-sensitive suffix' });
+      assert.deepEqual(assertProjectMarkdownArtifactInventory(store).listMarkdownArtifacts(10000).map(r => r.path), [artifact.path]);
+      assert.deepEqual(store.getArtifact(artifact.path), sessionBefore);
+      assert.equal(store.getArtifact('workflows/operation-records/large.json').content.length, 1048576);count++;
       const original = store.getArtifact(artifact.path);
-      assert.deepEqual(store.listArtifactPaths(10000),[artifact.path]);count++;
+      assert.deepEqual(store.listArtifactPaths(10000),['notes/upper.MD',artifact.path,'workflows/operation-records/large.json']);count++;
       assert.deepEqual(store.getArtifacts(['absent.md', artifact.path, artifact.path]), [null, original, original]); count++;
       db.prepare('UPDATE artifacts SET classification_reason=? WHERE path=?').run('changed-after-read', artifact.path);
       const [current] = store.getArtifacts([artifact.path]);
