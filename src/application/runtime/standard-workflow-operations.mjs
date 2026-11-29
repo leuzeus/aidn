@@ -411,7 +411,7 @@ const definitions = [
   ["session_push", "pr-orchestrate", "executor", ["SPEC-R07", "SPEC-R08", "SPEC-R11"], "standard-session-push-input.v1", "deterministic", "standard-session-push-output.v1"],
   ["session_pr_admit", "pr-orchestrate", "read-only", ["SPEC-R01", "SPEC-R07", "SPEC-R08"], "standard-session-pr-admission-input.v1", "deterministic", "standard-session-pr-admission-output.v1"],
   ["session_branch_integration_decision", "pr-orchestrate", "read-only", ["SPEC-R03", "SPEC-R07", "SPEC-R08"], "standard-session-branch-integration-review-input.v1", "human", "standard-session-branch-integration-decision-output.v1"],
-  ["session_branch_integrate", "pr-orchestrate", "mutating", ["SPEC-R03", "SPEC-R07", "SPEC-R08"], "standard-session-branch-integrate-input.v2", "deterministic", "standard-session-branch-integrate-output.v1"],
+  ["session_branch_integrate", "pr-orchestrate", "mutating", ["SPEC-R03", "SPEC-R07", "SPEC-R08"], "standard-session-branch-integrate-input.v2", "deterministic", "standard-session-branch-integrate-output.v2"],
   ["session_delivery_checkpoint", "close-session", "mutating", ["SPEC-R07", "SPEC-R08", "SPEC-R11"], "standard-session-delivery-checkpoint-input.v2", "deterministic", "standard-session-delivery-checkpoint-output.v1"],
   ["session_preclose_checkpoint", "close-session", "mutating", ["SPEC-R05", "SPEC-R07", "SPEC-R11"], "standard-session-preclose-checkpoint-input.v1", "deterministic", "standard-session-preclose-checkpoint-output.v1"],
   ["session_close_finalize", "close-session", "executor", ["SPEC-R01", "SPEC-R05", "SPEC-R07", "SPEC-R11"], "standard-session-close-hook-input.v2", "deterministic", "standard-session-close-hook-output.v2"],

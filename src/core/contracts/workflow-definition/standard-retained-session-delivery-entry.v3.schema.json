@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "aidn://contracts/workflow-definition/standard-retained-session-delivery-entry.v3",
+  "x-aidn-contract-version": "standard-retained-session-delivery-entry.v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "original_configuration",
+    "finalization_operation_id",
+    "version",
+    "boundary",
+    "pending_operation_id",
+    "original_instance_sha256"
+  ],
+  "properties": {
+    "kind": {
+      "const": "retained_session_delivery"
+    },
+    "original_configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "finalization_operation_id": {
+      "type": "string",
+      "pattern": "^op_[a-f0-9]{40}$"
+    },
+    "version": {
+      "const": 3
+    },
+    "boundary": {
+      "const": "unanswered_integration_after_delivery"
+    },
+    "pending_operation_id": {
+      "type": "string",
+      "pattern": "^op_[a-f0-9]{40}$"
+    },
+    "original_instance_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

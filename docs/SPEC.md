@@ -335,6 +335,16 @@ Sessions MUST NOT end silently.
 
 ## PR Review Gate (Codex) [SPEC-R08]
 
+For COMMITTING, the accepted session closure authorizes routine local delivery
+of its retained, validated cycles to the owning session branch. An unchanged,
+clean fast-forward can proceed automatically after authenticating the close,
+delivery checkpoint, cycle ownership and exact canonical and Git state. The
+effect receipt names that accepted closure as its authorization; it is not a
+new Human decision. An unanswered historical integration question is not
+converted into an answer. Divergence, changed ownership, incomplete evidence
+or an unresolved effect must be resolved before integration. This authority
+does not grant an external merge or accept new risks or scope.
+
 The PR lifecycle after a review-ready session close is:
 - `pr-orchestrate`
 - push session branch

@@ -21,6 +21,7 @@ import { assertCompletedSessionDeliveryBoundary } from '../../core/workflow/stan
 import { retainedSessionClosureContinuation } from '../../core/workflow/standard-retained-session-closure.mjs';
 import { readSessionDeliveryPostimages } from './session-delivery-postimages.mjs';
 import { admitSessionDeliveryMetadata } from './session-delivery-metadata-admission.mjs';
+import { createPendingSessionIntegrationSource } from './standard-pending-session-integration-source.mjs';
 
 const require = (ok, code = 'STANDARD_RETAINED_SESSION_DELIVERY_SOURCE_CHANGED') => { if (!ok) throw Object.assign(Error(code), { code }); };
 // Continue one accepted close after a retained-checkpoint recovery. No historical
@@ -153,5 +154,9 @@ export function createRetainedSessionDeliverySource({ configuration, environment
     return { proof, postimages: initial.postimages, checkpoint, finalizer: { record: before.finalizer, output: before.output },
       instance: before.instance, records: before.records };
   }
-  return Object.freeze({ inspect: (entry, options) => read(entry, options, true), readRecorded: (entry, options) => read(entry, options) });
+  let pending;
+  const pendingReader = () => pending ??= createPendingSessionIntegrationSource({ configuration, environment, createAuthority,
+    readParent: (entry, options) => { require(entry.kind === 'retained_session_delivery' && entry.version === 2);return read(entry, options); } });
+  return Object.freeze({ inspect: (entry, options) => entry?.version === 3 ? pendingReader().inspect(entry, options) : read(entry, options, true),
+    readRecorded: (entry, options) => entry?.version === 3 ? pendingReader().readRecorded(entry, options) : read(entry, options) });
 }

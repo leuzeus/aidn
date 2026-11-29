@@ -1,5 +1,6 @@
 import { resolveProcessCallData } from '../../src/core/workflow/process-call-data.mjs';
 import './verify-completed-session-delivery-boundary-fixtures.mjs';
+import './verify-pending-session-integration-boundary-fixtures.mjs';
 import './verify-retained-session-cycle-history-fixtures.mjs';
 import { admitSessionDeliveryMetadata } from '../../src/application/runtime/session-delivery-metadata-admission.mjs';
 import { artifactContentHash, artifactMetadataHash } from '../../src/core/workflow/artifact-compare-swap.mjs';
