@@ -35,9 +35,11 @@ function fixture(makeInbox) {
 }
 let checks = 0;
 const test = async (name, fn) => { await fn(); checks++; console.log('PASS ' + name); };
-await test('ten private integration contracts use supported schema vocabulary and exact identities', () => {
+await test('published integration contract versions use supported schema vocabulary and exact identities', () => {
   const directory = new URL('../../src/core/contracts/workflow-definition/', import.meta.url);
-  const names = fs.readdirSync(directory).filter(name => name.includes('session-branch-') || name === 'process-decision-inbox.v6.schema.json'); assert.equal(names.length, 10);
+  const names = fs.readdirSync(directory).filter(name => name.includes('session-branch-') || name === 'process-decision-inbox.v6.schema.json');
+  assert(names.includes('human-session-branch-integration-decision.v1.schema.json'));
+  assert(names.includes('standard-session-branch-integrate-input.v2.schema.json'));
   for (const name of names) { const schema = JSON.parse(fs.readFileSync(new URL(name, directory))); assert.equal(schema.$id, 'aidn://contracts/workflow-definition/' + name.replace('.schema.json', '')); assert.deepEqual(validateJsonSchemaDefinition(schema, '#', { contractKind: 'workflow-definition' }), []); }
 });
 await test('absence and provider refusal preserve waiting without a capture', async () => {

@@ -57,6 +57,15 @@ absolute paths must stay out of it. A first delivery prepares a chat review
 packet without elicitation or submission; the next delivery presents one form.
 The fixture verifies one Human response and one unchanged-contract submission.
 
+The integration form requires only the offered choice. Its comment is optional;
+the unchanged legacy `rationale` field receives either the submitted comment or
+a neutral software observation naming that choice. It does not invent a personal
+reason or approve an unanswered form. The presentation fixture checks all four
+choices, absent/empty comments, preserved user text and malformed input. Risk
+acceptance fields keep their existing requirements. Project-level delegation
+of routine decisions is a separate authorization capability, not implied by
+this presentation change or by enrollment of a form issuer.
+
 ## Recorded promotion continuation
 
 `tools/perf/verify-standard-retained-promotion-fixtures.mjs` checks closed entry
