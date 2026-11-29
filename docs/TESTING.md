@@ -7773,15 +7773,24 @@ fixed-host resource observation section records that composition separately.
 The fixed Windows host uses its pinned existing process-tree controller for
 the default asynchronous GitHub reader and review mutations when controller
 pins are configured. The actual command starts suspended in a Job; protected
-source/authorization checks run before resume. The original per-command budget
-includes preparation and an awaited permission callback. Cancellation, output
+source/authorization checks run before resume. The ordinary per-command budget
+includes preparation and an awaited permission callback. Review mutations use
+a fixed preparation profile: at most the existing five-minute R08 observation
+window, followed by the original command timeout (ten seconds in the host).
+The combined absolute deadline is never extended; the command timer starts
+only after the permission callback succeeds. A proven no-effect transport
+refusal keeps its diagnostic code. Any possible send, nonzero result, invalid
+response or failed check after transport remains UNKNOWN. This does not
+reclassify historical UNKNOWN receipts or authorize their replay. Cancellation, output
 limits and direct-parent exit close descendants before the transport settles.
 A configured controller failure does not fall back to an unconfined process.
 
 `node tools/perf/verify-github-process-tree-transport-fixtures.mjs` verifies
 real Windows parent/descendant termination, cancellation, permission revocation,
 the original deadline during an awaited permission, byte limits and nonzero
-exit status. It then exercises default protected-host authentication through
+exit status. It also verifies a prepared mutation whose preflight exceeds its
+command budget, cancellation before resume without a late effect, and a
+command execution timeout with confirmed closure. It then exercises default protected-host authentication through
 three confined commands against a pinned fixture executable and rechecks actual
 credential-file permission. No GitHub service, Native client or model is called.
 Other platforms verify admission/refusal without claiming Windows OS proof.

@@ -208,6 +208,27 @@ const options = { write: true, expectPlan: replyPlan.plan_sha256, assertAuthoriz
 } };
 await assert.rejects(replyPort.apply(replyPlan, options), { code: "FIXTURE_GRANT_WITHDRAWN", effect_status: "no_effect" });
 assert.equal(replyWrites, 0);
+for (const failure of [
+  { code: "GITHUB_OBSERVATION_TIMEOUT", effect_status: "no_effect", expected: "GITHUB_OBSERVATION_TIMEOUT" },
+  { code: "FIXTURE_RESUMED_ERROR", effect_status: "unknown", expected: "GITHUB_PR_REPLY_RECONCILIATION_REQUIRED" },
+  { code: "FIXTURE_UNTYPED_ERROR", expected: "GITHUB_PR_REPLY_RECONCILIATION_REQUIRED" },
+]) {
+  const rejectedHost = createStandardHostAuthority({ configuration: request.execution }, { providerTransport: {
+    ...providerTransport, async runGithubReply() { throw Object.assign(Error(failure.code), failure); },
+  } });
+  await assert.rejects(rejectedHost.githubProvider.sessionReviewPort.reply.apply(replyPlan, { ...options, assertAuthorized: async () => {} }),
+    { code: failure.expected, effect_status: failure.effect_status === "no_effect" ? "no_effect" : "unknown" });
+  assert.equal(replyWrites, 0);
+}
+for (const response of [{ status: 1, stdout: "" }, { status: 0, stdout: "invalid-json" }]) {
+  const rejectedHost = createStandardHostAuthority({ configuration: request.execution }, { providerTransport: {
+    ...providerTransport, async runGithubReply() { return response; },
+  } });
+  await assert.rejects(rejectedHost.githubProvider.sessionReviewPort.reply.apply(replyPlan, { ...options, assertAuthorized: async () => {} }),
+    { code: "GITHUB_PR_REPLY_RECONCILIATION_REQUIRED", effect_status: "unknown" });
+  assert.equal(replyWrites, 0);
+}
+console.log("PASS protected mutations preserve a proven pre-resume no-effect error, while possible sends and rejected or invalid responses remain UNKNOWN");
 const reply = await replyPort.apply(replyPlan, { ...options, assertAuthorized: async () => {} });
 assert.equal(reply.effect_status, "confirmed");
 assert.equal(reply.reply_id, "C_reply");

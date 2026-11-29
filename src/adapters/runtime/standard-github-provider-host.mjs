@@ -126,10 +126,11 @@ export function createStandardGithubProviderHost({ configuration, home, identity
   runGithub ??= spawnSync;
   runRemoteGit ??= spawnSync;
   const builtinAsyncRun = confined?.run ?? runGithubObservationCommand;
+  const builtinMutationRun = confined?.runPreparedMutation ?? runGithubObservationCommand;
   if (runGithubRead === undefined) runGithubRead = builtinAsyncRun;
-  if (runGithubReply === undefined) runGithubReply = builtinAsyncRun;
-  if (runGithubResolution === undefined) runGithubResolution = builtinAsyncRun;
-  if (runGithubMerge === undefined) runGithubMerge = builtinAsyncRun;
+  if (runGithubReply === undefined) runGithubReply = builtinMutationRun;
+  if (runGithubResolution === undefined) runGithubResolution = builtinMutationRun;
+  if (runGithubMerge === undefined) runGithubMerge = builtinMutationRun;
   function revalidate({ repository = true, executables = true } = {}) {
     try { file(manifest, { sha256: snapshot.sha256 }); } catch { fail("STANDARD_GITHUB_HOST_CONFIGURATION_CHANGED"); }
     if (profilePin() !== profile) fail("STANDARD_GITHUB_HOST_PROFILE_CHANGED");
@@ -303,7 +304,7 @@ export function createStandardGithubProviderHost({ configuration, home, identity
       guard();
       if (signal?.aborted) fail(kind + "_ABORTED");
       request = { ...options, env: authenticated, input: JSON.stringify(payload), signal,
-        ...(confined && run === confined.run ? { async beforeResume(remaining) {
+        ...(confined && (run === confined.run || run === confined.runPreparedMutation) ? { async beforeResume(remaining) {
           await assertAuthorized(); guard(); assertSendFresh?.(remaining);
         } } : {}) };
       // The final synchronous check runs immediately before transport invocation.
@@ -311,16 +312,25 @@ export function createStandardGithubProviderHost({ configuration, home, identity
     } catch (cause) {
       fail(/^[A-Z][A-Z0-9_]{0,127}$/.test(cause?.code ?? "") ? cause.code : kind + "_PRECONDITION_REQUIRED");
     }
-    try {
-      const result = await run(gh.path, ["api", "graphql", "--hostname", host, "--input", "-"], request);
-      guard();
-      if (result?.status !== 0 || result.signal || result.error || typeof result.stdout !== "string"
-        || Buffer.byteLength(result.stdout) > options.maxBuffer) fail(kind + "_TRANSPORT_UNAVAILABLE");
-      return JSON.parse(result.stdout);
-    } catch {
+    const uncertain = () => {
       const code = kind + "_RECONCILIATION_REQUIRED";
       throw Object.assign(Error(code), { code, effect_status: "unknown" });
+    };
+    let result;
+    try { result = await run(gh.path, ["api", "graphql", "--hostname", host, "--input", "-"], request); }
+    catch (cause) {
+      // The fixed controller can prove that a suspended command never ran.
+      // A possible send still requires postimage reconciliation.
+      if (cause?.effect_status === "no_effect")
+        fail(/^[A-Z][A-Z0-9_]{0,127}$/.test(cause?.code ?? "") ? cause.code : kind + "_BEFORE_EFFECT_REFUSED");
+      uncertain();
     }
+    try {
+      guard();
+      if (result?.status !== 0 || result.signal || result.error || typeof result.stdout !== "string"
+        || Buffer.byteLength(result.stdout) > options.maxBuffer) uncertain();
+      return JSON.parse(result.stdout);
+    } catch { uncertain(); }
   };
   const reviewHost = { repository: repo, actor, hostContextSha256: contextSha, observe: reviewEffects };
   const replyPort = createGithubPrReviewReply({ ...reviewHost, runMutation: protectedReviewMutation(runGithubReply, "GITHUB_PR_REPLY") });
