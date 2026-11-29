@@ -5873,6 +5873,27 @@ remains within its existing 288-node limit. This does not establish full P0.
 
 ### Recording an already opened PR after retained integration
 
+For a retained session-close, checkpoint or delivery origin, the PR record
+authority reads current operations with the current signer and the two close
+predecessors through the fixed lineage reader. That reader authenticates each
+original configuration and key. Its root must match the instance/version in the
+accepted entry proof. No arbitrary binding or caller-provided history lookup
+is admitted. Current canonical freshness and provider observations remain duties
+of the ordinary PR record authority and writer.
+
+`retained_session_pr_open` v2 admits the separate automatic-delivery boundary:
+the exact seven settled entry, delivery-checkpoint, completed-cycle-selection,
+integration, admission, push and open operations, with no Native journal or
+unanswered Human operation. The request pins the original instance version; the
+real reducer must be ready only for PR recording. Initial admission authenticates
+the accepted COMMITTING close, retained cycle history, automatic integration's
+authorization and physical transaction, unchanged canonical postimages and the
+same current GitHub provider/PR. The closed proof records authorization material
+instead of a fabricated Human choice. Subsequent historical reads authenticate
+immutable lineage while each ordinary successor owns its new current postimages.
+The successor enters PR recording directly and repeats none of these effects.
+V1 below remains the manual-integration compatibility boundary.
+
 `retained_session_pr_open` admits only the settled five-operation prefix of a
 retained-integration instance: entry, integration, admission, push and PR open.
 Every receipt must be accepted by its original instance, with the required

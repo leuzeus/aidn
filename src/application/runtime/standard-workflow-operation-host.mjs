@@ -78,6 +78,7 @@ import { createStandardSessionPrRecordAuthority } from "./standard-session-pr-re
 import { createStandardSessionPrOpen } from "./standard-session-pr-open.mjs";
 import { createStandardSessionPush } from "./standard-session-push.mjs";
 import { createStandardSessionPrAdmission } from "./standard-session-pr-admission.mjs";
+import { readSessionPrRecordHistory } from "./standard-session-pr-record-history.mjs";
 import { createStandardSessionClosureAuthority } from "./standard-session-closure-authority.mjs";
 import { createStandardSessionClosureReview } from "./standard-session-closure-review.mjs";
 import { createStandardSessionCloseRecord } from "./standard-session-close-record.mjs";
@@ -714,6 +715,14 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
   function readPrHistoryOperations(instance) {
     const retained = instance.initial_parameters?.entry_point?.kind === 'retained_session_pr_open'
       ? processAuthority.readRetainedSessionPrOpen(instance) : null;
+    const entry = instance.initial_parameters?.entry_point;
+    if (!retained && ['retained_session_closure', 'retained_session_checkpoint', 'retained_session_delivery'].includes(entry?.kind)) {
+      const selected = instance.events.find(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'workflow_entry_select');
+      const lookup = readSessionPrRecordHistory({ configuration: reconciliationConfiguration, environment, instance,
+        selected: acceptedForPromotion(instance, selected?.intent.operation_id, 'workflow_entry_select'),
+        readCurrent: (id, binding, code) => acceptedForPromotion(instance, id, binding, code) });
+      return (_instance, ...args) => lookup(...args);
+    }
     return (_instance, id, binding, code) => {
       if (instance.events.some(row => row.kind === 'operation_intent' && row.intent.operation_id === id))
         return acceptedForPromotion(instance, id, binding, code);

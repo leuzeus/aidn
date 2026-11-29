@@ -352,6 +352,8 @@ files.push("src/application/runtime/canonical-handoff-projection.mjs", "src/appl
 files.push('src/application/runtime/standard-retained-session-pr-open-source.mjs', 'src/application/runtime/standard-retained-pr-history.mjs', 'src/core/workflow/standard-retained-session-pr-open.mjs',
   'src/core/contracts/workflow-definition/standard-retained-session-pr-open-entry.v1.schema.json', 'src/core/contracts/workflow-definition/standard-retained-session-pr-open-proof.v1.schema.json',
   'src/core/contracts/workflow-definition/standard-workflow-entry-selection-output.v12.schema.json', 'src/core/contracts/workflow-definition/standard-session-pr-record-input.v2.schema.json');
+files.push('src/application/runtime/standard-session-pr-record-history.mjs', 'src/core/workflow/standard-automatic-session-pr-open-boundary.mjs',
+  'src/core/contracts/workflow-definition/standard-retained-session-pr-open-entry.v2.schema.json', 'src/core/contracts/workflow-definition/standard-retained-session-pr-open-proof.v2.schema.json');
 files.push('src/application/runtime/standard-retained-session-integration-source.mjs', 'src/core/workflow/standard-retained-session-integration.mjs',
   'src/core/contracts/workflow-definition/standard-retained-session-integration-entry.v1.schema.json', 'src/core/contracts/workflow-definition/standard-retained-session-integration-proof.v1.schema.json',
   'src/core/contracts/workflow-definition/standard-workflow-entry-selection-output.v11.schema.json', 'src/core/contracts/workflow-definition/standard-session-branch-integrate-input.v2.schema.json');
