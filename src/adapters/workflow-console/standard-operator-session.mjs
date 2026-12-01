@@ -67,23 +67,27 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
   // live under the enrolled host's protected inbox. No project journal is edited.
   function slotFor(q) {
     const prefix = "ui-" + shadowHash(q);
+    let expired = null;
     for (let sequence = 1; ; sequence++) {
       const ref = prefix + "-" + sequence;
       const slot = path.join(checkedInbox(), ref + ".pending");
-      if (!fs.existsSync(slot)) return { ref, slot, envelope: null };
+      if (!fs.existsSync(slot)) return { ref, slot, envelope: null, expired };
       const envelope = read(path.join(slot, "answer.json"));
-      if (envelope.expires_at_ms > Date.now()) return { ref, slot, envelope };
+      if (envelope.expires_at_ms > Date.now()) return { ref, slot, envelope, expired };
+      expired = { ref, envelope };
     }
   }
-  function retain(slot, envelope) {
+  function retain(slot, envelope, origin) {
     if (!slot.envelope) {
       fs.mkdirSync(checkedInbox(), { recursive: true, mode: 0o700 });
       const temp = fs.mkdtempSync(path.join(checkedInbox(), ".answer-"));
       try {
         writeFileAtomicSync(path.join(temp, "answer.json"), JSON.stringify(envelope), { mode: 0o600 });
+        if (origin) writeFileAtomicSync(path.join(temp, "origin.json"), JSON.stringify(origin), { mode: 0o600 });
         try { fs.renameSync(temp, slot.slot); } catch (err) { if (!fs.existsSync(slot.slot)) throw err; }
       } finally {
         fs.rmSync(path.join(temp, "answer.json"), { force: true });
+        fs.rmSync(path.join(temp, "origin.json"), { force: true });
         if (fs.existsSync(temp)) fs.rmdirSync(temp);
       }
     }
@@ -129,7 +133,14 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     const slot = slotFor(q);
     return { q, slot };
   }
-  async function receive(envelope) {
+  function retainedForm(state) {
+    const original = state.slot.expired;
+    if (state.slot.envelope || !original) return null;
+    authority.verifyRetainedFormEnvelope(original.envelope, original.ref, state.q);
+    assertOperatorClaim(original.envelope.payload, state.q, original.ref);
+    return original.envelope;
+  }
+  async function receive(envelope, origin) {
     const state = await pending();
     if (!state.q) {
       if (envelope) fail("OPERATOR_QUESTION_CHANGED");
@@ -139,10 +150,20 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     const answer = envelope ?? slot.envelope;
     if (!answer) return { status: "awaiting" };
     authenticate(answer, q, slot.ref, Date.now());
+    if (origin) {
+      if (shadowHash(retainedForm(state)) !== shadowHash(origin)) fail("OPERATOR_SOURCE_CHANGED");
+      const business = claim => {
+        const { evidence_refs, source_event_id, ...value } = claim;
+        return value;
+      };
+      if (shadowHash(business(origin.payload)) !== shadowHash(business(answer.payload))
+        || origin.payload.evidence_refs[0].ref !== answer.payload.evidence_refs[0].ref)
+        fail("OPERATOR_DECISION_CHANGED");
+    }
     const planned = await run({ decisionSource: slot.ref });
     if (planned.preview.kind !== "decision" || shadowHash(planned.preview.payload.question) !== shadowHash(q)
       || planned.preview.payload.operation_id !== q.operation_id) fail("OPERATOR_QUESTION_CHANGED");
-    retain(slot, answer);
+    retain(slot, answer, origin);
     const file = path.join(checkedInbox(), slot.ref + ".json");
     if (!fs.existsSync(file)) writeFileAtomicSync(file, JSON.stringify(answer), { mode: 0o600 });
     // Both writers materialize only the immutable winning envelope.
@@ -192,6 +213,12 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
       if (state.slot.envelope) return { status: "retained", question_sha256: shadowHash(state.q) };
       return { status: "question", offer: { ...operatorOffer(state.q, state.slot.ref), repository: repositoryFor(state.q) } };
     },
+    async retainedFormAnswer() {
+      const state = await pending();
+      if (!state.q) return null;
+      const envelope = retainedForm(state);
+      return envelope && { envelope, question_sha256: shadowHash(state.q) };
+    },
     async prepareReview(offer) {
       const check = async () => {
         const state = await pending();
@@ -203,7 +230,7 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
       await check();
       return prepared;
     },
-    submit: envelope => receive(envelope),
+    submit: (envelope, origin) => receive(envelope, origin),
     resume: () => receive(null),
     ...(chat && { recoverMessage }),
   };

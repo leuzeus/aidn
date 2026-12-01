@@ -34,3 +34,8 @@ export function hasCodexFormEvidence(threadId, question, claim) {
   return record.ref.startsWith(prefix) && isUuid(requestId) && claim.question_sha256 === shadowHash(question)
     && record.sha256 === codexFormEvidence(threadId, requestId, question, claim).sha256;
 }
+
+export function codexFormRequestId(threadId, question, claim) {
+  if (!hasCodexFormEvidence(threadId, question, claim)) throw Error("STANDARD_AUTHORIZATION_CODEX_EVIDENCE_REQUIRED");
+  return claim.evidence_refs[0].ref.slice(("codex:form/" + threadId + "/request/").length);
+}

@@ -1,5 +1,18 @@
 # Testing Guide
 
+## Retained Codex form delivery
+
+Run `node tools/perf/verify-codex-retained-form-fixtures.mjs` and the existing
+operator-session fixtures. The issuer-only part can also run independently with
+`node tools/perf/verify-codex-form-redelivery-fixtures.mjs`; it uses a mocked
+session and makes no canonical-receipt claim. The integration gate advances a fixture clock past an issuer
+lease, interrupts the redelivery, then resumes through the real STANDARD host.
+It requires one Human form, immutable original bytes, one canonical receipt,
+current enrollment/choice permission and refusal of a changed conversation,
+tampered original or explicitly expired question. All keys and UI events in
+that gate are synthetic. Separately qualify the actual retained client answer
+on the installed connector; fixture success is not live-client qualification.
+
 ## Completion after an inherited PR opening
 
 Run the retained session PR opening and retained external merge fixtures. The

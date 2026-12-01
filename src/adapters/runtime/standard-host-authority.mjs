@@ -224,6 +224,14 @@ export function createStandardHostAuthority({ configuration, environment = proce
         .map(({ authority_id, public_key, codex_form, decisions }) => ({ authority_id, public_key, ...(codex_form && { codex_form, decisions }) }));
     },
     verifyHumanEnvelope: (envelope, sourceRef, question) => verifyEnvelope("human", sourceRef, question, true, envelope),
+    // Issuer-only recovery authenticates the old UI event against CURRENT
+    // enrollment. This does not grant an effect or make an expired source fresh.
+    verifyRetainedFormEnvelope(envelope, sourceRef, question) {
+      const original = verifyEnvelope("human", sourceRef, question, false, envelope);
+      const principal = projectAuthorization()?.current?.principals.find(row => row.authority_id === original.authority_id);
+      if (!principal?.codex_form || original.issued_at_ms > Date.now()) fail("STANDARD_AUTHORIZATION_CODEX_EVIDENCE_REQUIRED");
+      return original;
+    },
     createHandoffResourceSource({ readInventory, readNativeHistory, observeNativeActivity, observeOperationActivity }) {
       return createStandardHostResourceSource({ configuration, home, identity, readKey,
         readTrust: () => ({ key_id: keyId(), trust_sha256: trustSha() }), observeSources, provider: githubProvider,

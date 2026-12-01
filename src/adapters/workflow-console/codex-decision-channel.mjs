@@ -1,7 +1,7 @@
 import { createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import { shadowHash } from "../../core/workflow/shadow-json.mjs";
 import { assertOperatorClaim } from "./standard-operator-offer.mjs";
-import { codexFormEvidence, codexFormThreadId } from "./codex-form-evidence.mjs";
+import { codexFormEvidence, codexFormThreadId, codexFormRequestId } from "./codex-form-evidence.mjs";
 import { presentCodexDecision, codexChoiceLabel } from "./codex-decision-presentation.mjs";
 
 const fail = code => { throw Error(code); };
@@ -40,7 +40,6 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
       const state = await session.question();
       if (state.status === "retained") return session.resume();
       if (state.status !== "question") return state;
-      if (!formSupported()) fail("CODEX_FORM_UNAVAILABLE");
       const current = session.session();
       const principal = enrolled(current.principals);
       if (!principal || current.project_authorization && !formIssuer) fail("CODEX_DECISION_CHANNEL_NOT_ENROLLED");
@@ -49,6 +48,25 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
       const rule = principal.decisions?.find(row => row.question_contract === q.contract_version);
       const choices = formIssuer ? q.choices.filter(choice => rule?.choices.includes(choice)) : q.choices;
       if (!choices.length) fail("STANDARD_AUTHORIZATION_DECISION_REFUSED");
+      if (formIssuer && session.retainedFormAnswer) {
+        const retained = await session.retainedFormAnswer();
+        if (retained) {
+          const origin = retained.envelope;
+          if (retained.question_sha256 !== offer.question_sha256 || origin.authority_id !== principal.authority_id)
+            fail("OPERATOR_QUESTION_CHANGED");
+          if (!choices.includes(origin.payload.choice)) fail("STANDARD_AUTHORIZATION_DECISION_REFUSED");
+          const requestId = codexFormRequestId(formIssuer.thread_id, q, origin.payload);
+          const payload = { ...origin.payload, source_event_id: offer.source_ref };
+          payload.evidence_refs = [codexFormEvidence(formIssuer.thread_id, requestId, q, payload)];
+          assertOperatorClaim(payload, q, offer.source_ref);
+          const issued = Date.now(), expires = q.expires_at_ms ?? issued + 60 * 60000;
+          if (issued < (q.issued_at_ms ?? 0) || issued >= expires) fail("OPERATOR_QUESTION_CHANGED");
+          const body = { contract_version: "standard-host-source.v1", kind: "human", authority_id: principal.authority_id,
+            source_ref: offer.source_ref, subject_sha256: offer.question_sha256, payload, issued_at_ms: issued, expires_at_ms: expires };
+          return session.submit({ ...body, signature: sign(null, Buffer.from(shadowHash(body)), privateKey).toString("base64") }, origin);
+        }
+      }
+      if (!formSupported()) fail("CODEX_FORM_UNAVAILABLE");
       if (session.prepareReview) offer = await session.prepareReview(offer);
       if (offer.review_documents_prepared) return { status: 'review_ready', question_sha256: offer.question_sha256,
         message: presentCodexDecision(offer, choices).review_message,

@@ -417,6 +417,7 @@
     "perf:verify-activation-lifecycle": "node tools/perf/verify-activation-lifecycle-fixtures.mjs",
     "perf:verify-global-runtime": "node tools/perf/verify-global-management-fixtures.mjs && node tools/perf/verify-global-recovery-fixtures.mjs && node tools/perf/verify-global-runtime-store-fixtures.mjs && node tools/perf/verify-global-package-fixtures.mjs && node tools/perf/verify-global-hook-connector-fixtures.mjs && node tools/perf/verify-global-migration-inventory-fixtures.mjs && node tools/perf/verify-global-project-compatibility-fixtures.mjs",
     "perf:verify-workflow-console": "node tools/perf/verify-workflow-console-fixtures.mjs",
+    "perf:verify-codex-retained-form": "node tools/perf/verify-codex-retained-form-fixtures.mjs",
     "perf:verify-standard-operator-session": "node tools/perf/verify-standard-operator-session-fixtures.mjs",
     "perf:verify-standard-project-authorization": "node tools/perf/verify-standard-project-authorization-fixtures.mjs",
     "perf:verify-standard-windows-operator": "node tools/perf/verify-standard-windows-operator-fixtures.mjs",
