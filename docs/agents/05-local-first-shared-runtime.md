@@ -6,6 +6,15 @@ Authenticated accepted/delivered history verifies original signature, source,
 subject and current principal without comparing provenance dates to today's
 clock. Native epoch grants and finite allocation budgets remain independent.
 
+An enrolled Codex form issuer may redeliver its retained UI answer after the
+software delivery lease expires. It verifies the original signature and form
+event against the exact current question, conversation, key and allowed choice.
+The new delivery preserves every business field and the original UI request;
+only its technical source reference, evidence binding and delivery dates change.
+The old signed answer remains immutable and is retained beside its successor.
+This does not extend an explicit question expiry or a Native execution grant.
+An interrupted delivery resumes the retained successor without another form.
+
 Disposition plans reobserve their exact current subject without an elapsed-age
 ceiling. Local exact-action grants use v2 without a host-generated expiry.
 Legacy v1 issuer expiry, explicit permit/source checks, owner/fence and CAS

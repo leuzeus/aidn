@@ -187,6 +187,15 @@
   },
   "gates": [
     {
+      "id": "runtime-retained-form-delivery",
+      "family": "runtime",
+      "script": "perf:verify-codex-retained-form",
+      "job": "governance-admission/gates",
+      "surfaces": ["Retained Codex form delivery, current authorization and single canonical receipt"],
+      "condition": "always",
+      "obligation": { "dev": "required", "main": "required", "release": "required" }
+    },
+    {
       "id": "runtime-agentic-kernel",
       "family": "runtime",
       "script": "perf:verify-agentic-kernel",
