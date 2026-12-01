@@ -6173,6 +6173,20 @@ Codex history, account status and the lookup arguments grant no authority.
 Redelivery identifies the accepted source and message evidence in the signed
 operation result and confirms the same receipt on the workflow instance.
 
+### Redelivery of a retained Codex form answer
+
+An issuer delivery lease does not require another UI answer when the original
+event was retained but its delivery did not complete. The enrolled issuer may
+sign a fresh technical delivery of that event only after authenticating the
+original envelope and form evidence against the exact current question, thread,
+key and allowed choice. Every business field and the UI request identity remain
+the same. A new source reference and evidence digest identify the new delivery;
+its protected pending directory retains the original signed envelope unchanged.
+Ordinary fresh-source verification and canonical operation acceptance still
+govern delivery. An explicitly expired question or revoked authority refuses.
+The retry grants no Native renewal and creates no new Human event. A retained
+successor resumes after interruption without another form or signature step.
+
 ### Project installation and issuer authority
 
 The protected STANDARD host admits an explicit
