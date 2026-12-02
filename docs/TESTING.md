@@ -7956,8 +7956,12 @@ through separate fixed executable transports. Push selects the existing async
 protocol only when both default transports are available; injected/mixed and
 legacy hosts preserve their prior interface. Post-merge network Git also uses
 the Git controller and rechecks current authorization after Job assignment,
-before resume. Existing push state/call limits and post-merge per-command
-10000 ms bounds remain unchanged. Constructor-fixed directories cover the host,
+before resume. Authorized post-merge object transfer uses the existing fixed
+five-minute preparation profile so its current authorization can finish on the
+suspended Job before the separate 10000 ms command deadline begins. Remote
+observations retain their ordinary inclusive 10000 ms bound, and injected
+transports retain their prior interface. Push state/call limits stay unchanged.
+Constructor-fixed directories cover the host,
 project and Git transport cwd; authored data selects no executable or directory.
 
 The private capability preserves its GH snapshot and adds a separate Git
@@ -7973,6 +7977,13 @@ without allocation and revokes fetch authorization on its suspended Git tree.
 The last case preserves the existing conservative business UNKNOWN while
 proving no fetch/proof-ref effect and confirmed Job closure. These checks call
 neither GitHub nor Native and do not prove object transfer from a real server.
+
+The same required fixture delays the current fetch authorization for eleven
+seconds after Job assignment. Transfer must still complete through the fixed
+host, write its exact proof ref and close all owned command trees. This regresses
+the ordinary command deadline expiring during preparation; the existing
+permission-revocation case still preserves UNKNOWN without a fetch/proof-ref
+effect. Preparation does not renew a Native grant or reconcile a prior UNKNOWN.
 
 The same required fixture covers installed Git executables with multiple hard
 links. A constructor-only provider opt-in accepts the exact hash-pinned binary;

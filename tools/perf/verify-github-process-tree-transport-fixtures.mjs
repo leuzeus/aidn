@@ -299,6 +299,17 @@ async function verifyDefaultPushAndFetch(check) {
   const deniedFinal=provider.observeAsyncTransportResources();deniedFinal.assertCurrent();
   check('post-merge authorization is rechecked on the assigned remote Git tree before fetch resumes',deniedAfterAssignment && count('git-count')===proof.git_network_calls+2 && local(['for-each-ref','--format=%(refname)',denied.plan.proof_ref]).trim()==='');
   check('a refused suspended fetch retains UNKNOWN business status with its actual Job closed',deniedFinal.git_snapshot.confirmed_closed_commands===proof.git_observed_closed+3 && deniedFinal.git_snapshot.active_commands.length===0 && deniedFinal.git_snapshot.unconfirmed_commands===0 && deniedFinal.git_snapshot.recent_closures.every(r=>r.termination_proof.active_processes===0));
+  const slow=await provider.sessionReviewPort.postMergeFetch.prepare({providerRepository:{owner:'fixture',name:'neutral',node_id:'REPO_fixture'},sourceBranch:'S001-host',mergeOid:head,operationId:'op_'+'6'.repeat(40)});
+  let waitedOnSuspendedFetch=false;
+  await provider.sessionReviewPort.postMergeFetch.apply(slow,{write:true,expectPlan:slow.plan_sha256,async assertAuthorized(){
+   const current=provider.observeAsyncTransportResources();
+   if(!waitedOnSuspendedFetch && current.git_snapshot.active_commands.some(row=>row.phase==='prepared')){
+    waitedOnSuspendedFetch=true;await new Promise(resolve=>setTimeout(resolve,11000));
+   }
+  }});
+  const slowFinal=provider.observeAsyncTransportResources();slowFinal.assertCurrent();
+  check('post-merge fetch lets current authorization finish before its separate command deadline',waitedOnSuspendedFetch && local(['rev-parse',slow.plan.proof_ref]).trim()===head);
+  check('slow fetch preparation retains closed Jobs without active or unconfirmed commands',slowFinal.git_snapshot.confirmed_closed_commands===deniedFinal.git_snapshot.confirmed_closed_commands+4 && slowFinal.git_snapshot.active_commands.length===0 && slowFinal.git_snapshot.unconfirmed_commands===0 && slowFinal.git_snapshot.recent_closures.every(r=>r.termination_proof.active_processes===0));
   assert.equal(fs.realpathSync(owned),owned);assert.equal(path.dirname(owned),fs.realpathSync(os.tmpdir()));assert(path.basename(owned).startsWith('aidn-push-fetch-host-'));assert.equal(JSON.parse(fs.readFileSync(path.join(owned,'owner.json'),'utf8')).nonce,nonce);assert.equal(removePathWithRetry(owned).ok,true);console.log(JSON.stringify({owned_root:owned,removed:true}));
 
 }
