@@ -2,6 +2,21 @@
 
 ## Retained Codex form delivery
 
+`verify-codex-form-input-fixtures.mjs` checks immutable signed UI input, exact
+business-subject comparison, tamper/key/automatic-review refusal and cold issuer
+decoding with a mocked session; it claims no canonical receipt. It runs inside
+the retained-form gate. Separately run
+`node tools/perf/verify-standard-pr-review-reply-fixtures.mjs --case=post-merge-form-wait-live`,
+`--case=post-merge-form-wait-cold` and `--case=post-merge-form-wait-changed`.
+These cases use the actual public R09 action entry, enrolled issuer, canonical
+SQLite inbox/journals and controlled provider. A thirty-minute simulated Human
+wait must retain one form, dispose the expired challenge without a choice and
+accept exactly one successor choice bound to the original request/response.
+Cold restart must show no second form; altered bindings/displayed requests and
+changed provider state refuse. Git refs/worktree remain unchanged by the Human
+decision. These checks launch no Native actor, dispatch no fast-forward and do
+not establish PostgreSQL, installed-client or final P0 qualification.
+
 The retained-form gate also runs `verify-codex-decision-window-fixtures.mjs`.
 It adds one minute of simulated latency per public entry and fifteen seconds
 for one answer. The real host must accept exactly one fixture receipt within

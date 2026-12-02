@@ -1,8 +1,9 @@
 import { createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import { shadowHash } from "../../core/workflow/shadow-json.mjs";
-import { assertOperatorClaim } from "./standard-operator-offer.mjs";
+import { assertOperatorClaim, operatorOffer as operatorOfferForInput } from "./standard-operator-offer.mjs";
 import { codexFormEvidence, codexFormThreadId, codexFormRequestId } from "./codex-form-evidence.mjs";
 import { presentCodexDecision, codexChoiceLabel } from "./codex-decision-presentation.mjs";
+import { sameFormDecisionSubject } from "./codex-form-input-store.mjs";
 
 const fail = code => { throw Error(code); };
 
@@ -13,6 +14,7 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
   const publicKey = createPublicKey(privateKey);
   const publicPem = publicKey.export({ format: "pem", type: "spki" });
   const publicDer = publicKey.export({ format: "der", type: "spki" });
+  const inputStore = formIssuer && session.createFormInputStore?.(formIssuer);
   let active = false;
   const enrolled = principals => principals.find(principal =>
     publicDer.equals(createPublicKey(principal.public_key).export({ type: "spki", format: "der" }))
@@ -37,16 +39,16 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
     if (active) fail("CODEX_DECISION_IN_PROGRESS");
     active = true;
     try {
-      const state = await session.question();
+      const current = session.session();
+      let principal = enrolled(current.principals);
+      if (!principal || current.project_authorization && !formIssuer) fail("CODEX_DECISION_CHANNEL_NOT_ENROLLED");
+      const state = session.prepareFormOffer ? await session.prepareFormOffer() : await session.question();
       if (state.status === "retained") return session.resume();
       if (state.status !== "question") return state;
-      const current = session.session();
-      const principal = enrolled(current.principals);
-      if (!principal || current.project_authorization && !formIssuer) fail("CODEX_DECISION_CHANNEL_NOT_ENROLLED");
       let { offer } = state;
-      const q = offer.question;
+      let q = offer.question;
       const rule = principal.decisions?.find(row => row.question_contract === q.contract_version);
-      const choices = formIssuer ? q.choices.filter(choice => rule?.choices.includes(choice)) : q.choices;
+      let choices = formIssuer ? q.choices.filter(choice => rule?.choices.includes(choice)) : q.choices;
       if (!choices.length) fail("STANDARD_AUTHORIZATION_DECISION_REFUSED");
       if (formIssuer && session.retainedFormAnswer) {
         const retained = await session.retainedFormAnswer(offer);
@@ -66,31 +68,57 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
           return session.submit({ ...body, signature: sign(null, Buffer.from(shadowHash(body)), privateKey).toString("base64") }, origin);
         }
       }
-      if (!formSupported()) fail("CODEX_FORM_UNAVAILABLE");
-      if (session.prepareReview) offer = await session.prepareReview(offer);
-      if (offer.review_documents_prepared) return { status: 'review_ready', question_sha256: offer.question_sha256,
-        message: presentCodexDecision(offer, choices).review_message,
-        next: 'Display these document links in the chat, then call ask again for the single Human choice. No decision has been consumed.' };
-      const form = codexDecisionForm(offer, choices);
-      const reply = await elicit(form.request);
-      if (!reply || !["accept", "decline", "cancel"].includes(reply.action)) fail("CODEX_DECISION_REPLY_INVALID");
-      const reviewer = reply._meta?.approvals_reviewer;
-      if (reply.action !== "accept" || reviewer === "auto_review" || reviewer === "guardian_subagent")
-        return { status: "unanswered" };
-      if (observeReply) await observeReply(structuredClone({ question: q, request: form.request, reply }));
-      const { choice, fields, minutes } = form.read(reply.content);
+      const renewable = q.contract_version === "standard-pr-post-merge-decision-question.v1";
+      let captured = renewable && inputStore ? inputStore.find([q, ...(state.prior_questions ?? [])]) : null;
+      let decoded, requestId;
+      if (captured) {
+        if (!sameFormDecisionSubject(captured.question, q)) fail("OPERATOR_QUESTION_CHANGED");
+        const offered = captured.question.choices.filter(choice => captured.record.request.requestedSchema?.properties?.choice?.enum
+          ?.includes(codexChoiceLabel(choice)));
+        const form = codexDecisionForm({ ...operatorOfferForInput(captured.question, offer.source_ref), repository: offer.repository }, offered);
+        if (shadowHash(form.request) !== shadowHash(captured.record.request)) fail("CODEX_FORM_INPUT_CHANGED");
+        decoded = form.read(captured.record.reply.content); requestId = captured.record.reply.request_id;
+      } else {
+        if (!formSupported()) fail("CODEX_FORM_UNAVAILABLE");
+        if (session.prepareReview) offer = await session.prepareReview(offer);
+        if (offer.review_documents_prepared) return { status: 'review_ready', question_sha256: offer.question_sha256,
+          message: presentCodexDecision(offer, choices).review_message,
+          next: 'Display these document links in the chat, then call ask again for the single Human choice. No decision has been consumed.' };
+        const form = codexDecisionForm(offer, choices);
+        const reply = await elicit(form.request);
+        if (!reply || !["accept", "decline", "cancel"].includes(reply.action)) fail("CODEX_DECISION_REPLY_INVALID");
+        const reviewer = reply._meta?.approvals_reviewer;
+        if (reply.action !== "accept" || reviewer === "auto_review" || reviewer === "guardian_subagent")
+          return { status: "unanswered" };
+        const input = structuredClone({ question: q, request: form.request, reply });
+        if (renewable && inputStore) captured = inputStore.capture(input);
+        if (observeReply) await observeReply(input);
+        decoded = form.read(reply.content); requestId = reply.request_id;
+        if (renewable && captured && Date.now() >= q.expires_at_ms) {
+          const fresh = await session.prepareFormOffer(offer);
+          if (fresh.status !== "question") fail("OPERATOR_QUESTION_CHANGED");
+          if (!sameFormDecisionSubject(q, fresh.offer.question)) fail("OPERATOR_QUESTION_CHANGED");
+          offer = fresh.offer; q = offer.question;
+          principal = enrolled(session.session().principals);
+          const currentRule = principal?.decisions?.find(row => row.question_contract === q.contract_version);
+          choices = q.choices.filter(choice => currentRule?.choices.includes(choice));
+        }
+      }
+      const { choice, fields, minutes } = decoded;
+      if (!choices.includes(choice)) fail("STANDARD_AUTHORIZATION_DECISION_REFUSED");
       // submit validates the exact current question, signature and source in
       // the freshly prepared public action before publishing the answer.
       const issued = Date.now(), expires = q.expires_at_ms ?? issued + minutes * 60000;
       if (issued < (q.issued_at_ms ?? 0) || issued >= expires) fail("OPERATOR_QUESTION_CHANGED");
       const payload = { ...fields, contract_version: offer.claim_version, source_kind: "human", authority_id: principal.authority_id,
         source_event_id: offer.source_ref, subject_sha256: offer.subject_sha256, question_sha256: offer.question_sha256, choice };
-      payload.evidence_refs = formIssuer ? [codexFormEvidence(formIssuer.thread_id, reply.request_id, q, payload)]
+      payload.evidence_refs = formIssuer ? [codexFormEvidence(formIssuer.thread_id, requestId, q, payload)]
         : [{ ref: "aidn:question/" + q.operation_id, sha256: offer.question_sha256 }];
       assertOperatorClaim(payload, q, offer.source_ref);
       const body = { contract_version: "standard-host-source.v1", kind: "human", authority_id: principal.authority_id,
         source_ref: offer.source_ref, subject_sha256: offer.question_sha256, payload, issued_at_ms: issued, expires_at_ms: expires };
-      return session.submit({ ...body, signature: sign(null, Buffer.from(shadowHash(body)), privateKey).toString("base64") });
+      const envelope = { ...body, signature: sign(null, Buffer.from(shadowHash(body)), privateKey).toString("base64") };
+      return session.submit(envelope, undefined, captured ? inputStore.bind(envelope, q, captured) : undefined);
     } finally { active = false; }
   }
   return { present, decide, describe(meta) {

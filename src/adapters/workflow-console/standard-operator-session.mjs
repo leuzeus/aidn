@@ -14,6 +14,10 @@ import { decisionInboxId } from "../../core/workflow/process-decision-inbox.mjs"
 import { bindOperatorChat, codexMessageEvidence, assertCodexMessageEvidence } from "./codex-message-recovery.mjs";
 import { createOperatorReviewDocuments } from "./standard-operator-review-documents.mjs";
 import { createStandardWorkflowArtifacts } from "../../application/runtime/standard-workflow-artifacts.mjs";
+import { postMergeDecisionOperation, postMergeDecisionQuestion, postMergeRecoveryResult } from "../../core/workflow/standard-pr-post-merge-decision.mjs";
+import { createCodexFormInputStore, assertCodexFormInputBinding, formInputBindingLimit, sameFormDecisionSubject } from "./codex-form-input-store.mjs";
+import { codexDecisionForm } from "./codex-decision-channel.mjs";
+import { codexChoiceLabel as codexChoiceLabelForInput } from "./codex-decision-presentation.mjs";
 
 const fail = code => { throw Error(code); };
 const read = file => readAgentRunFile(file, { maxBytes: 262144 }).value;
@@ -77,25 +81,107 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
       expired = { ref, envelope };
     }
   }
-  function retain(slot, envelope, origin) {
+  function retain(slot, envelope, origin, inputBinding) {
     if (!slot.envelope) {
       fs.mkdirSync(checkedInbox(), { recursive: true, mode: 0o700 });
       const temp = fs.mkdtempSync(path.join(checkedInbox(), ".answer-"));
       try {
         writeFileAtomicSync(path.join(temp, "answer.json"), JSON.stringify(envelope), { mode: 0o600 });
         if (origin) writeFileAtomicSync(path.join(temp, "origin.json"), JSON.stringify(origin), { mode: 0o600 });
+        if (inputBinding) writeFileAtomicSync(path.join(temp, "input-binding.json"), JSON.stringify(inputBinding), { mode: 0o600 });
         try { fs.renameSync(temp, slot.slot); } catch (err) { if (!fs.existsSync(slot.slot)) throw err; }
       } finally {
         fs.rmSync(path.join(temp, "answer.json"), { force: true });
         fs.rmSync(path.join(temp, "origin.json"), { force: true });
+        fs.rmSync(path.join(temp, "input-binding.json"), { force: true });
         if (fs.existsSync(temp)) fs.rmdirSync(temp);
       }
     }
     const winner = read(path.join(slot.slot, "answer.json"));
     if (shadowHash(winner) !== shadowHash(envelope)) fail("OPERATOR_ANSWER_ALREADY_RECORDED");
+    if (inputBinding && shadowHash(readAgentRunFile(path.join(slot.slot, "input-binding.json"), { maxBytes: formInputBindingLimit }).value)
+      !== shadowHash(inputBinding)) fail("CODEX_FORM_INPUT_BINDING_CHANGED");
     return winner;
   }
   const run = options => enter({ request, environment, ...options });
+  function postMergeQuestionRecord(id) {
+    const options = { targetRoot: resolved.target_root, env: environment,
+      stateMode: resolveConfigStateMode(readAidnProjectConfig(resolved.target_root).data) ?? "dual" };
+    const record = createProcessOperationJournalStore(options).read(id).record;
+    if (!record || record.intent.instance_id !== resolved.instance_id || record.intent.binding_ref !== postMergeDecisionOperation)
+      fail("OPERATOR_QUESTION_CHANGED");
+    const signer = createOperationJournalSigner(authority.readKey);
+    signer.verify(record); signer.verify(record.preview);
+    return { record, question: postMergeDecisionQuestion(record) };
+  }
+  function priorFormQuestions(question) {
+    if (question.contract_version !== "standard-pr-post-merge-decision-question.v1") return [];
+    const options = { targetRoot: resolved.target_root, env: environment,
+      stateMode: resolveConfigStateMode(readAidnProjectConfig(resolved.target_root).data) ?? "dual" };
+    const instance = createAgenticProcessStore(options).read(resolved.instance_id).record;
+    const prior = [], seen = new Set([question.operation_id]);
+    let current = question;
+    while (current.replaces) {
+      const link = current.replaces;
+      if (seen.has(link.operation_id)) fail("OPERATOR_QUESTION_CHANGED");
+      seen.add(link.operation_id);
+      const previous = postMergeQuestionRecord(link.operation_id), result = postMergeRecoveryResult(previous.record);
+      if (!result || result.receipt.outcome !== "deferred" || result.receipt.effect_status !== "no_effect"
+        || shadowHash(previous.record.intent) !== link.intent_sha256
+        || shadowHash(result.receipt) !== link.disposition_receipt_sha256
+        || !instance?.events.some(event => event.kind === "operation_result"
+          && event.occurrence_id === previous.record.intent.occurrence_id && shadowHash(event.receipt) === shadowHash(result.receipt))
+        || shadowHash(result.output.observations.plan.next_subject) !== shadowHash(current.subject)) fail("OPERATOR_QUESTION_CHANGED");
+      prior.push(previous.question); current = previous.question;
+    }
+    return prior;
+  }
+  function offerState(question, includePrior = false) {
+    const slot = slotFor(question);
+    if (slot.envelope) return { status: "retained", question_sha256: shadowHash(question) };
+    return { status: "question", offer: { ...operatorOffer(question, slot.ref), repository: repositoryFor(question) },
+      ...(includePrior ? { prior_questions: priorFormQuestions(question) } : {}) };
+  }
+  async function prepareFormOffer(presented) {
+    const planned = await run({}), action = planned.preview;
+    if (action.kind === "dispatch" && action.payload.question) {
+      const question = action.payload.question;
+      if (question.expires_at_ms !== undefined && question.expires_at_ms <= Date.now()) return { status: "expired" };
+      if (presented && !sameFormDecisionSubject(presented.question, question)) fail("OPERATOR_QUESTION_CHANGED");
+      return offerState(question, true);
+    }
+    if (action.kind !== "question_recovery") return { status: "workflow", next: action.kind };
+    const plan = action.payload.recovery_plan, original = postMergeQuestionRecord(plan.operation_id);
+    if (plan.reason !== "expired" || original.record.phase !== "staged" || original.record.results.length
+      || shadowHash(plan.next_subject) !== shadowHash(original.question.subject)
+      || presented && !sameFormDecisionSubject(presented.question, original.question)) fail("OPERATOR_QUESTION_CHANGED");
+    const recovered = await run({ preparedAction: action, execute: true, expectPlan: planned.action_sha256 });
+    if (recovered.result?.operation_outcome !== "deferred" || recovered.result.effect_status !== "no_effect")
+      fail("OPERATOR_QUESTION_CHANGED");
+    const next = await run({}), preparation = next.preview?.payload?.preview;
+    if (!next.can_apply || next.preview.kind !== "operation" || preparation?.binding.id !== postMergeDecisionOperation
+      || preparation.binding.executor_kind !== "human" || preparation.instance_id !== resolved.instance_id
+      || shadowHash(preparation.prepared.subject) !== shadowHash(original.question.subject)) fail("OPERATOR_QUESTION_CHANGED");
+    const staged = await run({ preparedAction: next.preview, execute: true, expectPlan: next.action_sha256 });
+    const question = staged.result?.details?.question;
+    if (!question || shadowHash(postMergeQuestionRecord(question.operation_id).question) !== shadowHash(question)
+      || !sameFormDecisionSubject(original.question, question)) fail("OPERATOR_QUESTION_CHANGED");
+    return offerState(question, true);
+  }
+  function verifyInputBinding(binding, answer, question) {
+    const principal = authority.humanPrincipals().find(row => row.authority_id === answer.authority_id);
+    assertCodexFormInputBinding(binding, answer, question, principal);
+    const presented = binding.presented_question;
+    if (shadowHash(presented) !== shadowHash(question)
+      && !priorFormQuestions(question).some(row => shadowHash(row) === shadowHash(presented))) fail("OPERATOR_QUESTION_CHANGED");
+    const allowed = presented.choices.filter(choice => binding.input_record.request.requestedSchema?.properties?.choice?.enum
+      ?.includes(codexChoiceLabelForInput(choice)));
+    const form = codexDecisionForm({ ...operatorOffer(presented, answer.source_ref), repository: repositoryFor(presented) }, allowed);
+    if (shadowHash(form.request) !== shadowHash(binding.input_record.request)) fail("CODEX_FORM_INPUT_BINDING_CHANGED");
+    const decoded = form.read(binding.input_record.reply.content);
+    const { contract_version, source_kind, authority_id, source_event_id, subject_sha256, question_sha256, choice, evidence_refs, ...fields } = answer.payload;
+    if (choice !== decoded.choice || shadowHash(fields) !== shadowHash(decoded.fields)) fail("OPERATOR_DECISION_CHANGED");
+  }
   function recordedReceipt(pointer, messageEvidence) {
     if (!pointer) return null;
     const options = {
@@ -140,7 +226,7 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     assertOperatorClaim(original.envelope.payload, state.q, original.ref);
     return original.envelope;
   }
-  async function receive(envelope, origin) {
+  async function receive(envelope, origin, inputBinding) {
     let state, planned;
     if (envelope) {
       if (!/^ui-[a-f0-9]{64}-[1-9][0-9]*$/.test(envelope.source_ref ?? "")) fail("STANDARD_HOST_SOURCE_INVALID");
@@ -164,6 +250,9 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     const answer = envelope ?? slot.envelope;
     if (!answer) return { status: "awaiting" };
     authenticate(answer, q, slot.ref, Date.now());
+    if (slot.envelope && shadowHash(slot.envelope) !== shadowHash(answer)) fail("OPERATOR_ANSWER_ALREADY_RECORDED");
+    inputBinding ??= readAgentRunFile(path.join(slot.slot, "input-binding.json"), { optional: true, maxBytes: formInputBindingLimit })?.value;
+    if (inputBinding) verifyInputBinding(inputBinding, answer, q);
     if (origin) {
       if (shadowHash(retainedForm(state)) !== shadowHash(origin)) fail("OPERATOR_SOURCE_CHANGED");
       const business = claim => {
@@ -177,7 +266,7 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     planned ??= await run({ decisionSource: slot.ref });
     if (planned.preview.kind !== "decision" || shadowHash(planned.preview.payload.question) !== shadowHash(q)
       || planned.preview.payload.operation_id !== q.operation_id) fail("OPERATOR_QUESTION_CHANGED");
-    retain(slot, answer, origin);
+    retain(slot, answer, origin, inputBinding);
     const file = path.join(checkedInbox(), slot.ref + ".json");
     if (!fs.existsSync(file)) writeFileAtomicSync(file, JSON.stringify(answer), { mode: 0o600 });
     // Both writers materialize only the immutable winning envelope.
@@ -218,6 +307,8 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     return receipt() ?? fail("OPERATOR_RECEIPT_PENDING");
   }
   return {
+    createFormInputStore: issuer => createCodexFormInputStore({ home: authority.home, issuer }),
+    prepareFormOffer,
     ...(request.windows_operator_authority_sha256 && { windowsOperatorPolicy: authority.windowsOperatorPolicy }),
     session: () => ({ instance: resolved.instance_id, principals: authority.humanPrincipals(), project_authorization: authority.projectAuthorization(),
       last_receipt: recordedReceipt(readAgentRunFile(lastAnswer, { optional: true })?.value) }),
@@ -247,7 +338,7 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
       await check();
       return prepared;
     },
-    submit: (envelope, origin) => receive(envelope, origin),
+    submit: (envelope, origin, inputBinding) => receive(envelope, origin, inputBinding),
     resume: () => receive(null),
     ...(chat && { recoverMessage }),
   };

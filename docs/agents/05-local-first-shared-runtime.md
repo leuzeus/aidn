@@ -23,6 +23,24 @@ local answer may reuse the offered question; a form without review documents
 does not perform document-preparation rechecks. Neither path grants an effect
 or extends an explicit question expiry.
 
+The installed Codex issuer retains an accepted R09 form input independently of
+the five-minute technical question. Human waiting does not discard that input.
+On return or cold restart, the explicit delivery call may apply the ordinary
+expired-question recovery and stage its successor only when the complete Git
+subject, instance, scope, occurrence and choices are identical. A changed subject
+or an unsettled capture refuses. The predecessor MAC, accepted no-effect recovery
+receipt and successor link must agree. No historical question or source is
+backdated, extended or rewritten.
+
+The issuer signs a fresh source for that successor and atomically retains an
+input binding beside it: original displayed question/request, signed response,
+original form event and exact new source digest. The session verifies that
+binding and decodes the original form again under current enrollment and choice
+permission. Ambiguous or altered input refuses. The protected input and binding
+are derived evidence; only the ordinary decision inbox and operation receipt
+accept the choice. Other explicit question expiries and Native grants retain
+their existing semantics. Read-only question display performs no recovery.
+
 Disposition plans reobserve their exact current subject without an elapsed-age
 ceiling. Local exact-action grants use v2 without a host-generated expiry.
 Legacy v1 issuer expiry, explicit permit/source checks, owner/fence and CAS

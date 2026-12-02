@@ -45,6 +45,7 @@ import { standardPrIncidentId } from '../../src/application/runtime/standard-pr-
 import { createStandardWorkflowArtifacts, STANDARD_ARTIFACT_MAX_BYTES } from '../../src/application/runtime/standard-workflow-artifacts.mjs';
 import { decodePrIncidentClosurePlan } from '../../src/core/workflow/standard-pr-incident-close.mjs';
 import { preWriteAdmit } from '../runtime/pre-write-admit.mjs';
+import { qualifyPostMergeFormWait } from './codex-form-post-merge-fixture-lib.mjs';
 
 const { model: published } = loadStandardWorkflowAssets();
 const bindings = new Map(standardWorkflowOperationBindings().map(binding => [binding.id, binding]));
@@ -1494,7 +1495,7 @@ async function seedPrOpening(f, pr, targetRoot) {
 async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   const base = arrange(prefix, 'post-merge-fetch');
   const configurationFile = path.join(base, 'configuration.json');
-  if (scenario.startsWith('recover-')) {
+  if (scenario.startsWith('recover-') || scenario.startsWith('form-wait-')) {
     const data = json(configurationFile), { configuration } = data;
     configureActionFixture(base, configuration, fixtureModel(prefix, true));
     save(configurationFile, { ...data, recovery: true });
@@ -1641,7 +1642,10 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
       operation_ref: 'session_pr_post_merge_alignment', outcome: 'deferred', facts: {} };
     assert.deepEqual(assertStandardOperationOutput(historical), historical);
     assert.throws(() => assertStandardOperationOutput({ ...historical, outcome: 'completed' }), { code: 'STANDARD_OPERATION_OUTPUT_INVALID' });
-    if (scenario.startsWith('recover-')) {
+    if (scenario.startsWith('form-wait-')) {
+      await qualifyPostMergeFormWait({ base, open, git, bare, tip, merged, continuity, scenario });
+      return;
+    } else if (scenario.startsWith('recover-')) {
       advanced = await qualifyQuestionRecovery({ base, scenario, git, bare, tip, merged, localBefore, continuity });
       resumed = open(base);
       assert.equal(resumed.inspect().cursor.occurrences.find(row => row.status === 'READY').node_id, 'pr_post_merge_alignment');
@@ -2970,6 +2974,8 @@ if (process.argv[2] === '--continue-incident-controller') {
   assert.equal(f.calls(), 0);
   console.log(JSON.stringify({ verdict: 'PASS', result: completed.cursor.status, revision: completed.record.revision,
     instance_sha256: completed.record.instance_sha256, provider_reads: 0 }));
+} else if (/^--case=post-merge-form-wait-(live|cold|changed)$/.test(process.argv[2])) {
+  await qualifyPostMergeFetch('session', process.argv[2].slice('--case=post-merge-'.length));
 } else if (/^--case=post-merge-recover-(expired|moved|aligned)$/.test(process.argv[2])) {
   const mode = process.argv[2].slice('--case=post-merge-'.length);
   await qualifyPostMergeFetch(mode === 'recover-moved' ? 'correction' : 'session', mode);
