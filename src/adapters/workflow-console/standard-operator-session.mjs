@@ -141,7 +141,21 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     return original.envelope;
   }
   async function receive(envelope, origin) {
-    const state = await pending();
+    let state, planned;
+    if (envelope) {
+      if (!/^ui-[a-f0-9]{64}-[1-9][0-9]*$/.test(envelope.source_ref ?? "")) fail("STANDARD_HOST_SOURCE_INVALID");
+      // The public decision preview is also the current-question read. Its
+      // exact plan is checked again by execution after ordinary authentication.
+      try {
+        planned = await run({ decisionSource: envelope.source_ref });
+      } catch (error) {
+        if (error.code === "STANDARD_ENTRY_HUMAN_WAIT_REQUIRED") fail("OPERATOR_QUESTION_CHANGED");
+        throw error;
+      }
+      const q = planned.preview.kind === "decision" && planned.preview.payload.question;
+      if (!q || q.expires_at_ms !== undefined && q.expires_at_ms <= Date.now()) fail("OPERATOR_QUESTION_CHANGED");
+      state = { q, slot: slotFor(q) };
+    } else state = await pending();
     if (!state.q) {
       if (envelope) fail("OPERATOR_QUESTION_CHANGED");
       return state;
@@ -160,7 +174,7 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
         || origin.payload.evidence_refs[0].ref !== answer.payload.evidence_refs[0].ref)
         fail("OPERATOR_DECISION_CHANGED");
     }
-    const planned = await run({ decisionSource: slot.ref });
+    planned ??= await run({ decisionSource: slot.ref });
     if (planned.preview.kind !== "decision" || shadowHash(planned.preview.payload.question) !== shadowHash(q)
       || planned.preview.payload.operation_id !== q.operation_id) fail("OPERATOR_QUESTION_CHANGED");
     retain(slot, answer, origin);
@@ -213,13 +227,16 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
       if (state.slot.envelope) return { status: "retained", question_sha256: shadowHash(state.q) };
       return { status: "question", offer: { ...operatorOffer(state.q, state.slot.ref), repository: repositoryFor(state.q) } };
     },
-    async retainedFormAnswer() {
-      const state = await pending();
+    async retainedFormAnswer(offer) {
+      const state = offer ? { q: offer.question, slot: slotFor(offer.question) } : await pending();
+      if (offer && (offer.question_sha256 !== shadowHash(state.q) || offer.source_ref !== state.slot.ref)) fail("OPERATOR_QUESTION_CHANGED");
       if (!state.q) return null;
       const envelope = retainedForm(state);
       return envelope && { envelope, question_sha256: shadowHash(state.q) };
     },
     async prepareReview(offer) {
+      const rows = (offer.question.review ?? offer.question.subject)?.documents;
+      if (!Array.isArray(rows) || !rows.length) return offer;
       const check = async () => {
         const state = await pending();
         if (!state.q || state.slot.envelope || shadowHash(state.q) !== offer.question_sha256 || state.slot.ref !== offer.source_ref)
