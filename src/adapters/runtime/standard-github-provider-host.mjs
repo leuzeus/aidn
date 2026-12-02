@@ -212,7 +212,8 @@ export function createStandardGithubProviderHost({ configuration, home, identity
     const { GH_TOKEN: token } = await driveGithubObservationAsync(authenticate(guard), runGithubRead, signal);
     if (assertAuthorized) await assertAuthorized();
     check();
-    const result = await (confinedGit?.run ?? runRemoteGit)(git.path, ["-C", root,
+    const runGit = confinedGit && assertAuthorized ? confinedGit.runPreparedMutation : (confinedGit?.run ?? runRemoteGit);
+    const result = await runGit(git.path, ["-C", root,
       "-c", "core.hooksPath=" + (process.platform === "win32" ? "NUL" : "/dev/null"),
       "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "http.sslVerify=true",
       "-c", "http.followRedirects=false", "-c", "http.proxy=", "-c", "credential.helper=", "-c", "core.askPass=",

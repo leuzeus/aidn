@@ -168,6 +168,20 @@ try{
  assert.equal(providerFresh.result?.complete_resource_closure,true,JSON.stringify(providerSource.inspectLastObservation()));
  check('a fresh provider capture closes after confirmed command termination without replaying UNKNOWN',providerFresh.result.unknown_business_operations.join(',')==='op_'+'1'.repeat(40));
  passed=true;console.log(JSON.stringify({status:'PASS_ACTUAL_DEFAULT_SEVEN_DOMAIN_SOURCE_AND_OWN_PUBLICATION_OWNER',Native:0,actual_provider_requests:0,canonical_inventory:'CONTROLLED_FIXTURE',complete_standard:false}));
+}catch(cause){
+ if(cause.code==='AGENT_RUN_FILE_CHANGED'){
+  try{
+   const file=new URL('../../src/adapters/runtime/local-handoff-process-discovery.ps1',import.meta.url),fields=['dev','ino','size','nlink','mode','mtimeNs','ctimeNs','birthtimeNs'];
+   const samples=[];
+   for(let i=0;i<3;i++){
+    const before=fs.lstatSync(file,{bigint:true}),fd=fs.openSync(file,'r');
+    try{const opened=fs.fstatSync(fd,{bigint:true}),after=fs.lstatSync(file,{bigint:true});samples.push({path:Object.fromEntries(fields.map(k=>[k,String(before[k])])),handle:Object.fromEntries(fields.map(k=>[k,String(opened[k])])),changed_after_open:fields.filter(k=>after[k]!==before[k])});}
+    finally{fs.closeSync(fd);}
+   }
+   console.error(JSON.stringify({diagnostic:'handoff-discovery-script-identity',node:process.version,platform:process.platform,samples,original_error_preserved:true}));
+  }catch(diagnostic){console.error(JSON.stringify({diagnostic:'handoff-discovery-script-identity-unavailable',code:diagnostic.code??diagnostic.name,original_error_preserved:true}));}
+ }
+ throw cause;
 }finally{if(worker&&worker.exitCode===null){worker.stdin.end('stop\n');await workerClosed;}if(passed){const real=fs.realpathSync(owned);assert.equal(path.dirname(real),fixtureTemp);assert(path.basename(real).startsWith('aidn-default-resource-source-'));assert.equal(removePathWithRetry(real).ok,true);console.log(JSON.stringify({owned_root:real,removed:true}));}}
 
 return {status:'PASS',checks,actual_OS:'Windows',canonical_inventory:'CONTROLLED_FIXTURE',Native_clients:0,actual_provider_requests:0,complete_standard:false};
