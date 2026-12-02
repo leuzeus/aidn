@@ -1,5 +1,23 @@
 # 05 Local-First Shared Runtime
 
+An acknowledged R09 choice is accepted history. Fast-forward verifies its
+captured source under current permission and reobserves the complete original
+subject before preparing or applying the effect. It does not reuse the question
+age as an authorization expiry. The exact current operation grant, Git
+preimages, ownership and postimage checks remain required at the writes.
+Unconsumed questions and Native execution grants retain their own deadlines.
+
+Recorded-choice entry v2 admits an ordinary instance only after its accepted
+fast-forward choice and before any fast-forward intent. Every operation must
+be settled and accepted; the sole permitted two-result history is an observed
+fetch reconciliation after UNKNOWN. Every Native allocation must be closed with
+its exact retained checkpoint prefix. The old instance remains immutable. The
+new technical suffix pins both execution configurations, reauthenticates the
+Human capture and current full Git subject, and uses current exact grants.
+It repeats neither the choice nor the business/session work. Original provider
+scope is preserved while current declared supervision may be replaced; this
+grants no new Native use. Cold completion reads the pinned successor execution.
+
 Protected signed sources use their original issuer expiry without a blanket host
 maximum duration. Current permission rejects future issuance and actual expiry.
 Authenticated accepted/delivered history verifies original signature, source,

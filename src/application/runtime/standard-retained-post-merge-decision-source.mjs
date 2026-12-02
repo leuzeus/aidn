@@ -10,9 +10,11 @@ import { createRetainedPostMergeSource } from './standard-retained-post-merge-so
 import { createStandardWorkflowArtifacts } from './standard-workflow-artifacts.mjs';
 import { createStandardHumanDecisions } from './standard-workflow-human-decisions.mjs';
 import { postMergeProjectScope } from './standard-session-pr-post-merge-completion.mjs';
+import { createAcceptedPostMergeDecisionSource } from './standard-accepted-post-merge-decision-source.mjs';
 const require = ok => { if (!ok) throw Object.assign(Error('STANDARD_RETAINED_POST_MERGE_DECISION_SOURCE_CHANGED'), { code: 'STANDARD_RETAINED_POST_MERGE_DECISION_SOURCE_CHANGED' }); };
 
 export function createRetainedPostMergeDecisionSource({ configuration, environment, createAuthority }) {
+  const accepted = createAcceptedPostMergeDecisionSource({ configuration, environment });
   const artifacts = createStandardWorkflowArtifacts({ targetRoot: configuration.target_root, env: environment });
   const inbox = createProcessDecisionInboxStore({ targetRoot: artifacts.root, stateMode: artifacts.describe().state_mode, env: environment });
   function provider(execution) {
@@ -21,6 +23,7 @@ export function createRetainedPostMergeDecisionSource({ configuration, environme
       profile: readAgentRunFile(path.join(host.home, host.identity + '.github', 'config.yml'), { json: false, optional: true })?.sha256 ?? null };
   }
   function capture(entry) {
+    if (entry.version === 2) return accepted.readRecorded(entry);
     const history = readRetainedPrHistory({ configuration, environment, originalConfiguration: entry.original_configuration });
     const owner = history.owners.values().next().value, { execution, instance, records } = owner;
     const { decision, question } = assertRetainedPostMergeDecisionBoundary({ instance, records, entry });
@@ -71,6 +74,7 @@ export function createRetainedPostMergeDecisionSource({ configuration, environme
     return before;
   }
   return Object.freeze({ readRecorded: capture, async inspect(entry, { signal } = {}) {
+    if (entry.version === 2) return accepted.inspect(entry, { signal });
     const before = capture(entry); require(Date.now() >= before.question.expires_at_ms);
     return verify(entry, before, signal);
   } });

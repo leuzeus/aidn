@@ -368,18 +368,21 @@ await test('published recorded choice starts with fast-forward, then the existin
 });
 
 
-for (const kind of ['ordinary_expired','recorded_revoked','recorded_valid']) await test('fast-forward source fence '+kind,async()=>{
+for (const kind of ['ordinary_accepted_aged','ordinary_revoked','ordinary_subject_changed','recorded_revoked','recorded_valid']) await test('fast-forward source fence '+kind,async()=>{
  const f=recordedDecisionBoundary(),record=f.records.at(-1),selected={record,output:record.results[0].output},question=postMergeDecisionQuestion(record),a=question.subject.alignment;
  let gitPreparations=0,verifications=0;const error=code=>Object.assign(Error(code),{code});
  const service=createStandardPostMergeFastForward({
   readAccepted:()=>selected,readCurrent:()=>f.instance,
   ...(kind.startsWith('recorded_')?{readRetainedDecision:()=>({...selected,verify:async()=>{verifications++;if(kind==='recorded_revoked')throw error('RECORDED_SOURCE_REVOKED');}})}:{}),
   postMerge:{alignmentSource:()=>({receiptSha:a.fetch_receipt_sha256,fetch:{...a,merge_operation_id:question.subject.merge_operation_id,merge_receipt_sha256:question.subject.merge_receipt_sha256}})},
-  decision:{assertAge(){throw error('ORDINARY_QUESTION_EXPIRED');}},
+  verifyDecision:async()=>{verifications++;if(kind==='ordinary_revoked')throw error('SOURCE_REVOKED');},
+  decision:{assertAge(){throw error('OLD_QUESTION_AGE_MUST_NOT_AUTHORIZE_ACCEPTED_CHOICE');},
+   async assertCurrentSubject(){if(kind==='ordinary_subject_changed')throw error('SUBJECT_CHANGED');}},
   reviewPort:{postMergeFetch:{async prepareFastForward(){gitPreparations++;throw error('CHECKED_GIT_PLAN_REACHED');},applyFastForward(){throw Error('unexpected write');},recoverFastForward(){throw Error('unexpected recovery');}}}
  });
- await assert.rejects(service.prepare(f.instance,{decision_operation_id:record.operation_id},'op_'+'e'.repeat(40)),{code:kind==='ordinary_expired'?'ORDINARY_QUESTION_EXPIRED':kind==='recorded_revoked'?'RECORDED_SOURCE_REVOKED':'CHECKED_GIT_PLAN_REACHED'});
- assert.equal(gitPreparations,kind==='recorded_valid'?1:0);assert.equal(verifications,kind.startsWith('recorded_')?1:0);
+ await assert.rejects(service.prepare(f.instance,{decision_operation_id:record.operation_id},'op_'+'e'.repeat(40)),
+  {code:kind==='ordinary_revoked'?'SOURCE_REVOKED':kind==='ordinary_subject_changed'?'SUBJECT_CHANGED':kind==='recorded_revoked'?'RECORDED_SOURCE_REVOKED':'CHECKED_GIT_PLAN_REACHED'});
+ assert.equal(gitPreparations,['ordinary_accepted_aged','recorded_valid'].includes(kind)?1:0);assert.equal(verifications,1);
 });
 
 for(const historical of [false,true]) await test('recorded R09 returns to '+(historical?'historical delivery refusal':'terminal without another delivery'),()=>{

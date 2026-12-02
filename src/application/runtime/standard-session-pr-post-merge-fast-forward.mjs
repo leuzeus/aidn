@@ -50,13 +50,18 @@ export function createStandardPostMergeFastForward({ postMerge, decision, review
       evidence_refs: [{ ref: 'git:' + git.source_ref, sha256: shadowHash(fast_forward) }] });
   }
 
+  async function verifyAccepted(instance, selected, signal, alignment = true) {
+    if (selected.verifyRecorded) return selected.verifyRecorded(signal, { alignment });
+    await verifyDecision(selected.record, signal);
+    if (alignment) await decision.assertCurrentSubject(instance, selected.record.preview.input, selected.record.preview.prepared, signal);
+  }
+
   return Object.freeze({
     async prepare(instance, input, id) {
       const selected = source(instance, input);
       if (!['prepareFastForward', 'applyFastForward', 'recoverFastForward'].every(name => typeof port?.[name] === 'function'))
         fail('STANDARD_PR_POST_MERGE_FAST_FORWARD_HOST_REQUIRED');
-      if (selected.verifyRecorded) await selected.verifyRecorded();
-      else decision.assertAge(selected.record.preview.prepared);
+      await verifyAccepted(instance, selected);
       const git = await port.prepareFastForward(selected.fetch.git, { alignment: selected.alignment, operationId: id });
       if (readCurrent(instance.instance_id).instance_sha256 !== instance.instance_sha256) fail('STANDARD_PR_POST_MERGE_FAST_FORWARD_CONTEXT_CHANGED');
       const plan = planFor(id, selected, git);
@@ -65,17 +70,12 @@ export function createStandardPostMergeFastForward({ postMerge, decision, review
     async apply(instance, input, prepared, { signal, operationId, assertAuthorized }) {
       const { selected, plan } = checked(instance, input, prepared, operationId);
       try {
-        if (selected.verifyRecorded) await selected.verifyRecorded(signal);
-        else {
-          decision.assertAge(selected.record.preview.prepared);
-          await verifyDecision(selected.record, signal);
-        }
+        await verifyAccepted(instance, selected, signal);
       } catch (cause) { throw Object.assign(cause, { effect_status: 'no_effect' }); }
       const value = await port.applyFastForward(plan.git, selected.fetch.git, { write: true, expectPlan: shadowHash(plan.git), signal,
         async assertAuthorized() {
           await assertAuthorized();
-          if (selected.verifyRecorded) await selected.verifyRecorded(signal, { alignment: false });
-          else decision.assertAge(selected.record.preview.prepared);
+          await verifyAccepted(instance, selected, signal, false);
         } });
       return result(plan, value, 'executed');
     },

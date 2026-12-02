@@ -935,7 +935,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       if (!source?.recordedDecision || input.decision_operation_id !== source.recordedDecision.record.operation_id) return null;
       return { ...source.recordedDecision, verify: source.verifyRecordedDecision };
     }, ...postMergePorts, postMerge, decision: postMergeDecision,
-    verifyDecision: (record, signal) => human.verifyCaptured(record, signal, { acknowledged: true }) });
+    verifyDecision: (record, signal) => human.verifyCaptured(record, signal, { historical: true, acknowledged: true }) });
   const reviewEffects = new Map([
     [postMergeFastForwardOperation, postMergeFastForward],
     [mergeExecuteOperation, sessionPrMergeEffect],
