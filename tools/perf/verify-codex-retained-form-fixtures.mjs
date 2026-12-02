@@ -13,6 +13,7 @@ import { installStandardAuthorization, prepareStandardAuthorizationInstallation 
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
 import { verifyCodexFormRedelivery } from "./verify-codex-form-redelivery-fixtures.mjs";
 import "./verify-codex-decision-window-fixtures.mjs";
+import "./verify-codex-form-input-fixtures.mjs";
 
 await verifyCodexFormRedelivery();
 const fixture = createStandardConsoleFixture(), originalNow = Date.now;

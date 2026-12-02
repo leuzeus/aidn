@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "aidn://contracts/workflow-definition/standard-codex-form-input-binding.v1",
+  "x-aidn-contract-version": "standard-codex-form-input-binding.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["purpose", "version", "authority_id", "thread_id", "source_sha256", "current_question_sha256", "presented_question", "input_record", "signature"],
+  "properties": {
+    "purpose": { "const": "codex-form-input-binding" },
+    "version": { "const": 1 },
+    "authority_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "thread_id": { "type": "string", "pattern": "^[a-f0-9-]{36}$" },
+    "source_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "current_question_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "presented_question": { "type": "object" },
+    "input_record": { "type": "object" },
+    "signature": { "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$" }
+  }
+}

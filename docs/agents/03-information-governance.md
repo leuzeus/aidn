@@ -1,5 +1,14 @@
 # 03 Information Governance
 
+Protected Codex form inputs and their source bindings are derived evidence for
+the existing authenticated-decision concept. The enrolled software issuer owns
+their signatures and private retention; they preserve the original UI request
+and response without claiming independent personal identification. They grant
+no operation by themselves. The selected SQL decision inbox and operation journal
+remain canonical for acceptance and deduplication. A fresh binding preserves
+historical input and points to a separately verified current source; it never
+migrates a canonical receipt or reconciles UNKNOWN.
+
 Operator review copies are derived from the configured canonical artifact
 backend and the evidence of the accepted operation bound to the pending
 question. They live outside the checkout, under the protected host home, and

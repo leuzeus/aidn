@@ -1,5 +1,14 @@
 # 04 JSON Contracts
 
+`standard-codex-form-input.v1` describes the protected issuer's signed UI input,
+including the exact displayed request, response event and observation time.
+`standard-codex-form-input-binding.v1` connects that original input/question to
+the exact fresh source and current R09 question. These internal evidence
+contracts are not Human decision sources or canonical receipts. The original
+v1 question, source and inbox contracts remain unchanged; an explicitly expired
+source is still refused. A renewed R09 technical question requires its ordinary
+authenticated no-effect recovery and an identical complete business subject.
+
 The Codex decision view may attach verified local document links and a disclosed
 session report proposal. These are internal presentation data; the canonical
 question and existing Human claim contracts stay unchanged. A nominal COMMITTING

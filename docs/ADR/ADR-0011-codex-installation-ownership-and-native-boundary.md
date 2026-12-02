@@ -206,6 +206,18 @@ registration.
 
 ## Verification
 
+The enrolled connector retains an accepted R09 form input across the technical
+question's expiry. It can renew only the expired challenge through the existing
+authenticated no-effect recovery, after reobserving the identical complete
+business subject. It then signs a fresh source under current permission without
+another form. The source and signed binding to the original displayed request
+and response are retained atomically. Canonical acceptance still belongs to the
+ordinary inbox/operation host. Original questions, input times and receipts stay
+immutable; a moved subject, ambiguous input or unsettled capture refuses. This
+adds no service, executable, manual signature, Native grant or general authority
+to reuse decisions across different subjects. The software-key trust boundary
+and its identity limitations are unchanged.
+
 The focused fixture set checks ownership, merge preservation, repeated install,
 interruption/recovery, preview nonmutation, stale-plan refusal, uninstall scope,
 read-only canonical resume, per-edit admission, Unicode/subfolder launch,
