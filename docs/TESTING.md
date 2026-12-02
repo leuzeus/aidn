@@ -1,5 +1,25 @@
 # Testing Guide
 
+## Accepted R09 choice validity
+
+`node tools/perf/verify-standard-accepted-post-merge-fixtures.mjs` checks the
+closed v2 entry/proof, accepted ordinary reducer boundary, unaccepted/UNKNOWN/
+foreign/missing-capture refusals, multiple closed Native checkpoint prefixes
+and unchanged recorded-choice routing. These are typed structural fixtures,
+not source authentication or a real Native run. The short retained-form gate
+includes them. The existing retained external-merge suite also checks that an
+acknowledged ordinary choice uses current permission and subject observation
+instead of the old challenge age; revoked and moved sources refuse.
+
+`node tools/perf/verify-standard-pr-review-reply-fixtures.mjs --case=post-merge-fast-forward-aged`
+uses an actual controlled public host, synthetic signed Human source, SQLite
+and real local Git. It advances the fixture clock one hour after capture and
+requires one granted physical fast-forward, immutable receipts, current-source
+verification and the ordinary R09 suffix. Its forged visible completion marker
+cannot replace canonical SQL state. No model is launched. Separately qualify
+the real retained source in read-only PostgreSQL before an installed successor;
+neither fixture nor source admission establishes final P0 completeness.
+
 ## Retained Codex form delivery
 
 `verify-codex-form-input-fixtures.mjs` checks immutable signed UI input, exact

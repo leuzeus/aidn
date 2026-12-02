@@ -1,5 +1,12 @@
 # 04 JSON Contracts
 
+Recorded post-merge decision entry/proof v2 is a separate closed boundary for
+an accepted ordinary R09 choice. It pins the original instance, original and
+successor execution files, provider scope, settled merge/fetch/measurement,
+Human capture and closed Native journal. V1 remains its unaccepted receipt
+boundary. Entry selection keeps its existing continuation shape and route;
+the proof is derived evidence, not a copied receipt or an effect grant.
+
 `standard-codex-form-input.v1` describes the protected issuer's signed UI input,
 including the exact displayed request, response event and observation time.
 `standard-codex-form-input-binding.v1` connects that original input/question to

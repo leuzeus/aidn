@@ -1495,7 +1495,7 @@ async function seedPrOpening(f, pr, targetRoot) {
 async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   const base = arrange(prefix, 'post-merge-fetch');
   const configurationFile = path.join(base, 'configuration.json');
-  if (scenario.startsWith('recover-') || scenario.startsWith('form-wait-')) {
+  if (scenario.startsWith('recover-') || scenario.startsWith('form-wait-') || scenario === 'fast-forward-aged') {
     const data = json(configurationFile), { configuration } = data;
     configureActionFixture(base, configuration, fixtureModel(prefix, true));
     save(configurationFile, { ...data, recovery: true });
@@ -1509,8 +1509,8 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   const deliveredSession = scenario === 'delivered-session';
   if (deliveredSession) git('switch', pr.head_branch);
   const { openId, audit, sessionFile } = await seedPrOpening(f, pr, targetRoot);
-  const fastForward = scenario === 'fast-forward' || deliveredSession;
-  if (scenario === 'fast-forward') {
+  const fastForward = scenario === 'fast-forward' || scenario === 'fast-forward-aged' || deliveredSession;
+  if (scenario === 'fast-forward' || scenario === 'fast-forward-aged') {
     fs.writeFileSync(path.join(targetRoot, 'fixture-update.txt'), 'before\n');
     fs.writeFileSync(path.join(targetRoot, 'fixture-remove.txt'), 'remove\n');
     git('add', '--', 'fixture-update.txt', 'fixture-remove.txt');
@@ -1527,7 +1527,7 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   }
   const sourceHead = git('rev-parse', 'HEAD'), sourceTree = git('rev-parse', 'HEAD^{tree}');
   let mergedTree = deliveredTree;
-  if (scenario === 'fast-forward') {
+  if (scenario === 'fast-forward' || scenario === 'fast-forward-aged') {
     const altIndex = path.join(base, 'remote.index');
     const alt = (...args) => execFileSync(binding.git.path, ['-C', targetRoot, ...args],
       { env: { ...process.env, GIT_INDEX_FILE: altIndex }, encoding: 'utf8', windowsHide: true }).trim();
@@ -1664,6 +1664,7 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
     } else if (fastForward) {
       const human = qualifyPostMergeDecision({ base, home: data.home, measurement, fetch, localBefore, merged, git, bare, tip, continuity });
       assert.equal(await human.answer('fast_forward'), 'completed');
+      if (scenario === 'fast-forward-aged') save(configurationFile, { ...json(configurationFile), clock_ms: Date.now() + 3600000 });
       if (deliveredSession) {
         assert.equal(fs.existsSync(sessionFile), false);
         assert.equal(git('rev-parse', 'HEAD'), localBefore);
@@ -1799,7 +1800,10 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
       .replace(/^post_merge_sync_status: not_needed$/m, 'post_merge_sync_status: done'));
     try {
       assert.notEqual((await start()).action, 'create_session_allowed');
-      assert.equal((await cycle()).reason_code, 'CYCLE_CREATE_POST_MERGE_SYNC_REQUIRED');
+      // The configured SQL fixture keeps the canonical OPEN record despite
+      // this deliberately forged visible completion marker.
+      assert.equal((await cycle()).reason_code, scenario === 'fast-forward-aged'
+        ? 'CYCLE_CREATE_SESSION_PR_OPEN' : 'CYCLE_CREATE_POST_MERGE_SYNC_REQUIRED');
     } finally { fs.writeFileSync(sessionFile, original); }
     if (advanced !== merged) {
       git(bare, 'update-ref', tip, merged, advanced);
@@ -2988,6 +2992,8 @@ if (process.argv[2] === '--continue-incident-controller') {
   assert.equal(result.result.workflow_completed, false);
   console.log(JSON.stringify({ status: result.result.details.status, outcome: result.result.operation_outcome,
     receiptId: result.result.details.receipt.receipt_id }));
+} else if (process.argv[2] === '--case=post-merge-fast-forward-aged') {
+  await qualifyPostMergeFetch('session', 'fast-forward-aged');
 } else if (/^--case=post-merge-fast-forward-(session|correction)$/.test(process.argv[2])) {
   await qualifyPostMergeFetch(process.argv[2].split('-').at(-1), 'fast-forward');
 } else if (process.argv[2] === '--case=post-merge-delivered-session') {

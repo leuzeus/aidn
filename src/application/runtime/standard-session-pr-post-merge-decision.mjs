@@ -48,6 +48,11 @@ export function createStandardPostMergeDecision({ postMerge, readAccepted, artif
         ...(replaces ? { replaces } : {}) };
     },
     assertAge,
+    async assertCurrentSubject(instance, input, prepared, signal) {
+      const { subject, observedAt } = await observe(instance, input, signal);
+      if (observedAt < prepared.prepared_at_ms) fail('STANDARD_PR_POST_MERGE_RECOVERY_CLOCK_CHANGED');
+      if (shadowHash(subject) !== shadowHash(prepared.subject)) fail('STANDARD_PR_POST_MERGE_DECISION_SUBJECT_CHANGED');
+    },
     async observeRecovery(instance, input, prepared, signal) {
       const { subject, observedAt } = await observe(instance, input, signal);
       if (observedAt < prepared.prepared_at_ms) fail('STANDARD_PR_POST_MERGE_RECOVERY_CLOCK_CHANGED');

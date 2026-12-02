@@ -1,5 +1,12 @@
 # 03 Information Governance
 
+Accepted R09 continuation derives its v2 proof from the immutable original
+instance, operation journals, captured Human source and closed Native evidence.
+The successor execution reference is retained for cold discovery; its current
+supervision is not presented as the original implementation. SQL continues to
+own the session, its cycle and acceptance history. No old source expiry, UNKNOWN
+result, receipt or instance is rewritten by this continuation.
+
 Protected Codex form inputs and their source bindings are derived evidence for
 the existing authenticated-decision concept. The enrolled software issuer owns
 their signatures and private retention; they preserve the original UI request

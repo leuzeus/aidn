@@ -1,13 +1,15 @@
 import entrySchema from '../contracts/workflow-definition/standard-retained-post-merge-decision-entry.v1.schema.json' with { type: 'json' };
 import proofSchema from '../contracts/workflow-definition/standard-retained-post-merge-decision-proof.v1.schema.json' with { type: 'json' };
+import entryV2 from '../contracts/workflow-definition/standard-retained-post-merge-decision-entry.v2.schema.json' with { type: 'json' };
+import proofV2 from '../contracts/workflow-definition/standard-retained-post-merge-decision-proof.v2.schema.json' with { type: 'json' };
 import { validateJsonSchema } from '../contracts/json-schema-validator.mjs';
 import { checkShadowJson, shadowHash as H } from './shadow-json.mjs';
 import { inspectAgenticProcess } from './agentic-process.mjs';
 import { postMergeDecisionQuestion, postMergeRecoveryResult, assertPostMergeDecisionOutput } from './standard-pr-post-merge-decision.mjs';
 const require = ok => { if (!ok) throw Object.assign(Error('STANDARD_RETAINED_POST_MERGE_DECISION_CHANGED'), { code: 'STANDARD_RETAINED_POST_MERGE_DECISION_CHANGED' }); };
 function valid(value, schema) { require(!checkShadowJson(value) && !validateJsonSchema(value, schema, '$', { contractKind: 'workflow-definition' }).length); return value; }
-export const assertRetainedPostMergeDecisionEntry = value => valid(value, entrySchema);
-export const assertRetainedPostMergeDecisionProof = value => valid(value, proofSchema);
+export const assertRetainedPostMergeDecisionEntry = value => valid(value, value?.version === 2 ? entryV2 : entrySchema);
+export const assertRetainedPostMergeDecisionProof = value => valid(value, value?.version === 2 ? proofV2 : proofSchema);
 export const retainedPostMergeDecisionContinuation = proof => ({ source_instance_id: proof.original_instance_id,
   source_instance_sha256: proof.original_instance_sha256, update_operation_id: proof.update_operation_id,
   fetch_operation_id: proof.fetch_operation_id, decision_operation_id: proof.recorded_decision_operation_id,
@@ -48,4 +50,57 @@ export function assertRetainedPostMergeDecisionBoundary({ instance, records, ent
   const waits = inspectAgenticProcess(instance).occurrences.filter(r => r.operation?.intent?.operation_id === decision.operation_id);
   require(waits.length === 1 && waits[0].status === 'WAITING' && !waits[0].operation.receipt);
   return { decision, question, measurement: records[2] };
+}
+
+// A different boundary: a complete ordinary prefix with an accepted Human
+// choice, before any fast-forward intent. It is never the legacy v1 wait.
+export function assertAcceptedOrdinaryPostMergeBoundary({ instance, records, entry }) {
+  assertRetainedPostMergeDecisionEntry(entry);
+  require(entry.version === 2 && instance.instance_sha256 === entry.original_instance_sha256
+    && instance.initial_parameters?.entry_point === 'session');
+  const intents = instance.events.filter(e => e.kind === 'operation_intent');
+  require(records.length > 0 && records.length <= 512 && records.length === intents.length);
+  for (const [i, record] of records.entries()) {
+    require(record.phase === 'receipted' && H(record.intent) === H(intents[i].intent)
+      && record.intent.instance_id === instance.instance_id && record.intent.scope_id === instance.scope_id
+      && record.intent.model_sha256 === instance.model_sha256 && [1, 2].includes(record.results.length)
+      && record.intent.binding_ref !== 'session_pr_post_merge_fast_forward');
+    const at = instance.events.indexOf(intents[i]);
+    for (const result of record.results) require(result.receipt.output_sha256 === H(result.output)
+      && result.receipt.outcome === result.output.outcome && result.receipt.effect_status === result.output.effect_status
+      && instance.events.findIndex(e => e.kind === 'operation_result' && H(e.receipt) === H(result.receipt)) > at);
+    const last = record.results.at(-1).output;
+    if (record.results.length === 2) require(record.intent.binding_ref === 'session_pr_post_merge_fetch'
+      && record.results[0].output.outcome === 'reconciliation_required' && record.results[0].output.effect_status === 'unknown'
+      && last.outcome === 'completed' && last.effect_status === 'no_effect' && last.observations.fetch.confirmation === 'observed');
+    else if (last.outcome === 'deferred') require(record.intent.binding_ref === 'session_pr_post_merge_decision'
+      && postMergeRecoveryResult(record) && last.effect_status === 'no_effect');
+    else require(last.outcome === 'completed' && ['confirmed', 'no_effect'].includes(last.effect_status)
+      || last.outcome === 'blocked' && last.effect_status === 'no_effect');
+  }
+  const decision = records.at(-1), result = decision.results[0];
+  require(decision.operation_id === entry.decision_operation_id && decision.intent.binding_ref === 'session_pr_post_merge_decision'
+    && decision.results.length === 1 && result.receipt.outcome === 'completed'
+    && assertPostMergeDecisionOutput(result.output).observations.choice === 'fast_forward'
+    && /^[a-f0-9]{64}$/.test(decision.decision_claim_sha256 ?? ''));
+  const question = postMergeDecisionQuestion(decision);
+  const measurement = records.find(r => r.operation_id === question.subject.measurement_operation_id);
+  require(measurement?.intent.binding_ref === 'session_pr_post_merge_measure'
+    && H(measurement.results.at(-1).receipt) === question.subject.measurement_receipt_sha256);
+  const ready = inspectAgenticProcess(instance).occurrences.filter(r => r.status === 'READY');
+  require(ready.length === 1 && ready[0].node_id === 'pr_post_merge_fast_forward');
+  return { decision, question, measurement };
+}
+
+export function assertAcceptedOrdinaryNativeBoundary({ instance, journal, checkpoints }) {
+  require(journal?.instance_id === instance.instance_id && journal.scope_id === instance.scope_id
+    && journal.model_sha256 === instance.model_sha256 && journal.allocations.length > 0
+    && journal.allocations.length <= 512 && checkpoints.length === journal.allocations.length);
+  journal.allocations.forEach((allocation, index) => {
+    const checkpoint = checkpoints[index], prefix = checkpoint?.state?.instance;
+    require(allocation.phase === 'closed' && allocation.tree_closed === true && allocation.first_failure === null
+      && checkpoint?.state?.parent_closed === true && prefix?.instance_id === instance.instance_id
+      && prefix.scope_id === instance.scope_id && prefix.model_sha256 === instance.model_sha256
+      && prefix.events.length <= instance.events.length && H(instance.events.slice(0, prefix.events.length)) === H(prefix.events));
+  });
 }

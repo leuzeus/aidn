@@ -38,9 +38,15 @@ export function readRetainedPostMergeContinuity({ targetRoot, sessionId, sourceB
     const ref = instance.initial_parameters.entry_point.original_configuration;
     const original = readAgentRunFile(ref.path, { sha256: ref.sha256 }).value;
     require(original.target_root === targetRoot);
-    // Only reconstruct the immutable reader's shared bindings. This object is
-    // never executed and cannot replace the successor's configuration or grants.
-    const configuration = { ...original, instance_id: instance.instance_id };
+    // Legacy readers reconstruct only their shared bindings. Accepted ordinary
+    // v2 sources retain the actual successor configuration, including current
+    // supervision; neither read path replaces execution or its grants.
+    const configuration = instance.initial_parameters.entry_point.kind === 'retained_post_merge_decision'
+      && instance.initial_parameters.entry_point.version === 2
+      ? readAgentRunFile(instance.initial_parameters.entry_point.execution_configuration.path,
+        { sha256: instance.initial_parameters.entry_point.execution_configuration.sha256 }).value
+      : { ...original, instance_id: instance.instance_id };
+    require(configuration.instance_id === instance.instance_id && configuration.target_root === targetRoot);
     const recorded = instance.initial_parameters.entry_point.kind === 'retained_post_merge_decision';
     const retained = (recorded ? createRetainedPostMergeDecisionSource : createRetainedPostMergeSource)({ configuration, environment }).readRecorded(instance.initial_parameters.entry_point);
     require(H(entry.output.observations.continuation) === H((recorded ? retainedPostMergeDecisionContinuation : retainedPostMergeContinuation)(retained.proof))

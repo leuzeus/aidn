@@ -1,5 +1,31 @@
 # ADR-0025 — Typed host operations in the common process IR
 
+## Accepted R09 choice across a versioned continuation
+
+The five-minute question deadline governs an unconsumed challenge. An accepted,
+acknowledged fast-forward choice remains authenticated history. Preparation and
+execution verify that capture under current permission and reobserve its full
+business subject. Current exact grants, Git preimages, exclusive ownership,
+late permission checks and physical postimages remain authoritative; elapsed
+question age alone cannot invalidate the accepted choice.
+
+Recorded-choice v2 separately admits an ordinary run at its accepted R09 choice,
+before any fast-forward intent. It requires the exact original instance, all
+settled accepted operation results, only the declared observed fetch recovery,
+and closed Native allocations with authenticated retained checkpoint prefixes.
+It pins both execution files and the captured Human material. The old instance
+and UNKNOWN evidence stay immutable; the new technical suffix uses the existing
+recorded-choice route without replaying work, questions, Native or merge/fetch.
+V1 keeps its earlier unaccepted-receipt boundary.
+
+The retained Git provider keeps its original scope. The successor's explicit
+configuration declares current process supervision and is retained for cold
+completion discovery. Replacing that component does not claim original bytes,
+change old evidence, relax provider fingerprints or grant Native execution.
+Any source change, pending effect, live allocation, missing checkpoint, changed
+permission or moved business subject refuses before a new effect. Source,
+controlled fixture and installed execution evidence remain separate.
+
 ## Routine local integration after an accepted COMMITTING close
 
 The nominal integration preparation child no longer asks for a second Human
