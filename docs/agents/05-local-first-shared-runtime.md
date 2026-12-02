@@ -15,6 +15,14 @@ The old signed answer remains immutable and is retained beside its successor.
 This does not extend an explicit question expiry or a Native execution grant.
 An interrupted delivery resumes the retained successor without another form.
 
+For a new form answer, the operator session prepares the public decision action
+once to obtain its current question, authenticates the answer against that
+question, and executes the exact plan through the ordinary public entry checks.
+The channel delegates final freshness to this boundary. Looking up a retained
+local answer may reuse the offered question; a form without review documents
+does not perform document-preparation rechecks. Neither path grants an effect
+or extends an explicit question expiry.
+
 Disposition plans reobserve their exact current subject without an elapsed-age
 ceiling. Local exact-action grants use v2 without a host-generated expiry.
 Legacy v1 issuer expiry, explicit permit/source checks, owner/fence and CAS

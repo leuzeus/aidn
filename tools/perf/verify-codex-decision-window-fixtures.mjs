@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {generateKeyPairSync,sign} from 'node:crypto';
+import {createStandardConsoleFixture} from './verify-standard-console-entry-fixtures.mjs';
+import {createStandardOperatorSession} from '../../src/adapters/workflow-console/standard-operator-session.mjs';
+import {createCodexDecisionChannel} from '../../src/adapters/workflow-console/codex-decision-channel.mjs';
+import {codexChoiceLabel} from '../../src/adapters/workflow-console/codex-decision-presentation.mjs';
+import {runStandardWorkflowEntry} from '../../src/application/runtime/standard-workflow-entry.mjs';
+import {resolveRuntimeProjectContext} from '../../src/application/runtime/runtime-project-context-service.mjs';
+import {installStandardAuthorization,prepareStandardAuthorizationInstallation} from '../../src/adapters/runtime/standard-project-authorization-store.mjs';
+import {shadowHash} from '../../src/core/workflow/shadow-json.mjs';
+for(const key of Object.keys(process.env))if(/^GIT_/i.test(key))delete process.env[key];
+const fixture=createStandardConsoleFixture(),originalNow=Date.now;
+try{
+ const environment={...process.env,AIDN_STANDARD_HOST_HOME:fixture.dirs.authority},request=fixture.configuration;
+ const run=options=>runStandardWorkflowEntry({request,environment,...options});
+ const issuer=generateKeyPairSync('ed25519'),administrator=generateKeyPairSync('ed25519'),pem=key=>key.export({type:'spki',format:'pem'});
+ const threadId='10000000-0000-4000-8000-000000000001',requestId='20000000-0000-4000-8000-000000000002';
+ const formIssuer={thread_id:threadId,client:'codex-desktop-windows',authority_id:'fixture_form_window',privateKey:issuer.privateKey};
+ const scope=resolveRuntimeProjectContext({targetRoot:fixture.target,env:environment});
+ const body={contract_version:'standard-project-authorization.v1',project_id:scope.project_id,runtime_scope_id:scope.runtime_scope_id,revision:1,previous_sha256:null,principals:[{authority_id:formIssuer.authority_id,public_key:pem(issuer.publicKey),codex_form:{thread_id:threadId,client:formIssuer.client},decisions:[{question_contract:'standard-mode-question.v1',choices:['COMMITTING']}]}]};
+ fs.writeFileSync(path.join(fixture.dirs.authority,'project-authorization-admin.pem'),pem(administrator.publicKey));
+ const file=path.join(fixture.base,'authorization.json');fs.writeFileSync(file,JSON.stringify({...body,signature:sign(null,Buffer.from(shadowHash(body)),administrator.privateKey).toString('base64')}));
+ const setup={targetRoot:fixture.target,file,environment};installStandardAuthorization({...setup,plan:prepareStandardAuthorizationInstallation(setup)});
+ let q;for(let step=0;step<20;step++){const p=await run({});if(p.preview.payload.question){q=p.preview.payload.question;break;}await run({preparedAction:p.preview,execute:true,expectPlan:p.action_sha256});}assert.equal(q.contract_version,'standard-mode-question.v1');
+ const recordFile=path.join(fixture.target,'docs/audit/workflows/operation-records',q.operation_id+'.json'),before=fs.readFileSync(recordFile);
+ let changed=false,negativeWrites=0;
+ const checked=createStandardOperatorSession({targetRoot:fixture.target,configuration:fixture.config,environment},{enter:async options=>{
+   if(options.execute)negativeWrites++;
+   const result=structuredClone(await runStandardWorkflowEntry(options));
+   if(changed&&options.decisionSource)result.preview.payload.question.intent_sha256='f'.repeat(64);
+   return result;
+ }});
+ await assert.rejects(checked.submit({source_ref:'../../foreign'}),/STANDARD_HOST_SOURCE_INVALID/);
+ const stale=createCodexDecisionChannel({session:checked,formIssuer,formSupported:()=>true,elicit:async()=>{changed=true;return {action:'accept',request_id:requestId,content:{choice:codexChoiceLabel('COMMITTING')}};}});
+ await assert.rejects(stale.decide({threadId}),/STANDARD_HOST_SOURCE_INVALID/);
+ assert.equal(negativeWrites,0);assert.deepEqual(fs.readFileSync(recordFile),before);
+ assert(!(fs.existsSync(path.join(fixture.dirs.authority,'inbox'))&&fs.readdirSync(path.join(fixture.dirs.authority,'inbox')).some(name=>name.endsWith('.pending'))));
+ let reads=0,prompts=0,elapsed=0;const started=originalNow(),deadline=started+300000;Date.now=()=>started+elapsed;
+ const session=createStandardOperatorSession({targetRoot:fixture.target,configuration:fixture.config,environment},{enter:async options=>{elapsed+=60000;reads++;assert(Date.now()<deadline,'FIXTURE_DECISION_WINDOW_EXHAUSTED');return runStandardWorkflowEntry(options);}});
+ const channel=createCodexDecisionChannel({session,formIssuer,formSupported:()=>true,elicit:async()=>{prompts++;assert(Date.now()<deadline,'FIXTURE_NO_TIME_TO_ANSWER');elapsed+=15000;return {action:'accept',request_id:requestId,content:{choice:codexChoiceLabel('COMMITTING')}};}});
+ const received=await channel.decide({threadId});assert.equal(received.status,'received');assert.equal(received.choice,'COMMITTING');assert.equal(prompts,1);assert(Date.now()<deadline);
+ const journal=JSON.parse(fs.readFileSync(path.join(fixture.target,'docs/audit/workflows/operation-records',q.operation_id+'.json')));assert.equal(journal.results.length,1);assert.equal(journal.results[0].receipt.receipt_id,received.receipt_id);
+ console.log(JSON.stringify({status:'PASS',scope:'synthetic read latency; real host and canonical fixture receipt',simulated_window_ms:300000,simulated_elapsed_ms:elapsed,entry_calls:reads,forms:prompts,receipts:1,changed_question_refused:true,malformed_source_refused:true,negative_effects:negativeWrites,Native:'NOT_RUN'}));
+}finally{Date.now=originalNow;for(const dir of [fixture.base,...fixture.owned]){assert(path.resolve(dir).startsWith(path.resolve(os.tmpdir())+path.sep));fs.rmSync(dir,{recursive:true,force:true});}}

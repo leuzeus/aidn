@@ -2,6 +2,13 @@
 
 ## Retained Codex form delivery
 
+The retained-form gate also runs `verify-codex-decision-window-fixtures.mjs`.
+It adds one minute of simulated latency per public entry and fifteen seconds
+for one answer. The real host must accept exactly one fixture receipt within
+a five-minute window. A changed question and malformed source must leave the
+operation journal unchanged, with no published answer or effect. This is a
+controlled latency model, not a measurement of a live client's performance.
+
 Run `node tools/perf/verify-codex-retained-form-fixtures.mjs` and the existing
 operator-session fixtures. The issuer-only part can also run independently with
 `node tools/perf/verify-codex-form-redelivery-fixtures.mjs`; it uses a mocked

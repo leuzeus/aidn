@@ -12,6 +12,7 @@ import { resolveRuntimeProjectContext } from "../../src/application/runtime/runt
 import { installStandardAuthorization, prepareStandardAuthorizationInstallation } from "../../src/adapters/runtime/standard-project-authorization-store.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
 import { verifyCodexFormRedelivery } from "./verify-codex-form-redelivery-fixtures.mjs";
+import "./verify-codex-decision-window-fixtures.mjs";
 
 await verifyCodexFormRedelivery();
 const fixture = createStandardConsoleFixture(), originalNow = Date.now;

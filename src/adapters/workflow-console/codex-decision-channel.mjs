@@ -49,7 +49,7 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
       const choices = formIssuer ? q.choices.filter(choice => rule?.choices.includes(choice)) : q.choices;
       if (!choices.length) fail("STANDARD_AUTHORIZATION_DECISION_REFUSED");
       if (formIssuer && session.retainedFormAnswer) {
-        const retained = await session.retainedFormAnswer();
+        const retained = await session.retainedFormAnswer(offer);
         if (retained) {
           const origin = retained.envelope;
           if (retained.question_sha256 !== offer.question_sha256 || origin.authority_id !== principal.authority_id)
@@ -79,9 +79,8 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
         return { status: "unanswered" };
       if (observeReply) await observeReply(structuredClone({ question: q, request: form.request, reply }));
       const { choice, fields, minutes } = form.read(reply.content);
-      const latest = await session.question();
-      if (latest.status !== "question" || latest.offer.source_ref !== offer.source_ref || latest.offer.question_sha256 !== offer.question_sha256)
-        fail("OPERATOR_QUESTION_CHANGED");
+      // submit validates the exact current question, signature and source in
+      // the freshly prepared public action before publishing the answer.
       const issued = Date.now(), expires = q.expires_at_ms ?? issued + minutes * 60000;
       if (issued < (q.issued_at_ms ?? 0) || issued >= expires) fail("OPERATOR_QUESTION_CHANGED");
       const payload = { ...fields, contract_version: offer.claim_version, source_kind: "human", authority_id: principal.authority_id,

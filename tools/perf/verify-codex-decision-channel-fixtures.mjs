@@ -74,7 +74,7 @@ try {
   assert.deepEqual(JSON.parse((await ack).result.content[0].text), { status: "unanswered" });
   const stale = await a.tool("ask"); current = { ...q, intent_sha256: "d".repeat(64) };
   ack = a.next(); a.send({ id: stale.id, result: { action: "accept", content: { choice: codexChoiceLabel("COMMITTING") } } });
-  assert.equal((await ack).result.content[0].text, "OPERATOR_QUESTION_CHANGED");
+  assert.equal((await ack).result.content[0].text, "OPERATOR_DECISION_CHANGED");
   assert.equal(captured.length, 0);
   const fresh = await a.tool("ask");
   ack = a.next(); a.send({ id: fresh.id, result: { action: "accept", content: { choice: codexChoiceLabel("COMMITTING") } } });
