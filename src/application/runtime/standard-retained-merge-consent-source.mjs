@@ -5,7 +5,7 @@ import { shadowHash as H } from '../../core/workflow/shadow-json.mjs';
 import { createAgenticProcess, advanceAgenticProcess, inspectAgenticProcess } from '../../core/workflow/agentic-process.mjs';
 import { processParameterOptions } from '../../core/workflow/process-data-contracts.mjs';
 import { assertRetainedMergeConsentEntry, assertRetainedMergeConsentProof,
-  assertAcceptedOrdinaryMergeConsentBoundary } from '../../core/workflow/standard-retained-merge-consent.mjs';
+  assertAcceptedOrdinaryMergeConsentBoundary, assertRetainedMergeConsentDeliveryContext } from '../../core/workflow/standard-retained-merge-consent.mjs';
 import { assertAcceptedOrdinaryNativeBoundary } from '../../core/workflow/standard-retained-post-merge-decision.mjs';
 import { createStandardHostAuthority, readStandardHostInstance } from '../../adapters/runtime/standard-host-authority.mjs';
 import { createProcessDecisionInboxStore } from '../../adapters/runtime/process-decision-inbox-store.mjs';
@@ -155,7 +155,7 @@ export function createRetainedMergeConsentSource({ configuration, environment })
     require(canonical.openId === opening.record.operation_id && canonical.sessionId === before.proof.session_id);
     const session = artifacts.read('sessions/' + before.proof.session_id + '.md', { required: true });
     const metadata = parseSessionMetadata(session.content);
-    require(metadata.mode === 'COMMITTING' && metadata.close_gate_satisfied === true && metadata.post_merge_sync_status !== 'completed');
+    assertRetainedMergeConsentDeliveryContext(metadata);
     const cycles = artifacts.observeTopology().cycles();
     require(metadata.attached_cycles.length > 0);
     for (const id of metadata.attached_cycles) {

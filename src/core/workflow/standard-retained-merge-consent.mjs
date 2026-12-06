@@ -18,6 +18,12 @@ export const assertRetainedMergeConsentEntry = value => valid(value, entrySchema
 export const assertRetainedMergeConsentProof = value => valid(value, proofSchema);
 export const assertRetainedMergeConsentContinuation = value => valid(value, continuationSchema);
 
+export function assertRetainedMergeConsentDeliveryContext(metadata) {
+  require(metadata.mode === 'COMMITTING' && metadata.close_gate_satisfied === true && metadata.pr_status === 'open'
+    && ['not_needed', 'required'].includes(metadata.post_merge_sync_status),
+    'STANDARD_RETAINED_MERGE_CONSENT_SOURCE_CHANGED');
+}
+
 // Structural boundary only. The fixed reader authenticates journals, the
 // captured Human source, closed Native prefixes and current project/provider.
 export function assertAcceptedOrdinaryMergeConsentBoundary({ instance, records, entry }) {
