@@ -1,3 +1,4 @@
+import { nativeActivityOutputInstructions } from "../../src/core/workflow/native-activity-output.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -103,6 +104,7 @@ export async function verifyCanonicalResumeExecution(check, { mixedFixture, sele
             }
             assert.equal(completedResume, false); assert.equal(intent, "import_now");
             assert.equal(context.contract_version, "standard-cycle-task-work-context.v1");
+            assert(params.input[0].text.includes(nativeActivityOutputInstructions(CYCLE_TASK_WORK_CONTRACT)), "The current task patch protocol must reach turn/start, including a reused Native thread");
             assert.equal(context.task_ordinal, 2); assert.equal(context.task.id, "TASK-002");
             assert.equal(writes, 0); workContext = observed;
             fs.writeFileSync(path.join(f.base, "canonical-resume-work-context.json"), JSON.stringify(observed, null, 2) + "\n", { flag: "wx" });

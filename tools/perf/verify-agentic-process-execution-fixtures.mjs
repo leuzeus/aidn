@@ -3780,7 +3780,7 @@ if (process.argv[2] === "--mixed-continue") {
   });
   await check("native answer: full bound constraints reach the turn with matching prompt evidence", async () => {
     let prompt;
-    const f = mixedFixture("files", { drift: true, answer({ params }) {
+    const f = mixedFixture("db-only", { drift: true, answer({ params }) {
       prompt = params.input[0].text;
       const observed = JSON.parse(prompt.split("\n").at(-1));
       const contract = "standard-drift-report.v1", bindings = nativeActivityOutputBindings(contract, observed.context);
@@ -3805,6 +3805,7 @@ if (process.argv[2] === "--mixed-continue") {
   await check("native answer: rejected evidence cannot replace the first composition failure or grant a result", async () => {
     for (const fault of ["none", "disk", "budget"]) {
       const f = fixture(), original = fs.writeFileSync;
+      persistenceFixture(f, "sqlite", "db-only");
       if (fault === "disk") fs.writeFileSync = function(file, ...args) {
         if (String(file).endsWith("-native-answer-rejected.json")) throw Object.assign(Error("fixture full disk"), { code: "ENOSPC" });
         return original.call(this, file, ...args);
