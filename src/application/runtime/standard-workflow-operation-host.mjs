@@ -2142,11 +2142,24 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       const reply = binding === "session_pr_review_reply_publish";
       const kind = reply ? "REPLY" : binding === mergeExecuteOperation ? "MERGE"
         : binding === postMergeFetchOperation ? "POST_MERGE_FETCH"
-          : binding === postMergeFastForwardOperation ? "POST_MERGE_FAST_FORWARD" : binding === postMergeCompleteOperation ? "POST_MERGE_COMPLETION" : "RESOLUTION";
+          : binding === postMergeCheckoutOperation ? "POST_MERGE_CHECKOUT"
+            : binding === postMergeFastForwardOperation ? "POST_MERGE_FAST_FORWARD" : binding === postMergeCompleteOperation ? "POST_MERGE_COMPLETION" : "RESOLUTION";
       readDispatchedOperation(state.record, id, binding, "STANDARD_PR_" + kind + "_DISPATCH_REQUIRED");
       if (record.results.length >= 32) fail("PROCESS_JOURNAL_RESULTS_LIMIT");
       const fastForward = binding === postMergeFastForwardOperation;
-      const expectedSnapshot = fastForward ? snapshot() : record.preview.snapshot;
+      const checkout = binding === postMergeCheckoutOperation;
+      const expectedSnapshot = fastForward || checkout ? snapshot() : record.preview.snapshot;
+      if (checkout) {
+        const prior = record.preview.snapshot, git = record.preview.prepared.plan.git.plan;
+        // The recovered checkout must prove its clean Git postimage below.
+        // Only its branch/HEAD and observed product can differ; canonical
+        // documents, configuration and all other authority data stay pinned.
+        const postimage = {...prior, context: {...prior.context, branch: git.source_branch, head: git.observed.target_head},
+          ...(prior.native ? {native: {...prior.native, product_sha256: expectedSnapshot.native?.product_sha256}} : {})};
+        if (shadowHash(expectedSnapshot) !== shadowHash(postimage))
+          return {status: 'reconciliation_required', operation_id: id, effect_status: 'unknown',
+            reason_code: 'STANDARD_PR_POST_MERGE_CHECKOUT_POSTIMAGE_UNAVAILABLE'};
+      }
       if (fastForward && shadowHash(expectedSnapshot.context) !== shadowHash({
         ...record.preview.snapshot.context, head: record.preview.prepared.plan.git.remote_head,
       })) return { status: "reconciliation_required", operation_id: id, effect_status: "unknown",

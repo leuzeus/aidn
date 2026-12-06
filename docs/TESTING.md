@@ -8542,6 +8542,13 @@ tips, an already-source no-op, dirty/foreign/configuration refusals and read-onl
 recovery after a lost return, including a new adapter. The ordinary kernel suite
 runs these cases once. They start no model or Native client.
 
+`node tools/perf/verify-standard-pr-review-reply-fixtures.mjs --case=post-merge-checkout-recovery`
+seeds only the upstream business receipts in a disposable SQL/Git fixture.
+The actual checkout changes branch, HEAD and the observed product. Its return
+is interrupted at the host boundary; a separate Node process recovers and
+accepts the same operation, then another restart reads the retained result.
+The reflog and both branch tips prove a single checkout without redispatch.
+
 The composed `db-only` scenario selected by
 `--standard-composed-mode=db-only --standard-composed-stop=nominal_post_merge_complete`
 in `verify-agentic-process-execution-fixtures.mjs` executes the checkout through

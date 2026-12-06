@@ -385,7 +385,8 @@ function open(base, { initializeKey = false, providerNow, closeReceiptLoss = fal
     ...(pretriage ? { sessionPushPort: provider.sessionPushPort, sessionPullRequestPort: provider.sessionPullRequestPort,
       sessionReviewEventPort: provider.sessionReviewEventPort } : {}) });
   const processAuthority = createStandardProcessAuthority({ configuration, model, readSigningKey: readKey,
-    readProductSha256: () => data.recovery || pretriage ? shadowHash([{ path: 'fixture.mjs', present: false }]) : pin(path.join(targetRoot, 'AGENTS.md')).sha256 });
+    readProductSha256: () => data.checkout_recovery ? pin(path.join(targetRoot, 'AGENTS.md')).sha256
+      : data.recovery || pretriage ? shadowHash([{ path: 'fixture.mjs', present: false }]) : pin(path.join(targetRoot, 'AGENTS.md')).sha256 });
   const entry = options => runStandardWorkflowAction({ request: { fixture: 'R09' }, configuration, modelSource: null, parameters: {}, ...options },
     { authority, compose: mixed });
   const host = createStandardWorkflowOperationHost({ targetRoot, model, processAuthority, now, readSigningKey: readKey,
@@ -1495,10 +1496,11 @@ async function seedPrOpening(f, pr, targetRoot) {
 async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   const base = arrange(prefix, 'post-merge-fetch');
   const configurationFile = path.join(base, 'configuration.json');
-  if (scenario.startsWith('recover-') || scenario.startsWith('form-wait-') || scenario === 'fast-forward-aged') {
+  const checkoutRecovery = scenario === 'checkout-recovery';
+  if (scenario.startsWith('recover-') || scenario.startsWith('form-wait-') || scenario === 'fast-forward-aged' || checkoutRecovery) {
     const data = json(configurationFile), { configuration } = data;
     configureActionFixture(base, configuration, fixtureModel(prefix, true));
-    save(configurationFile, { ...data, recovery: true });
+    save(configurationFile, { ...data, recovery: true, ...(checkoutRecovery ? {checkout_recovery: true} : {}) });
   }
   const f = open(base, { initializeKey: true });
   const data = json(configurationFile), { configuration: { instance_id: instanceId, target_root: targetRoot }, binding, pr, fetchFixture } = data;
@@ -1506,8 +1508,12 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   const bare = '--git-dir=' + fetchFixture.remote;
   const initial = f.host.initialize({ instanceId });
   f.host.initialize({ instanceId, write: true, expectedResultSha256: initial.record.instance_sha256 });
-  const deliveredSession = scenario === 'delivered-session';
+  const deliveredSession = scenario === 'delivered-session' || checkoutRecovery;
   if (deliveredSession) git('switch', pr.head_branch);
+  if (checkoutRecovery) {
+    fs.appendFileSync(path.join(targetRoot, 'AGENTS.md'), '\nFixture delivered product observation.\n');
+    git('add', '--', 'AGENTS.md');
+  }
   const { openId, audit, sessionFile } = await seedPrOpening(f, pr, targetRoot);
   const fastForward = scenario === 'fast-forward' || scenario === 'fast-forward-aged' || deliveredSession;
   if (scenario === 'fast-forward' || scenario === 'fast-forward-aged') {
@@ -1561,8 +1567,9 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
     readStandardPostMergeContinuity({ targetRoot, sessionId, content });
   assert.equal(continuity().completion, deliveredSession ? undefined : null);
   assert.notEqual((await start()).action, 'create_session_allowed');
-  assert.equal((await cycle()).reason_code, deliveredSession ? 'CYCLE_CREATE_POST_MERGE_SYNC_REQUIRED' : 'CYCLE_CREATE_SESSION_PR_OPEN');
+  assert.equal((await cycle()).reason_code, deliveredSession && !checkoutRecovery ? 'CYCLE_CREATE_POST_MERGE_SYNC_REQUIRED' : 'CYCLE_CREATE_SESSION_PR_OPEN');
   if (!deliveredSession) assert.equal((await prewrite()).checks.git_cycle_create_upstream_sync.pass, false);
+  if (checkoutRecovery) git('switch', pr.head_branch); // Fixture preimage: merge finishes on its session branch.
   f.seed(f.graph.triage, { facts: {}, observations: {} });
   const beforeCall = f.inspect(), call = beforeCall.cursor.occurrences.find(row => row.node_id === f.graph.call);
   await f.host.enterCall({ instanceId, expectedSha256: beforeCall.record.instance_sha256, occurrenceId: call.occurrence_id,
@@ -1581,6 +1588,43 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   });
   const mergeReceipt = f.host.readJournal(mergeId).results[0].receipt;
   await f.run(); // Select the exact accepted merge basis in the shared call.
+  const checkout = await f.preview();
+  assert.equal(checkout.binding.id, 'session_pr_post_merge_checkout');
+  if (checkoutRecovery) {
+    const beforeRefs = git('show-ref'), productBefore = pin(path.join(targetRoot, 'AGENTS.md')).sha256;
+    f.allow(shadowHash(checkout));
+    const {operation_id: checkoutId} = await f.stage(checkout);
+    f.interrupt();
+    await assert.rejects(f.host.dispatch(checkoutId, {write: true}), {code: 'FIXTURE_DISPATCH_INTERRUPTED'});
+    assert.equal(f.host.readJournal(checkoutId).phase, 'dispatching');
+    assert.equal(git('branch', '--show-current'), 'dev');
+    assert.equal(git('show-ref'), beforeRefs);
+    assert.notEqual(pin(path.join(targetRoot, 'AGENTS.md')).sha256, productBefore);
+    const witnessBefore = git('reflog', '--format=%gs', 'HEAD');
+    const recover = () => JSON.parse(execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--recover-post-merge-fetch', base, checkoutId],
+      {encoding: 'utf8', timeout: 240000, windowsHide: true}));
+    const canonical = createStandardWorkflowArtifacts({targetRoot}), baseline = canonical.read('baseline/current.md', {required: true});
+    await writeFixtureArtifacts(targetRoot, [{path: baseline.path, content: baseline.content + '\nFixture unrelated canonical change.\n'}]);
+    const changedDocuments = recover();
+    assert.equal(changedDocuments.status, 'reconciliation_required'); assert.equal(changedDocuments.results, 0);
+    assert.equal(git('show-ref'), beforeRefs); assert.equal(git('reflog', '--format=%gs', 'HEAD'), witnessBefore);
+    await writeFixtureArtifacts(targetRoot, [{path: baseline.path, content: baseline.content}]); // Restore the isolated test preimage.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const cold = recover();
+      assert.equal(cold.status, attempt ? 'retained_result' : 'receipted');
+      assert.equal(cold.results, 1);
+      assert.equal(git('show-ref'), beforeRefs); assert.equal(git('reflog', '--format=%gs', 'HEAD'), witnessBefore);
+    }
+    const reopened = open(base), recovered = reopened.host.readJournal(checkoutId).results[0];
+    assert.equal(recovered.output.observations.checkout.confirmation, 'observed');
+    assert.equal(recovered.receipt.effect_status, 'no_effect');
+    assert.equal(reopened.inspect().cursor.occurrences.find(row => row.status === 'READY').node_id, 'pr_post_merge_fetch');
+    assert.equal(git('status', '--porcelain'), '');
+    assert.equal(reopened.state.sent.length, 0); replay(reopened);
+    console.log('PASS R09 checkout: interrupted host dispatch, changed branch/HEAD/product, cold authenticated recovery, one physical checkout');
+    return;
+  }
+  assert.equal((await f.run(checkout)).results[0].output.observations.checkout.confirmation, 'already_source');
   const preview = await f.preview();
   assert.deepEqual(preview.input, { contract_version: 'standard-pr-post-merge-fetch-input.v1', merge_operation_id: mergeId });
   assert.equal(preview.prepared.plan.merge_receipt_sha256, shadowHash(mergeReceipt));
@@ -2992,6 +3036,8 @@ if (process.argv[2] === '--continue-incident-controller') {
   assert.equal(result.result.workflow_completed, false);
   console.log(JSON.stringify({ status: result.result.details.status, outcome: result.result.operation_outcome,
     receiptId: result.result.details.receipt.receipt_id }));
+} else if (process.argv[2] === '--case=post-merge-checkout-recovery') {
+  await qualifyPostMergeFetch('session', 'checkout-recovery');
 } else if (process.argv[2] === '--case=post-merge-fast-forward-aged') {
   await qualifyPostMergeFetch('session', 'fast-forward-aged');
 } else if (/^--case=post-merge-fast-forward-(session|correction)$/.test(process.argv[2])) {

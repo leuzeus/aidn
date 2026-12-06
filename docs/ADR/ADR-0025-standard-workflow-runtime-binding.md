@@ -4272,6 +4272,9 @@ checkout filters are refused before the Git effect.
 The host uses the installed Git with hooks disabled. An operation-bound HEAD
 reflog marker, unchanged branch tips and a clean postimage establish the returned
 checkout. Recovery observes that witness without executing another checkout.
+The operation host compares the authenticated checkout postimage rather than
+its original branch/HEAD. Canonical documents and Native configuration stay
+pinned while the clean checkout supplies its changed product observation.
 A missing or foreign witness leaves the operation unresolved. The composed
 fixture exercises the public action at this boundary instead of switching
 branches in its driver. These fixture results do not qualify a Native nominal
