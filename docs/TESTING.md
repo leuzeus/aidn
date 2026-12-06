@@ -362,7 +362,7 @@ and `node tools/perf/verify-standard-cycle-prework-fixtures.mjs`. The session
 adapter uses an explicit RPC double: valid answers retain their normal result;
 invalid JSON, schema and semantics retain bounded private refusal evidence;
 disk and storage-budget failures preserve the first refusal and start no retry.
-The mixed FILES host verifies that the full bound schema reaches `turn/start`
+The mixed SQL db-only host verifies that the full bound schema reaches `turn/start`
 and its prompt hash matches retained provenance. The prework counterexample
 accepts code punctuation in the transport schema but refuses it in a safe-prose
 field of the complete schema, naming the field without echoing its value.
@@ -380,6 +380,13 @@ scope of the instructions, not whether a genuine model follows them. Run
 upgrade/rollback and `node tools/perf/verify-codex-db-only-skill-readiness.mjs
 --root scaffold/codex --agents scaffold/root/AGENTS.md` for DB-only startup
 coverage. Native replay remains separate qualification.
+
+The canonical resume selector `--canonical-resume-native-mode=db-only` also
+checks that the current task patch protocol reaches `turn/start`, then uses the
+real specific pre-write admission before a controlled pending-task write.
+Imported tasks remain unchanged. This proves prompt delivery and admission
+with an RPC double; whether a genuine actor follows the clarified protocol
+requires a separate targeted Native replay.
 
 The catalog lists slower checks that are omitted from required admission.
 Their route and family results show `SKIP`. Run a relevant individual command

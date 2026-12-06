@@ -253,6 +253,15 @@ instruction boundary, not a capability or an admission receipt. The retained
 developer-message digest covers it; no environment marker, new permission,
 credential exposure or global runtime access is introduced.
 
+For product-task activities, the developer message and each bound turn explain
+how to propose an exact Native patch. A read-only context or a reuse assessment
+is not the patch admission verdict. The actor uses the ordinary patch tool; its
+trusted PreToolUse hook evaluates the selected task paths and operations before
+execution. The actor must stop on a real denial or unavailable admission and
+must not invoke admission commands or try another write transport. Read-only
+roles retain their existing instructions and permissions. No blanket write
+grant is inferred from the context or supplied by this clarification.
+
 ## Retained failure of an ordinary Native action, 2026-11-20
 
 The ordinary entry returns the first worker failure when the allocation is
