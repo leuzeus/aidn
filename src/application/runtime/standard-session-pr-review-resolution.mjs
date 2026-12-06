@@ -111,7 +111,7 @@ export function createStandardPrReviewResolution({ readAcceptedResolutions, ...p
     async readGate(instance, input, { signal, beforeReview, qualifyBase = false }) {
       const readLatest = binding => {
         const id = instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === binding)?.intent.operation_id;
-        if (!id) fail('STANDARD_PR_RESOLUTION_GATE_REQUIRED');
+        if (!id) return ports.readRetainedLatest?.(instance,binding) ?? fail('STANDARD_PR_RESOLUTION_GATE_REQUIRED');
         return ports.readAccepted(instance, id, binding);
       };
       const selection = readLatest(select);

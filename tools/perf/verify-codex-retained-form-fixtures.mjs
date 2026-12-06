@@ -15,6 +15,7 @@ import { verifyCodexFormRedelivery } from "./verify-codex-form-redelivery-fixtur
 import "./verify-codex-decision-window-fixtures.mjs";
 import "./verify-codex-form-input-fixtures.mjs";
 import "./verify-standard-accepted-post-merge-fixtures.mjs";
+import "./verify-standard-retained-merge-consent-fixtures.mjs";
 
 await verifyCodexFormRedelivery();
 const fixture = createStandardConsoleFixture(), originalNow = Date.now;

@@ -1,3 +1,6 @@
+import { createRetainedMergeConsentSource } from './standard-retained-merge-consent-source.mjs';
+import { retainedMergeConsentContinuation } from '../../core/workflow/standard-retained-merge-consent.mjs';
+import { createStandardSessionPrPostMergeFetch } from './standard-session-pr-post-merge-fetch.mjs';
 import { createRetainedPostMergeDecisionSource } from './standard-retained-post-merge-decision-source.mjs';
 import { retainedPostMergeDecisionContinuation } from '../../core/workflow/standard-retained-post-merge-decision.mjs';
 import { readStandardHostInstance } from '../../adapters/runtime/standard-host-authority.mjs';
@@ -23,7 +26,7 @@ export function readRetainedPostMergeContinuity({ targetRoot, sessionId, sourceB
     require(match);
     const instance = instances.read(match[1]).record;
     require(instance);
-    if (!['retained_post_merge','retained_post_merge_decision'].includes(instance.initial_parameters?.entry_point?.kind)
+    if (!['retained_merge_consent','retained_post_merge','retained_post_merge_decision'].includes(instance.initial_parameters?.entry_point?.kind)
       || instance.initial_parameters.session?.session_id !== sessionId) continue;
     const intent = latestIntent(instance, postMergeCompleteOperation);
     if (!intent || !instance.events.some(row => row.kind === 'operation_result'
@@ -41,15 +44,16 @@ export function readRetainedPostMergeContinuity({ targetRoot, sessionId, sourceB
     // Legacy readers reconstruct only their shared bindings. Accepted ordinary
     // v2 sources retain the actual successor configuration, including current
     // supervision; neither read path replaces execution or its grants.
-    const configuration = instance.initial_parameters.entry_point.kind === 'retained_post_merge_decision'
+    const consent = instance.initial_parameters.entry_point.kind === 'retained_merge_consent';
+    const configuration = consent || instance.initial_parameters.entry_point.kind === 'retained_post_merge_decision'
       && instance.initial_parameters.entry_point.version === 2
       ? readAgentRunFile(instance.initial_parameters.entry_point.execution_configuration.path,
         { sha256: instance.initial_parameters.entry_point.execution_configuration.sha256 }).value
       : { ...original, instance_id: instance.instance_id };
     require(configuration.instance_id === instance.instance_id && configuration.target_root === targetRoot);
     const recorded = instance.initial_parameters.entry_point.kind === 'retained_post_merge_decision';
-    const retained = (recorded ? createRetainedPostMergeDecisionSource : createRetainedPostMergeSource)({ configuration, environment }).readRecorded(instance.initial_parameters.entry_point);
-    require(H(entry.output.observations.continuation) === H((recorded ? retainedPostMergeDecisionContinuation : retainedPostMergeContinuation)(retained.proof))
+    const retained = (consent ? createRetainedMergeConsentSource : recorded ? createRetainedPostMergeDecisionSource : createRetainedPostMergeSource)({ configuration, environment }).readRecorded(instance.initial_parameters.entry_point);
+    require(H(entry.output.observations.continuation) === H((consent ? retainedMergeConsentContinuation : recorded ? retainedPostMergeDecisionContinuation : retainedPostMergeContinuation)(retained.proof))
       && H(retained.opening.record) === H(opening));
     const { record, output } = acceptedOperation(read, instance, intent.operation_id, postMergeCompleteOperation);
     require(record.preview.binding.effect_class === 'mutating' && record.grant?.authorized === true
@@ -60,9 +64,12 @@ export function readRetainedPostMergeContinuity({ targetRoot, sessionId, sourceB
       require(latestIntent(state, binding)?.operation_id === id);
       return acceptedOperation(read, state, id, binding);
     };
+    const alignmentSource = consent
+      ? createStandardSessionPrPostMergeFetch({ readAccepted, reviewPort:retained.reviewPort, readCurrent:()=>instance }).alignmentSource
+      : (_state,input)=>retained.alignmentSource(input);
     const { plan, git } = postMergeCompletionSource({ instance: prefix, input: assertPostMergeCompleteInput(record.preview.input),
       readAccepted, artifacts, readRetainedOpening: () => retained.opening,
-      readAlignmentSource: (_state, input) => retained.alignmentSource(input), assertRetainedOrder: retained.assertOrder,
+      readAlignmentSource: alignmentSource, assertRetainedOrder: retained.assertOrder,
       scopeSha: () => postMergeProjectScope(targetRoot, environment) });
     assertPostMergeCompleteOutput(output);
     require(plan.session_id === sessionId && plan.opening_operation_id === opening.operation_id
@@ -71,9 +78,10 @@ export function readRetainedPostMergeContinuity({ targetRoot, sessionId, sourceB
       && H(plan) === record.preview.prepared.plan_sha256 && output.observations.plan_sha256 === H(plan)
       && output.evidence_refs[0].ref === 'aidn:post-merge-completion/' + plan.opening_operation_id);
     retained.reviewPort.postMergeFetch.verifyCompletedSource(git, { expectPlan: git.plan_sha256, alignedHead: plan.aligned_head });
-    const providerHost = readStandardHostInstance({ targetRoot, instanceId: retained.owner.instance.instance_id, environment });
+    const providerInstance = consent ? instance.instance_id : retained.owner.instance.instance_id;
+    const providerHost = readStandardHostInstance({ targetRoot, instanceId: providerInstance, environment });
     matches.push({ plan, git, host: { home: providerHost.home, identity: providerHost.identity },
-      instanceId: retained.owner.instance.instance_id, completionInstanceId: instance.instance_id, targetRoot });
+      instanceId: providerInstance, completionInstanceId: instance.instance_id, targetRoot });
   }
   require(matches.length === 1);
   return matches[0];

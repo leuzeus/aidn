@@ -2,8 +2,9 @@ import { shadowHash } from '../../core/workflow/shadow-json.mjs';
 
 const updateBindings = new Set(['session_pr_update_push', 'session_pr_redelivery_push']);
 
-export function createStandardPrAcceptedReviewSource({ readAccepted, readAcceptedUpdate, readDelivered, sourceChanged }) {
+export function createStandardPrAcceptedReviewSource({ readAccepted, readAcceptedUpdate, readDelivered, sourceChanged, readRetainedReview = () => null }) {
   return function readSource(instance, input) {
+    const retained = readRetainedReview(instance,input); if (retained) return retained;
     const triage = readAccepted(instance, input.triage_operation_id, 'session_pr_triage_evaluate');
     const o = triage.output.observations;
     const selection = readAccepted(instance, o.selection_operation_id, 'session_pr_triage_select');

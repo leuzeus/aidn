@@ -1181,6 +1181,16 @@ incident disposition or physical fetch, grant Native work, or authorize a merge.
 Preview and exact-action execution retain their existing effect classifications.
 
 The STANDARD workflow-run configuration also accepts entry_point.kind
+`retained_merge_consent` (v1), with protected hashed `original_configuration`
+and `execution_configuration`, `original_instance_sha256` and
+`consent_operation_id`. This entry accepts only an ordinary settled run stopped
+after its acknowledged v2 consent and before any merge intent. It resumes the
+existing merge/R09 suffix with the same session, cycle and COMMITTING choice.
+It does not renew Human evidence, replay Native work or retry an unknown effect.
+Current authority, exact subject, review/check and effect grants still apply.
+No new CLI flag is introduced; read-only preview writes nothing.
+
+The STANDARD workflow-run configuration also accepts entry_point.kind
 retained_post_merge_decision with original_configuration and decision_operation_id.
 It admits only an expired, receipted, unaccepted no-effect R09 fast-forward
 choice after the fixed source authenticates its Human evidence and identical

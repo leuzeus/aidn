@@ -54,8 +54,8 @@ export function prObservationRequest(p) {
     expected_head_ref: p.head_branch, expected_base_ref: p.base_branch };
 }
 
-export function createStandardPrReviewEffectsReader({ readAccepted, readAcceptedUpdate, readDelivered, verifyEvent, readCurrent, reviewPort, readAcceptedReplies = () => [], now = Date.now }) {
-  const readSource = createStandardPrAcceptedReviewSource({ readAccepted, readAcceptedUpdate, readDelivered, sourceChanged });
+export function createStandardPrReviewEffectsReader({ readAccepted, readAcceptedUpdate, readDelivered, verifyEvent, readCurrent, reviewPort, readAcceptedReplies = () => [], readRetainedReview, now = Date.now }) {
+  const readSource = createStandardPrAcceptedReviewSource({ readAccepted, readAcceptedUpdate, readDelivered, sourceChanged, readRetainedReview });
   function source(instance, input) {
     const review = readSource(instance, input);
     const preparedAt = review.triage.record.preview.prepared_at_ms;

@@ -1,5 +1,27 @@
 # ADR-0025 — Typed host operations in the common process IR
 
+## Accepted merge consent across a versioned continuation
+
+A new technical instance may continue an ordinary session immediately after
+an accepted v2 merge consent and before any merge intent. The closed
+`retained_merge_consent` entry pins both execution files, the exact old
+instance and consent operation. Its fixed reader authenticates every settled
+operation, the receipted Human source under current enrollment, review capture,
+closed Native checkpoint prefixes, canonical COMMITTING/session-cycle ownership
+and current Git/provider scope. Old history, consent dates and counters remain
+immutable. Corrective redelivery, published replies, thread resolutions,
+explicit review exceptions, incomplete Native evidence and unsettled effects
+are outside this bounded profile and refuse.
+
+The successor reuses the ordinary merge binding and existing R09 calls. It
+reobserves checks, review, exact HEAD/target and current actor permission before
+the one merge effect. It never asks for the same consent or grants Native work.
+Changed code therefore requires an explicit typed boundary rather than weaker
+authority fingerprints or an in-place migration of old receipts. This suffix
+is assisted continuation evidence; final nominal source and installed replay
+on one frozen candidate remain separate requirements.
+
+
 ## Durable accepted merge consent, 2026-12-06
 
 An acknowledged v2 merge choice remains valid for the exact repository, PR,
