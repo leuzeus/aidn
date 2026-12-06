@@ -1,3 +1,4 @@
+import { retainedMergeConsentContinuation } from '../../core/workflow/standard-retained-merge-consent.mjs';
 import { retainedVerificationAdmit } from "../../core/workflow/standard-retained-verification.mjs";
 import { retainedMergeCaptureSelection } from '../../core/workflow/standard-retained-merge-capture.mjs';
 import { standardOperationReliability } from "../workflow/installed-operation-reliability.mjs";
@@ -52,6 +53,8 @@ export function createStandardOperationProvider({
     spike, terminalCheckpoint, verifyGrant, verifyGrantCurrent, entryContinuation, retainedClosureEntry, retainedCompletionEntry, prepareCycleCloseRecord, prepareSessionCloseRecord, prepareSessionCloseHook, prepareSessionDeliveryCheckpoint, prepareSessionBranchIntegration, prepareSessionPrRecord, retainedSessionPrOpenEntry, retainedSessionIntegrationEntry,
 }) {
   function selectMergeCapture(state) {
+    if (state.record.initial_parameters?.entry_point?.kind === 'retained_merge_consent')
+      return retainedMergeCaptureSelection(false, null, null, retainedMergeConsentContinuation(processAuthority.readRetainedMergeConsent(state.record).proof));
     const instance = state.record, captured = instance.initial_parameters?.entry_point?.kind === 'retained_external_merge_capture';
     if (['retained_post_merge','retained_post_merge_decision'].includes(instance.initial_parameters?.entry_point?.kind))
       { const { proof } = processAuthority.readRetainedPostMerge(instance); return retainedMergeCaptureSelection(false, proof.fetch_operation_id, proof.recorded_decision_operation_id ?? null); }
@@ -66,6 +69,10 @@ export function createStandardOperationProvider({
     };
     assertCurrent();
     const point = standardEntryPoint(parameters);
+    if (point === 'retained_merge_consent') {
+      const continuation = await processAuthority.retainedMergeConsentEntry(instance, parameters); assertCurrent();
+      return selectStandardEntry(parameters, null, continuation);
+    }
     if (['retained_post_merge','retained_post_merge_decision'].includes(point)) {
       const continuation = await processAuthority.retainedPostMergeEntry(instance, parameters); assertCurrent();
       return selectStandardEntry(parameters, null, continuation);

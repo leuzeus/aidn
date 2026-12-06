@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "aidn://contracts/workflow-definition/standard-retained-merge-consent-proof.v1",
+  "x-aidn-contract-version": "standard-retained-merge-consent-proof.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "boundary",
+    "original_instance_id",
+    "original_instance_sha256",
+    "original_configuration_sha256",
+    "successor_configuration_sha256",
+    "lineage_sha256",
+    "provider_sha256",
+    "session_id",
+    "update_operation_id",
+    "triage_operation_id",
+    "checks_operation_id",
+    "consent_operation_id",
+    "consent_receipt_sha256",
+    "consent_question_sha256",
+    "consent_material_sha256",
+    "opening_operation_id",
+    "opening_receipt_sha256",
+    "native_journal_sha256"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "boundary": {
+      "const": "accepted_ordinary_merge_consent"
+    },
+    "original_instance_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,95}$"
+    },
+    "original_instance_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "original_configuration_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "successor_configuration_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "lineage_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "provider_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^S[0-9]{3,6}$"
+    },
+    "update_operation_id": {
+      "type": "string",
+      "pattern": "^op_[a-f0-9]{40}$"
+    },
+    "triage_operation_id": {
+      "type": "string",
+      "pattern": "^op_[a-f0-9]{40}$"
+    },
+    "checks_operation_id": {
+      "type": "string",
+      "pattern": "^op_[a-f0-9]{40}$"
+    },
+    "consent_operation_id": {
+      "type": "string",
+      "pattern": "^op_[a-f0-9]{40}$"
+    },
+    "consent_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "consent_question_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "consent_material_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "opening_operation_id": {
+      "type": "string",
+      "pattern": "^op_[a-f0-9]{40}$"
+    },
+    "opening_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "native_journal_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

@@ -1,5 +1,14 @@
 # 04 JSON Contracts
 
+Entry selection v19 adds the closed `retained_merge_consent` entry. Its v1
+entry pins original and successor execution files, the exact original instance
+and the accepted v2 consent operation. The v1 proof and continuation are derived
+journal evidence; neither is a Human source or a new effect grant. The v4
+retained-merge selector sends this route to merge execution and the existing
+R09 suffix, separately from retained external merges. Historical selection
+contracts stay readable. No accepted source, date or receipt is rewritten.
+
+
 A receipted `standard-pr-merge-consent-output.v2` is a durable choice for its
 exact repository, PR, HEAD and target ref. Its signed ingress envelope and
 captured digest stay unchanged. Later use authenticates that historical source

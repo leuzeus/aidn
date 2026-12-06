@@ -10,13 +10,15 @@ const fail = (code, effect_status = 'no_effect') => { throw Object.assign(Error(
 const same = (left, right) => shadowHash(left) === shadowHash(right);
 const receiptHash = record => shadowHash(record.results.at(-1).receipt);
 
-export function createStandardPrMergeExecute({ now, reviewPort, readAccepted, readCurrent, verifyFreshDecision, assertConsentFresh, observeMergeQualification, ...ports }) {
+export function createStandardPrMergeExecute({ now, reviewPort, readAccepted, readCurrent, verifyFreshDecision, assertConsentFresh, observeMergeQualification, readRetainedConsent = () => null, ...ports }) {
   const { source: readSource } = createStandardPrReviewEffectsReader({ ...ports, now, reviewPort, readAccepted, readCurrent });
   const port = reviewPort?.merge;
   function basis(instance, input) {
     for (const [binding, id] of [[mergeConsentOperation, input.consent_operation_id], [checksOperation, input.checks_operation_id]]) {
-      if (instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === binding)?.intent.operation_id !== id)
-        fail('STANDARD_PR_MERGE_LATEST_CONSENT_REQUIRED');
+      const latest = instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === binding)?.intent.operation_id;
+      const retained = latest ? null : readRetainedConsent(instance);
+      const acceptedId = binding === mergeConsentOperation ? retained?.proof.consent_operation_id : retained?.proof.checks_operation_id;
+      if ((latest ?? acceptedId) !== id) fail('STANDARD_PR_MERGE_LATEST_CONSENT_REQUIRED');
     }
     const consent = readAccepted(instance, input.consent_operation_id, mergeConsentOperation);
     const checks = readAccepted(instance, input.checks_operation_id, checksOperation);

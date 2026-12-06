@@ -751,7 +751,24 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
   const sessionPrUpdatePush = sessionPrSuccessor ? createStandardSessionPrUpdatePush({ targetRoot, now,
     readCheckpoint: (instance, input) => sessionPrSuccessor.readCheckpoint(instance, input), readCurrent: id => current(id).record,
     pushPort: sessionPushPort, pullRequestPort: sessionPullRequestPort }) : null;
+  let retainedConsentValue = null;
+  function retainedConsent(instance) {
+    if (instance.initial_parameters?.entry_point?.kind !== 'retained_merge_consent') return null;
+    const entrySha = shadowHash(instance.initial_parameters.entry_point);
+    if (retainedConsentValue && retainedConsentValue.entrySha !== entrySha) fail('STANDARD_RETAINED_MERGE_CONSENT_SOURCE_CHANGED');
+    // Decode the immutable accepted prefix once per public invocation. This
+    // caches no permission or provider observation; effect fences reread the
+    // original instance, consent journal, capture and current enrollment.
+    retainedConsentValue ??= { entrySha, source: processAuthority.readRetainedMergeConsent(instance) };
+    return retainedConsentValue.source;
+  }
   function readAcceptedPrUpdate(instance, id) {
+    const consentSource = retainedConsent(instance);
+    if (consentSource) {
+      const source = consentSource;
+      if (id !== source.proof.update_operation_id) fail('STANDARD_PR_REVIEW_UPDATE_REQUIRED');
+      return source.update;
+    }
     if (instance.initial_parameters?.entry_point?.kind === 'retained_external_merge_capture') {
       const retained = processAuthority.readRetainedMergeCapture(instance);
       if (id !== retained.update.record.operation_id) fail('STANDARD_PR_REVIEW_UPDATE_REQUIRED');
@@ -841,6 +858,9 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     return { can_apply: true, external, delivery_sha256: shadowHash(event.delivery) };
   }
   function verifyPrReviewEvent(capture, options) {
+    const instance = current(reconciliationConfiguration?.instance_id ?? capture.request.instance_id).record;
+    if (retainedConsent(instance) && capture.request.instance_id !== instance.instance_id)
+      return retainedConsent(instance).verifyReviewEvent(capture, options);
     return reviewControlSource?.verifyCapturedEvent(capture, options) ?? fail("STANDARD_PR_RECEIVE_AUTHORITY_REQUIRED");
   }
   function readDeliveredPrReview(instance, input) {
@@ -874,7 +894,21 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       return [assertStandardOperationOutput(last.output).observations[observation]];
     });
   }
-  const acceptedReviewPorts = { now, readPretriage, reviewPort: sessionReviewPort, readAccepted: acceptedForPromotion,
+  const acceptedReviewPorts = { now, readPretriage, reviewPort: sessionReviewPort,
+    readAccepted: (instance,id,binding,code) => retainedConsent(instance) && !instance.events.some(row => row.kind === 'operation_intent' && row.intent.operation_id === id)
+      ? retainedConsent(instance).lookup(id,binding) : acceptedForPromotion(instance,id,binding,code),
+    readRetainedReview: (instance,input) => {
+      const source = retainedConsent(instance);
+      if (!source) return null;
+      if (input.triage_operation_id !== source.proof.triage_operation_id) fail('STANDARD_RETAINED_MERGE_CONSENT_REVIEW_CHANGED');
+      return source.rawReview;
+    },
+    readRetainedLatest: (instance,binding) => {
+      const source = retainedConsent(instance);
+      if (!source) return null;
+      const id = source.owner.instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === binding)?.intent.operation_id;
+      return id ? source.lookup(id,binding) : null;
+    },
     readAcceptedUpdate: readAcceptedPrUpdate, readCurrent: id => current(id).record,
     readDelivered: readDeliveredPrReview, verifyEvent: verifyPrReviewEvent,
     readAcceptedReplies: (instance, triageId) => acceptedReviewEffects(instance, triageId, "session_pr_review_reply_publish", "reply") };
@@ -893,7 +927,9 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     instance, record.preview.input, record.preview.prepared, signal);
   // A receipted v2 merge choice survives ingress-envelope expiry. Authentication,
   // its captured digest and current enrollment remain mandatory at each use.
-  const verifyMergeDecision = (record, signal) => human.verifyCaptured(record, signal, {
+  const verifyMergeDecision = (record, signal) => reconciliationConfiguration && record.intent.instance_id !== reconciliationConfiguration.instance_id
+    ? (retainedConsent(current(reconciliationConfiguration.instance_id).record)?.verifyRecordedDecision(record, signal) ?? fail('STANDARD_RETAINED_MERGE_CONSENT_SOURCE_CHANGED'))
+    : human.verifyCaptured(record, signal, {
     acknowledged: true, historical: record.intent.binding_ref === mergeConsentOperation
       && record.preview.binding.output_contract === mergeConsentOutputVersion,
   });
@@ -901,7 +937,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     verifyFreshDecision: verifyMergeDecision });
   const assertMergeConsentFresh = (instance, record, signal) => sessionPrConsent.assertFresh(
     instance, record.preview.input, record.preview.prepared, signal);
-  const sessionPrMergeEffect = createStandardPrMergeExecute({ ...acceptedReviewPorts, assertConsentFresh: assertMergeConsentFresh,
+  const sessionPrMergeEffect = createStandardPrMergeExecute({ ...acceptedReviewPorts, readRetainedConsent: retainedConsent, assertConsentFresh: assertMergeConsentFresh,
     observeMergeQualification: sessionPrConsent.observeForMerge,
     verifyFreshDecision: verifyMergeDecision });
   const retainedPostMerge = instance => ['retained_post_merge','retained_post_merge_decision'].includes(instance.initial_parameters?.entry_point?.kind)
@@ -914,9 +950,9 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
   };
   const postMergePorts = { ...acceptedReviewPorts,
     reviewPort: processAuthority?.postMergeReviewPort?.(sessionReviewPort) ?? sessionReviewPort,
-    readRetainedOpening: instance => retainedPostMerge(instance)?.opening ?? retainedOpening(instance)?.opening ?? null,
+    readRetainedOpening: instance => retainedConsent(instance)?.opening ?? retainedPostMerge(instance)?.opening ?? retainedOpening(instance)?.opening ?? null,
     readRetainedFetch: (instance, input) => retainedPostMerge(instance)?.alignmentSource(input) ?? null,
-    assertRetainedOrder: (instance, ids) => retainedPostMerge(instance)?.assertOrder(instance, ids)
+    assertRetainedOrder: (instance, ids) => retainedConsent(instance)?.assertOrder(instance, ids) ?? retainedPostMerge(instance)?.assertOrder(instance, ids)
       ?? retainedOpening(instance)?.assertOrder(instance, ids) ?? false };
   const postMerge = createStandardSessionPrPostMergeFetch(postMergePorts);
   const postMergeCheckout = createStandardSessionPrPostMergeCheckout({ ...postMergePorts, postMerge });

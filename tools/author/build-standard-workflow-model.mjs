@@ -380,12 +380,33 @@ const recordedPostTarget = { ...retainedPostTarget, model_id: 'aidn-standard-rec
 const recordedPostRef = pinTarget(recordedPostTarget);
 // Explicit recovery from an authenticated, settled external review wait.
 // This route neither repeats delivery nor fabricates review/merge consent.
+// An accepted ordinary consent enters the existing merge and R09 bindings.
+// Clone only their reachable nodes; review, Human consent and incidents stay
+// in the immutable source. The ordinary path remains the single authoring source.
+const retainedConsentSequence = ['pr_merge_execute','pr_merge_basis','pr_post_merge_checkout','pr_post_merge_fetch'];
+const retainedConsentNodes = [{id:'retained_merge_consent',kind:'sequence',participant_ref:'project',
+    children:[...retainedConsentSequence,'retained_merge_finish']},
+  ...structuredClone(prReviewNodes.filter(row => retainedConsentSequence.includes(row.id))),
+  {id:'retained_merge_finish',kind:'call',participant_ref:'project',target:retainedPostRef}];
+const retainedConsentKeys = ['triage_operation_id','checks_operation_id','consent_operation_id'];
+const retainedConsentTarget = { ...prReviewTarget, model_id:'aidn-standard-retained-merge-consent', revision:1,
+  entry:'retained_merge_consent', nodes:retainedConsentNodes, operation_pins:pinsFor(retainedConsentNodes),
+  call_interface:{parameters:Object.fromEntries(retainedConsentKeys.map(key=>[key,'string'])),returns:{}},
+  data_bindings:{contract_version:'process-data-bindings.v4',parameter_keys:retainedConsentKeys,
+    inputs:[...prReviewTarget.data_bindings.inputs.filter(row=>retainedConsentSequence.includes(row.node_id)).map(row=>row.node_id==='pr_merge_execute'
+      ? {node_id:row.node_id,fields:{contract_version:row.fields.contract_version,
+          ...Object.fromEntries(retainedConsentKeys.map(key=>[key,{source:'parameter',key,path:[]}]))}} : row),
+      {node_id:'retained_merge_finish',fields:{fetch_operation_id:{source:'operation_id',node_id:'pr_post_merge_fetch'}}}] } };
+const retainedConsentRef = pinTarget(retainedConsentTarget);
 const retainedMergeNodeStart = nodes.length, retainedMergeInputStart = inputs.length;
 seq('retained_pr_merge_entry', ['retained_pr_merge_select', 'retained_pr_merge_kind']);
 op('retained_pr_merge_select', 'session_pr_retained_merge_select');
-xor('retained_pr_merge_kind', [['recorded_decision', 'retained_pr_recorded_post_merge', 'retained_post_merge_decision_requested'], ['post_merge', 'retained_pr_post_merge', 'retained_post_merge_requested'],
+xor('retained_pr_merge_kind', [['consent', 'retained_pr_approved_merge', 'retained_merge_consent_requested'], ['recorded_decision', 'retained_pr_recorded_post_merge', 'retained_post_merge_decision_requested'], ['post_merge', 'retained_pr_post_merge', 'retained_post_merge_requested'],
   ['capture', 'retained_pr_captured_completion', 'retained_external_merge_capture_requested'],
   ['wait', 'retained_external_merge', null]]);
+node('retained_pr_approved_merge', 'call', { target: retainedConsentRef });
+inputs.push({node_id:'retained_pr_approved_merge', fields:Object.fromEntries(retainedConsentKeys.map(key=>[key,
+  {source:'operation_output',node_id:'retained_pr_merge_select',path:['observations','merge_consent',key]}]))});
 node('retained_pr_recorded_post_merge', 'call', { target: recordedPostRef });
 inputs.push({ node_id: 'retained_pr_recorded_post_merge', fields: Object.fromEntries(['fetch_operation_id','decision_operation_id'].map(key => [key, { source: 'operation_output', node_id: 'retained_pr_merge_select', path: ['observations', key] }])) });
 node('retained_pr_post_merge', 'call', { target: retainedPostRef });
@@ -988,7 +1009,7 @@ op('retained_promotion_finalize', 'baseline_promotion_finalize', { record_operat
 // Retained session closure skips the settled prefix without importing events.
 const sessionSuffix = closureParent.children.splice(closureParent.children.indexOf('session_close_record'));
 nodes.find(row => row.id === 'cycle_work_route').branches.unshift({ flow_id: 'retained_session', node_id: 'session_close_retained_ready', condition: 'retained_session_closure_requested' });
-nodes.find(row => row.id === 'cycle_work_route').branches.unshift({ flow_id: 'external_merge', node_id: 'retained_external_merge', condition: 'retained_external_merge_requested' });
+nodes.find(row => row.id === 'cycle_work_route').branches.unshift({ flow_id: 'external_merge', node_id: 'retained_external_merge', condition: 'retained_pr_merge_route_requested' });
 seq('session_close_retained_ready', []);
 nodes.find(row => row.id === 'standard').children.push('session_delivery_route');
 xor('session_delivery_route', [['committing', 'session_delivery_work', 'cycle_work_requested'], ['inapplicable', 'session_delivery_inapplicable', null]]);
@@ -1165,6 +1186,7 @@ const model = { contract_version: "agentic-process-model.v2", model_id: "aidn-st
     { ...prReviewRef, model: prReviewTarget },
     { ...pretriageRef, model: pretriageTarget },
     { ...retainedMergeRef, model: retainedMergeTarget },
+    { ...retainedConsentRef, model: retainedConsentTarget },
     { ...capturedPretriageRef, model: capturedPretriageTarget },
     { ...retainedPostRef, model: retainedPostTarget },
     { ...recordedPostRef, model: recordedPostTarget },

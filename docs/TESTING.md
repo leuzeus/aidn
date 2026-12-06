@@ -1,5 +1,21 @@
 # Testing Guide
 
+## Retained ordinary merge consent
+
+`node tools/perf/verify-standard-retained-merge-consent-fixtures.mjs` checks
+the closed entry/proof/continuation contracts, an accepted ordinary consent
+boundary, changed pins, ownership, subject, choice, missing capture, unknown
+or dispatched effects, explicit review exception and malformed-entry refusals.
+It also drives the published reducer through calls to merge execution without
+another session, Native actor or Human consent. These are structural and
+routing fixtures; they do not authenticate a real Human or qualify a provider.
+The short retained-form gate includes them. Separately inspect the original
+signed SQL history, current permission, canonical session/cycle ownership,
+closed Native checkpoints and exact provider/Git postimages before the real
+public continuation. Preserve its first failure and do not count the repaired
+suffix as a successful frozen nominal.
+
+
 ## Accepted R09 choice validity
 
 `node tools/perf/verify-standard-accepted-post-merge-fixtures.mjs` checks the
