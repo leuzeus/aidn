@@ -159,7 +159,7 @@ export async function verifyCanonicalResumeExecution(check, { mixedFixture, sele
         add("audit_select", "cycle_audit_select", { implementation_operation_id: op(origin) });
         model.nodes[0].children.push("audit_review"); model.nodes.push(structuredClone(nativeModel.nodes.find(row => row.id === "audit_review")));
         model.data_bindings.inputs.push({ node_id: "audit_review", fields: { audit_operation_id: op("audit_select") } });
-        add("audit_evaluate", "cycle_audit_evaluate", { report_occurrence_id: occurrence("audit_review") });
+        add("audit_evaluate", "cycle_audit_evaluate", {});
         model.roles = nativeModel.roles.filter(row => model.nodes.some(node => node.role_ref === row.id));
         model.policies = nativeModel.policies.filter(row => model.nodes.some(node => node.policy_ref === row.id));
         for (const policy of model.policies) policy.mode = "COMMITTING";
