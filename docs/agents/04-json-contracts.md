@@ -2,7 +2,9 @@
 
 Entry selection v19 adds the closed `retained_merge_consent` entry. Its v1
 entry pins original and successor execution files, the exact original instance
-and the accepted v2 consent operation. The v1 proof and continuation are derived
+and the accepted v2 consent operation. Initial admission also requires the
+canonical closed COMMITTING session to retain an open PR and sync status
+`not_needed` or `required`; `done` and unknown values refuse. The v1 proof and continuation are derived
 journal evidence; neither is a Human source or a new effect grant. The v4
 retained-merge selector sends this route to merge execution and the existing
 R09 suffix, separately from retained external merges. Historical selection

@@ -1,3 +1,4 @@
+import { parseSessionMetadata } from '../../src/lib/workflow/session-context-lib.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createAgenticProcess, advanceAgenticProcess, inspectAgenticProcess } from '../../src/core/workflow/agentic-process.mjs';
@@ -5,7 +6,7 @@ import { agenticPolicyPins } from '../../src/core/workflow/agentic-process-model
 import { processFrameNode } from '../../src/core/workflow/process-call-model.mjs';
 import { resolveProcessCallData } from '../../src/core/workflow/process-call-data.mjs';
 import { standardWorkflowOperationBindings } from '../../src/application/runtime/standard-workflow-operations.mjs';
-import { assertAcceptedOrdinaryMergeConsentBoundary, assertRetainedMergeConsentProof, retainedMergeConsentContinuation } from '../../src/core/workflow/standard-retained-merge-consent.mjs';
+import { assertAcceptedOrdinaryMergeConsentBoundary, assertRetainedMergeConsentDeliveryContext, assertRetainedMergeConsentProof, retainedMergeConsentContinuation } from '../../src/core/workflow/standard-retained-merge-consent.mjs';
 import { mergeConsentQuestion, mergeConsentOutput } from '../../src/core/workflow/standard-pr-merge-consent.mjs';
 import { selectStandardEntry } from '../../src/core/workflow/standard-workflow-entry-selection.mjs';
 import { retainedMergeCaptureSelection } from '../../src/core/workflow/standard-retained-merge-capture.mjs';
@@ -69,6 +70,27 @@ function fixture(){
   execution_configuration:{path:'protected/successor.json',sha256:digest},original_instance_sha256:r.instance.instance_sha256,consent_operation_id:record.operation_id};
  return structuredClone({instance:r.instance,records:r.records,entry});
 }
+test('canonical done delivery cannot enter a new pre-merge continuation',()=>{
+ const metadata=parseSessionMetadata('# Session S001\n\n## WORK MODE (required)\n[x] COMMITTING\n\n### PR Orchestration\n- pr_status: merged\n- post_merge_sync_status: done\n\n### Session close gate satisfied?\n- [x] Yes\n');
+ assert.equal(metadata.mode,'COMMITTING');assert.equal(metadata.close_gate_satisfied,true);
+ assert.equal(metadata.pr_status,'merged');assert.equal(metadata.post_merge_sync_status,'done');
+ assert.throws(()=>assertRetainedMergeConsentDeliveryContext(metadata),{code:'STANDARD_RETAINED_MERGE_CONSENT_SOURCE_CHANGED'});
+});
+for(const sync of ['not_needed','required'])test('open unsynchronized delivery admits '+sync,()=>{
+ assertRetainedMergeConsentDeliveryContext({mode:'COMMITTING',close_gate_satisfied:true,pr_status:'open',post_merge_sync_status:sync});
+});
+for(const [name,metadata]of Object.entries({
+ merged_pending:{pr_status:'merged',post_merge_sync_status:'required'},
+ done_with_stale_open:{post_merge_sync_status:'done'},
+ closed_not_merged:{pr_status:'closed_not_merged'},
+ unknown:{post_merge_sync_status:'unknown'},
+ missing:{post_merge_sync_status:null},
+ mode:{mode:'THINKING'},
+ close_gate:{close_gate_satisfied:false}
+}))test('delivery context refuses '+name,()=>{
+ const current={mode:'COMMITTING',close_gate_satisfied:true,pr_status:'open',post_merge_sync_status:'not_needed',...metadata};
+ assert.throws(()=>assertRetainedMergeConsentDeliveryContext(current),{code:'STANDARD_RETAINED_MERGE_CONSENT_SOURCE_CHANGED'});
+});
 test('closed contract definitions',()=>{
  for(const name of ['standard-retained-merge-consent-entry.v1','standard-retained-merge-consent-proof.v1','standard-retained-merge-consent-continuation.v1',
   'standard-retained-merge-capture-selection.v4','standard-workflow-entry-selection-output.v19']) {

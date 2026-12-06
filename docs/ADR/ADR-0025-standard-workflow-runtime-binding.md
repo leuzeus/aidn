@@ -8,7 +8,10 @@ an accepted v2 merge consent and before any merge intent. The closed
 instance and consent operation. Its fixed reader authenticates every settled
 operation, the receipted Human source under current enrollment, review capture,
 closed Native checkpoint prefixes, canonical COMMITTING/session-cycle ownership
-and current Git/provider scope. Old history, consent dates and counters remain
+and current Git/provider scope. Initial admission requires an open canonical
+PR and sync status `not_needed` or `required`; the normalized terminal `done`
+value refuses. This gate is not reapplied to the already admitted suffix after
+its own merge and R09 effects. Old history, consent dates and counters remain
 immutable. Corrective redelivery, published replies, thread resolutions,
 explicit review exceptions, incomplete Native evidence and unsettled effects
 are outside this bounded profile and refuse.

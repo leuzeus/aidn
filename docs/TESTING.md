@@ -6,6 +6,9 @@
 the closed entry/proof/continuation contracts, an accepted ordinary consent
 boundary, changed pins, ownership, subject, choice, missing capture, unknown
 or dispatched effects, explicit review exception and malformed-entry refusals.
+The normalized canonical session fixture also refuses an already merged or
+synchronized delivery, including `post_merge_sync_status: done`, a stale open
+marker, an unknown state and an unsatisfied close gate.
 It also drives the published reducer through calls to merge execution without
 another session, Native actor or Human consent. These are structural and
 routing fixtures; they do not authenticate a real Human or qualify a provider.

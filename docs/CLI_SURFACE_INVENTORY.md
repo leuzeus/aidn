@@ -1187,6 +1187,8 @@ and `execution_configuration`, `original_instance_sha256` and
 after its acknowledged v2 consent and before any merge intent. It resumes the
 existing merge/R09 suffix with the same session, cycle and COMMITTING choice.
 It does not renew Human evidence, replay Native work or retry an unknown effect.
+Initial admission requires canonical PR status `open` and synchronization
+status `not_needed` or `required`; an already synchronized delivery refuses.
 Current authority, exact subject, review/check and effect grants still apply.
 No new CLI flag is introduced; read-only preview writes nothing.
 
