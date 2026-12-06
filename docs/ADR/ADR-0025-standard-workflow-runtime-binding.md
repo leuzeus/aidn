@@ -1,5 +1,23 @@
 # ADR-0025 — Typed host operations in the common process IR
 
+## Durable accepted merge consent, 2026-12-06
+
+An acknowledged v2 merge choice remains valid for the exact repository, PR,
+HEAD and target ref. Expiry of its signed ingress envelope governs capture,
+not the lifetime of the accepted choice. This amendment supersedes a time
+limit on that accepted v2 choice in earlier merge sections. V1 questions,
+explicit review exceptions and Native authorizations retain their own limits.
+
+Preparation and dispatch authenticate the receipted capture under current
+enrollment and the original envelope digest. Neither dates nor signed sources,
+inbox records or accepted receipts are renewed or rewritten. The merge boundary
+still reobserves HEAD, target, checks, review, actor permission and the exact
+operation context. A missing or altered source, revoked authority, changed
+subject or unsettled effect refuses before a send. The existing explicit
+effect grant, provider guards, finite transport and observational recovery
+remain required. Fixture proof and an assisted continuation do not replace a
+complete frozen-source or installed-archive qualification.
+
 ## Accepted R09 choice across a versioned continuation
 
 The five-minute question deadline governs an unconsumed challenge. An accepted,

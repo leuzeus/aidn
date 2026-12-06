@@ -302,7 +302,7 @@ function open(base, { initializeKey = false, providerNow, closeReceiptLoss = fal
       state.mergedFromBase = plan.request.expected_base_oid;
       state.mergedAt = new Date().toISOString();
       state.mergeBody = input.commitBody;
-      state.mergeVisible = ['merge-consent-session', 'merge-consent-elapsed', 'merge-consent-transport', 'merge-consent-target-advanced'].includes(behavior);
+      state.mergeVisible = ['merge-consent-session', 'merge-consent-elapsed', 'merge-consent-transport', 'merge-consent-grant-expired', 'merge-consent-target-advanced', 'merge-consent-retained-source'].includes(behavior);
       save(providerFile, state);
       if (!state.mergeVisible) throw Error('Fixture lost the merge acknowledgement');
       return ok({ data: { mergePullRequest: { clientMutationId: input.clientMutationId,
@@ -601,7 +601,7 @@ function arrange(prefix, behavior, stateMode = 'dual') {
     git: pin(gitPath), gh: pin(fs.realpathSync(process.platform === 'win32' ? path.join(process.env.SystemRoot, 'System32', 'where.exe') : '/usr/bin/env')) };
   if (behavior.includes('consent') || behavior === 'merge-refusals' || behavior === 'external-checks') binding.required_checks = { contract_version: 'standard-github-required-checks.v1',
     base_ref: pr.base_branch, entries: [{ name: 'Required CI', kind: 'check_run', producer_id: 'A_ci' }] };
-  if (['merge-consent-session', 'merge-consent-correction', 'merge-consent-elapsed', 'merge-consent-transport', 'merge-consent-grant-expired', 'merge-consent-target-advanced',
+  if (['merge-consent-session', 'merge-consent-correction', 'merge-consent-elapsed', 'merge-consent-transport', 'merge-consent-grant-expired', 'merge-consent-target-advanced', 'merge-consent-retained-source', 'merge-consent-retained-source-refusals',
     'merge-refusals', 'exception-merge-consent-correction', 'exception-merge-consent-correction-grant-expired', 'external-checks'].includes(behavior)) binding.merge_method = 'MERGE';
   const key = shadowHash({ target: process.platform === 'win32' ? targetRoot.toLowerCase() : targetRoot, instance: configuration.instance_id });
   fs.mkdirSync(path.join(dirs.host, key + '.github'));
@@ -893,6 +893,12 @@ async function qualifyConsent(base, privateKey, authority_id, { exceptionSource,
   const publish = (value = body) => save(path.join(authorityInbox, sourceRef + '.json'),
     { ...value, signature: sign(null, Buffer.from(shadowHash(value)), privateKey).toString('base64') });
   if (!binding.merge_method) {
+    assert.ok(Date.now() > question.issued_at_ms + 1);
+    publish({ ...body, issued_at_ms: question.issued_at_ms, expires_at_ms: question.issued_at_ms + 1 });
+    await assert.rejects(deliver, { code: 'STANDARD_HOST_SOURCE_INVALID' });
+    assert.equal(f.inbox.read(decisionInboxId(claim)).record, null);
+    assert.equal(f.host.readJournal(id).phase, 'staged');
+
     publish({ ...body, issued_at_ms: question.issued_at_ms - 1 });
     await assert.rejects(deliver, { code: 'STANDARD_HOST_SOURCE_INVALID' });
     publish({ ...body, payload: { ...claim, subject_sha256: shadowHash({ ...question.subject, head_oid: 'e'.repeat(40) }) } });
@@ -946,9 +952,50 @@ async function qualifyConsent(base, privateKey, authority_id, { exceptionSource,
 }
 
 async function qualifyMerge(f, { base, id, checks, question, behavior, privateKey, exceptionSource, sourceFile }) {
+  if (behavior.startsWith('merge-consent-retained-source')) {
+    const RealDate = Date, envelope = fs.readFileSync(sourceFile);
+    const captureId = f.host.readJournal(id).results[0].output.observations.inbox_id;
+    const captureHash = shadowHash(f.inbox.read(captureId).record);
+    const origin = RealDate.now(), after = json(sourceFile).expires_at_ms + 1;
+    globalThis.Date = class extends RealDate {
+      constructor(...args) { super(...(args.length ? args : [after + RealDate.now() - origin])); }
+      static now() { return after + RealDate.now() - origin; }
+    };
+    try {
+      assert.ok(Date.now() >= json(sourceFile).expires_at_ms);
+      const resumed = open(base);
+      // A new host must authenticate the accepted capture after source ingress expiry.
+      await resumed.preview();
+      const registryFile = path.join(path.dirname(path.dirname(sourceFile)), 'principals.json');
+      const registryBytes = fs.readFileSync(registryFile), beforeInstance = resumed.inspect().record.instance_sha256;
+      try {
+        const registry = JSON.parse(registryBytes);
+        save(registryFile, { ...registry, principals: registry.principals.filter(row => row.authority_id !== json(sourceFile).authority_id) });
+        await assert.rejects(async () => open(base).preview());
+        assert.deepEqual(json(resumed.providerFile).mergeSends, []);
+      } finally {
+        fs.writeFileSync(registryFile, registryBytes);
+      }
+      assert.equal(resumed.inspect().record.instance_sha256, beforeInstance);
+      console.log('PASS current authority revocation refuses the retained expired ingress source without a send');
+      await qualifyMerge(resumed, { base, id, checks, question, privateKey, exceptionSource, sourceFile,
+        behavior: behavior.endsWith('-refusals') ? 'merge-refusals' : 'merge-consent-session' });
+      assert.equal(shadowHash(resumed.inbox.read(captureId).record), captureHash);
+      assert.deepEqual(fs.readFileSync(sourceFile), envelope);
+      assert.ok(resumed.calls() > 0, 'Current provider checks must be observed after restart');
+      const intents = resumed.inspect().record.events.filter(row => row.kind === 'operation_intent'
+        && row.intent.binding_ref === 'session_pr_merge_consent');
+      assert.equal(intents.length, 1);
+    } finally {
+      globalThis.Date = RealDate;
+    }
+    console.log('PASS retained signed merge consent after ingress expiry, unchanged capture, one Human decision, zero Native calls');
+    return;
+  }
   const elapsed = behavior === 'merge-consent-elapsed', transport = behavior === 'merge-consent-transport';
   const advance = behavior === 'merge-consent-target-advanced';
-  const initial = behavior === 'merge-consent-session' || elapsed || transport || advance, refusals = behavior === 'merge-refusals';
+  const initial = behavior === 'merge-consent-session' || elapsed || transport || advance
+    || behavior === 'merge-consent-grant-expired', refusals = behavior === 'merge-refusals';
   const grantExpired = behavior === 'merge-consent-grant-expired';
   const exceptionGrantExpired = behavior === 'exception-merge-consent-correction-grant-expired';
   let finalClock = null, sampled = false;
@@ -1066,7 +1113,7 @@ async function qualifyMerge(f, { base, id, checks, question, behavior, privateKe
   }
   const applied = await f.run(preview), outcome = applied.results[0].output;
   if (transport || grantExpired || exceptionGrantExpired) assert.equal(sampled, true);
-  if (grantExpired || exceptionGrantExpired) {
+  if (exceptionGrantExpired) {
     assert.equal(outcome.effect_status, 'no_effect');
     assert.equal(outcome.observations.reason_code, exceptionGrantExpired
       ? 'STANDARD_PR_RESOLUTION_EXCEPTION_STALE' : 'STANDARD_PR_MERGE_CONSENT_GRANT_EXPIRED');
@@ -1142,7 +1189,7 @@ async function qualifyMerge(f, { base, id, checks, question, behavior, privateKe
   if (advance) {
     const basis = (await resumed.run()).results[0].output;
     assert.equal(basis.observations.merge_operation_id, applied.operation_id);
-    assert.equal(resumed.inspect().cursor.occurrences.find(row => row.status === 'READY').node_id, 'pr_post_merge_fetch');
+    assert.equal(resumed.inspect().cursor.occurrences.find(row => row.status === 'READY').node_id, 'pr_post_merge_checkout');
   }
   assert.equal(resumed.state.mergeSends.length, 1);
   console.log('PASS published R08 merge ' + (initial ? 'acknowledged' : 'observed after lost ACK and cold recovery' + (question.qualification.resolution_expires_at_ms ? ' with documented exception' : ''))
@@ -3048,6 +3095,9 @@ if (process.argv[2] === '--continue-incident-controller') {
   const mode = process.argv[2].slice('--case=post-merge-fetch-'.length);
   await qualifyPostMergeFetch(mode === 'correction' ? 'correction' : 'session',
     ['session', 'correction'].includes(mode) ? 'reconcile' : mode);
+} else if (process.argv[2] === '--case=merge-consent-retained-source') {
+  await qualifyNominalConsent('session', 'approve_merge', 'merge-consent-retained-source');
+  await qualifyNominalConsent('session', 'approve_merge', 'merge-consent-retained-source-refusals');
 } else if (['--case=merge-consent-session', '--case=merge-consent-correction', '--case=merge-consent-elapsed',
   '--case=merge-consent-transport', '--case=merge-consent-grant-expired', '--case=merge-consent-target-advanced', '--case=merge-refusals'].includes(process.argv[2])) {
   await qualifyNominalConsent(process.argv[2].endsWith('correction') ? 'correction' : 'session', 'approve_merge', process.argv[2].slice('--case='.length));

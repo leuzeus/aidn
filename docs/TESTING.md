@@ -2858,7 +2858,15 @@ and dispatches with the original signed approval. `--case=merge-consent-transpor
 advances the final provider clock sample into the old ten-second margin
 and checks that the approved merge sends once with the ten-second transport
 timeout. `--case=merge-consent-grant-expired` moves that same clock sample to
-the expiry of the signed authority envelope and expects zero sends. The refusal
+the expiry of the signed ingress envelope and keeps the acknowledged v2 choice
+valid. `--case=merge-consent-retained-source` starts a new host after that expiry
+with a controlled clock. It checks one accepted Human choice, unchanged source
+and inbox bytes, current authority revocation and the existing altered-proof,
+HEAD, check, target and provider refusals. Signed expired envelopes still refuse
+before capture. The separately timed review-exception expiry remains a refusal.
+These are controlled GitHub/source fixtures with no Native model calls; they do
+not establish real provider, PostgreSQL, installed-client or full P0 acceptance.
+The refusal
 fixture also exercises a GitHub blocked state and a newly signed envelope
 with unchanged decision contents. These cases run outside the required family. The historical
 `--case=merge-consent-renewal` and `--case=merge-consent-send-window` selectors

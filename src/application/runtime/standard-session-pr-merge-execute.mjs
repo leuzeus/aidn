@@ -150,7 +150,7 @@ export function createStandardPrMergeExecute({ now, reviewPort, readAccepted, re
       const { plan, b, resolution } = checked(instance, input, prepared, operationId);
       if (consentExpired(b)) return renewal();
       if (plan.provider === null) fail('STANDARD_PR_MERGE_PLAN_CHANGED');
-      let value, consentGrantExpiresAt;
+      let value, consentGrantSha;
       let exceptionExpiresAt = plan.qualification?.resolution_expires_at_ms ?? null;
       try {
         value = await port.apply(plan.provider, { write: true, expectPlan: plan.provider.plan_sha256, signal, assertAuthorized,
@@ -174,12 +174,16 @@ export function createStandardPrMergeExecute({ now, reviewPort, readAccepted, re
                 exceptionExpiresAt = Math.min(exceptionExpiresAt, exception.grant_expires_at_ms);
               }
               const proof = await verifyFreshDecision(b.consent, signal);
-              consentGrantExpiresAt = proof.grant_expires_at_ms;
+              consentGrantSha = proof?.grant_sha256;
               assertContext(instance);
             },
             assertGrantsCurrent: time => {
-              if (!Number.isSafeInteger(consentGrantExpiresAt) || time >= consentGrantExpiresAt)
-                fail('STANDARD_PR_MERGE_CONSENT_GRANT_EXPIRED');
+              // The accepted v2 choice is durable for its exact subject. Keep
+              // the original envelope immutable and authenticate its same digest;
+              // a separately timed review exception still expires at dispatch.
+              if (!/^[a-f0-9]{64}$/.test(consentGrantSha ?? '')
+                || consentGrantSha !== b.consent.results.at(-1).output.observations.grant_sha256)
+                fail('STANDARD_PR_MERGE_CONSENT_GRANT_CHANGED');
               if (exceptionExpiresAt !== null && time >= exceptionExpiresAt) fail('STANDARD_PR_RESOLUTION_EXCEPTION_STALE');
             },
           } : {}) });
