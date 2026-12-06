@@ -67,6 +67,7 @@ import postMergeDecisionInput from "../contracts/workflow-definition/standard-pr
 import { assertPostMergeDecisionOutput, assertPostMergeRecoveryOutput, postMergeDecisionOperation, postMergeRecoveryOutputVersion } from "./standard-pr-post-merge-decision.mjs";
 import { assertPostMergeMeasureOutput, postMergeMeasureOperation, assertPostMergeAlignmentInput, assertPostMergeAlignmentOutput, assertPostMergeFetchInput, assertPostMergeFetchOutput, postMergeAlignmentOperation, postMergeFetchOperation } from "./standard-pr-post-merge-fetch.mjs";
 import { assertPostMergeFastForwardInput, assertPostMergeFastForwardOutput, postMergeFastForwardOperation } from "./standard-pr-post-merge-fast-forward.mjs";
+import { assertPostMergeCheckoutOutput, postMergeCheckoutOperation } from "./standard-pr-post-merge-checkout.mjs";
 import { assertPostMergeCompleteInput, assertPostMergeCompleteOutput, postMergeCompleteOperation } from "./standard-pr-post-merge-complete.mjs";
 import { assertPrIncidentTrackingInput, assertPrIncidentTrackingOutput, prIncidentTrackingOperations } from "./standard-pr-incident-tracking.mjs";
 import { assertPrIncidentCloseInput, assertPrIncidentCloseOutput, prIncidentCloseOperation } from "./standard-pr-incident-close.mjs";
@@ -330,7 +331,7 @@ export function assertStandardOperationInput(operation, value) {
   if (handoffPreparationOperations.includes(operation)) return assertHandoffPreparationInput(operation, value);
   if (operation === "handoff_resources_observe") return assertHandoffResourceOperationInput(value);
   if (operation === handoffPublicationOperation) return assertHandoffPublicationInput(value);
-  if (operation === postMergeFetchOperation) return assertPostMergeFetchInput(value);
+  if ([postMergeFetchOperation, postMergeCheckoutOperation].includes(operation)) return assertPostMergeFetchInput(value);
   if ([mergeExecuteOperation, postMergeWaitOperation].includes(operation)) return assertMergeExecuteInput(operation, value);
   if ([externalMergeDisposition, "session_pr_merge_basis"].includes(operation)) {
     if (checkShadowJson(value) || validateJsonSchema(value, value?.contract_version === "standard-pr-external-merge-disposition-input.v3" ? externalMergeInputV3 : value?.contract_version === "standard-pr-external-merge-disposition-input.v2" ? externalMergeInputV2 : externalMergeInput, "$", { contractKind: "workflow-definition" }).length)
@@ -556,6 +557,7 @@ export function assertStandardOperationOutput(value) {
   if (value?.contract_version === "standard-pr-post-merge-measure-output.v1") return assertPostMergeMeasureOutput(value);
   if (value?.contract_version === "standard-pr-post-merge-alignment-output.v1") return assertPostMergeAlignmentOutput(value);
   if (value?.contract_version === "standard-pr-post-merge-fast-forward-output.v1") return assertPostMergeFastForwardOutput(value);
+  if (value?.contract_version === "standard-pr-post-merge-checkout-output.v1") return assertPostMergeCheckoutOutput(value);
   if (value?.contract_version === "standard-pr-post-merge-complete-output.v1") return assertPostMergeCompleteOutput(value);
   if (value?.contract_version === "standard-pr-incident-tracking-output.v1") return assertPrIncidentTrackingOutput(value);
   if (value?.contract_version === "standard-pr-incident-close-output.v1") return assertPrIncidentCloseOutput(value);

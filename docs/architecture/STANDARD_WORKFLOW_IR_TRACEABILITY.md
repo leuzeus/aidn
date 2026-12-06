@@ -957,7 +957,12 @@ dispatch and uses read-only recovery at the same occurrence for UNKNOWN.
 The incident question requires an explicit signed disposition for the
 authenticated external merge. That receipt preserves the absent R08
 assurance. The common merge-basis selector reads one accepted source in the
-current call. `session_pr_post_merge_fetch` consumes that source and binds a
+current call. `session_pr_post_merge_checkout` consumes that accepted merge
+source first. Its granted local checkout preserves both branch tips and records
+the exact HEAD transition. An existing source checkout is a verified no-op.
+The public-entry fixture now executes this operation; it performs no external
+`git switch` to compensate for the transition. `session_pr_post_merge_fetch`
+then consumes the merge source and binds a
 separate grant to the exact local Git plan. For
 SPEC-R09 the protected host transfers the remote commit and measures
 divergence against that OID. Recovery reads the durable Git witness.

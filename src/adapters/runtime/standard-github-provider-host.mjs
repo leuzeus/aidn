@@ -16,6 +16,7 @@ import { createGithubReviewEvidenceAsyncAdapter, createGithubReviewContentAsyncA
 import { driveGithubObservation, driveGithubObservationAsync, runGithubObservationCommand } from "../git-provider/github-observation-transport.mjs";
 import { createGithubProcessTreeTransport } from "../git-provider/github-process-tree-transport.mjs";
 import { createLocalWorkflowPostMergeFetch } from "./local-workflow-post-merge-fetch.mjs";
+import { createLocalWorkflowSourceCheckout } from "./local-workflow-source-checkout.mjs";
 
 const fail = code => { throw Object.assign(Error(code), { code, effect_status: "no_effect" }); };
 const exact = (value, fields) => value && typeof value === "object" && !Array.isArray(value)
@@ -412,6 +413,23 @@ export function createStandardGithubProviderHost({ configuration, home, identity
       ...(requiredChecks ? { observeRequiredChecks } : {}),
       reply: replyPort, resolution: resolutionPort,
       ...(mergePort ? { merge: mergePort } : {}),
+      postMergeCheckout: Object.freeze({
+        prepare({ providerRepository, ...subject }) {
+          const guard = transportGuard(); guard();
+          if (!providerRepository || shadowHash(providerRepository) !== shadowHash(repo)) fail("STANDARD_GITHUB_POST_MERGE_REPOSITORY_CHANGED");
+          const prepared = createLocalWorkflowSourceCheckout({ targetRoot: root, environment: env, gitExecutable: git.path }).prepare(subject);
+          guard(); return prepared;
+        },
+        apply(prepared, input) {
+          const guard = transportGuard(); guard();
+          return createLocalWorkflowSourceCheckout({ targetRoot: root, environment: env, gitExecutable: git.path }).apply(prepared, authorized(guard, input));
+        },
+        recover(prepared, input) {
+          const guard = transportGuard(); guard();
+          const result = createLocalWorkflowSourceCheckout({ targetRoot: root, environment: env, gitExecutable: git.path }).recover(prepared, input);
+          guard(); return result;
+        },
+      }),
       postMergeFetch: Object.freeze({
         async prepareFastForward(fetchPrepared, input) {
           const guard = transportGuard();

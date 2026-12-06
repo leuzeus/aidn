@@ -27,6 +27,17 @@ documents returns `review_ready` with named Markdown links for the chat; a
 subsequent delivery presents the single Human choice. This availability notice
 is not a receipt, proof of reading or review acceptance.
 
+The R09 form presents the measured local and remote commits and recommends the
+offered fast-forward when there is no local divergence. Its comment is optional,
+as for integration and merge consent. An omitted comment becomes a factual record
+of the selected choice; the signed source still has a nonempty rationale and
+remains bound to the unchanged question and alignment subject.
+
+`standard-pr-post-merge-checkout-output.v1` records the separately granted local
+checkout before R09 fetch. It binds the accepted merge receipt and exact Git
+transition while preserving branch tips. Executed, observed and already-source
+confirmations distinguish the physical checkout, read-only recovery and no-op.
+
 `standard-native-owner-recovery.v1` locates one retained SQL instance, dispatch
 and generation and pins its original resolved configuration file. The prepared
 `standard-native-owner-recovery-action.v1` binds that request and the current

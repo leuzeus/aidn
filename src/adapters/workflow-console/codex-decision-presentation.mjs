@@ -122,6 +122,23 @@ export function presentCodexDecision(offer, allowedChoices = offer.question.choi
       "Prochaine étape : " + report.next_entry_point,
       "Clore valide le bilan affiché et demande la clôture de la session. La livraison reste à réaliser.",
       "Pour modifier ce bilan, reportez la décision et indiquez la modification souhaitée dans le chat.");
+  } else if (kind === "pr-post-merge-decision" && review?.alignment) {
+    const alignment = review.alignment;
+    const branch = alignment.source_ref.replace(/^refs\/heads\//, "");
+    if (offer.repository) lines.push("Dépôt : " + offer.repository);
+    lines.push("Session " + review.session_id,
+      `La PR #${review.pull_request_number} est fusionnée.`,
+      `Branche locale : ${branch}.`,
+      `Commit local : ${alignment.local_head.slice(0, 8)}. Commit distant : ${alignment.remote_head.slice(0, 8)}.`,
+      `Écart mesuré : ${alignment.ahead} commit(s) d’avance, ${alignment.behind} de retard.`);
+    if (alignment.ahead === 0 && alignment.behind > 0 && choices.some(row => row.id === "fast_forward")) {
+      const preferred = choices.findIndex(row => row.id === "fast_forward");
+      choices.unshift(...choices.splice(preferred, 1));
+      lines.push("Recommandation : mettre à jour la branche locale par avance rapide. Aucun commit local ne diverge.");
+    }
+    if (choices.some(row => row.id === "fast_forward"))
+      lines.push("Mettre à jour applique l’avance rapide vers le commit distant présenté.");
+    lines.push("Préparer une réconciliation manuelle laisse la synchronisation en attente d’une mise à jour locale séparée.");
   } else {
     if (offer.repository) lines.push("Dépôt : " + offer.repository);
     if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(offer.repository ?? "") && /^[a-f0-9]{40}$/i.test(review?.head_oid ?? ""))

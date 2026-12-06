@@ -4260,6 +4260,26 @@ reconciliation remain separate work.
 
 ### Shared PR review continuation
 
+The shared post-merge suffix owns a separate local source-checkout operation
+before the remote transfer. Its exact grant binds the accepted merge receipt,
+repository, session and source references, their observed tips and clean index.
+It can return only from that delivered session branch or verify an already
+prepared source checkout. It preserves both branch tips; the later R09 strategy
+still governs any source-branch advance. Dirty state, foreign branch context,
+symbolic references, a conflicting worktree, changed observations and unsupported
+checkout filters are refused before the Git effect.
+
+The host uses the installed Git with hooks disabled. An operation-bound HEAD
+reflog marker, unchanged branch tips and a clean postimage establish the returned
+checkout. Recovery observes that witness without executing another checkout.
+The operation host compares the authenticated checkout postimage rather than
+its original branch/HEAD. Canonical documents and Native configuration stay
+pinned while the clean checkout supplies its changed product observation.
+A missing or foreign witness leaves the operation unresolved. The composed
+fixture exercises the public action at this boundary instead of switching
+branches in its driver. These fixture results do not qualify a Native nominal
+or an installed end-to-end replay.
+
 The initial and corrective deliveries call the same embedded
 aidn-standard-pr-review-completion target. Its model identity and operation
 bindings are pinned in the published catalog. Each call passes its own

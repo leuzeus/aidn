@@ -138,6 +138,43 @@ for (const version of [1, 2]) {
   assert.equal(shadowHash(q), original);
 }
 
+const postMerge = { ...common, contract_version: 'standard-pr-post-merge-decision-question.v1',
+  choices: ['reconcile_manually', 'fast_forward', 'refused', 'deferred', 'cancelled'], issued_at_ms: 1000, expires_at_ms: 301000,
+  subject: { project_scope_sha256: '2'.repeat(64), session_id: 'S001', opening_operation_id: 'op_' + '2'.repeat(40),
+    measurement_operation_id: 'op_' + '3'.repeat(40), measurement_receipt_sha256: '3'.repeat(64), merge_operation_id: 'op_' + '4'.repeat(40),
+    merge_receipt_sha256: '4'.repeat(64), repository_id: 'R_fixture', pull_request_id: 'PR_fixture', pull_request_number: 7,
+    head_oid: 'a'.repeat(40), head_ref: 'S001-fixture', alignment: { source_ref: 'refs/heads/main', local_head: 'b'.repeat(40),
+      remote_head: 'c'.repeat(40), fetched_head: 'c'.repeat(40), merge_oid: 'c'.repeat(40), proof_ref: 'refs/aidn/post-merge/' + '1'.repeat(32),
+      ahead: 0, behind: 2, fetch_operation_id: 'op_' + '5'.repeat(40), fetch_receipt_sha256: '5'.repeat(64) } } };
+const postMergeBefore = shadowHash(postMerge), postMergeOffer = operatorOffer(postMerge, 'fixture:post-merge');
+const postMergeForm = codexDecisionForm(postMergeOffer);
+assert.deepEqual(postMergeForm.request.requestedSchema.required, ['choice']);
+assert.equal(postMergeForm.request.requestedSchema.properties.rationale.title, 'Commentaire (facultatif)');
+assert(!Object.hasOwn(postMergeForm.request.requestedSchema.properties.rationale, 'minLength'));
+assert.equal(postMergeForm.request.requestedSchema.properties.choice.enum[0], codexChoiceLabel('fast_forward'));
+assert(postMergeForm.request.message.includes('Recommandation : mettre à jour'));
+assert(postMergeForm.request.message.includes('0 commit(s) d’avance, 2 de retard'));
+assert(postMergeForm.request.message.includes('Branche locale : main'));
+assert(postMergeForm.request.message.includes('mise à jour locale séparée'));
+assert(!/contract_version|operation_id|_sha256|[{}]/.test(postMergeForm.request.message)); cases++;
+for (const choice of postMerge.choices) for (const rationale of [undefined, '', '  ', 'Commentaire fourni.']) {
+  const answer = postMergeForm.read({ choice: codexChoiceLabel(choice), ...(rationale !== undefined && { rationale }) });
+  assert.equal(answer.choice, choice); assertOperatorClaim(claim(answer, postMergeOffer), postMerge, postMergeOffer.source_ref);
+  assert.equal(answer.fields.rationale, rationale?.trim() || 'Choix exprimé dans le formulaire Codex sur la synchronisation présentée : ' + codexChoiceLabel(choice) + '.'); cases++;
+}
+const restrictedPostMerge = codexDecisionForm(postMergeOffer, ['reconcile_manually']);
+assert.deepEqual(restrictedPostMerge.request.requestedSchema.properties.choice.enum, [codexChoiceLabel('reconcile_manually')]);
+assert(!restrictedPostMerge.request.message.includes('Recommandation'));
+assert(!restrictedPostMerge.request.message.includes('Mettre à jour applique')); cases++;
+const divergent = structuredClone(postMerge); divergent.subject.alignment.ahead = 1; divergent.choices = divergent.choices.filter(id => id !== 'fast_forward');
+assert(!codexDecisionForm(operatorOffer(divergent, 'fixture:diverged')).request.message.includes('Recommandation')); cases++;
+assert.throws(() => postMergeForm.read({ rationale: 'Aucun choix.' }), /CODEX_DECISION_FIELDS_INVALID/); cases++;
+assert.throws(() => postMergeForm.read({ choice: codexChoiceLabel('fast_forward'), rationale: 42 }), /CODEX_DECISION_FIELDS_INVALID/); cases++;
+const postAnswer = postMergeForm.read({ choice: codexChoiceLabel('fast_forward') }), changedPostMerge = structuredClone(postMerge);
+changedPostMerge.subject.alignment.remote_head = 'd'.repeat(40);
+assert.throws(() => assertOperatorClaim(claim(postAnswer, postMergeOffer), changedPostMerge, postMergeOffer.source_ref), /OPERATOR_DECISION_CHANGED/); cases++;
+assert.equal(shadowHash(postMerge), postMergeBefore);
+
 let registry = [], submissions = 0, observed = [];
 const channel = createCodexDecisionChannel({ session: { question: async () => ({ status: "question", offer }),
   session: () => ({ principals: registry }), submit: () => { submissions++; throw Error("UNEXPECTED_SUBMIT"); } },

@@ -211,7 +211,7 @@ if (standardResponseText !== undefined && (!selectedStandardComposedMode || !/^[
 const standardScenarioName = process.argv.find(value => value.startsWith("--standard-composed-scenario="))?.slice("--standard-composed-scenario=".length) ?? "positive";
 if (!["positive", "correction", "correction-full"].includes(standardScenarioName) || standardScenarioName !== "positive" && !selectedStandardComposedMode) throw Error("STANDARD_FIXTURE_SCENARIO_INVALID");
 const fullCorrection = standardScenarioName === 'correction-full';
-if (nominalPostMerge && (selectedStandardComposedMode !== 'files' || standardScenarioName !== 'positive'))
+if (nominalPostMerge && (!["dual", "db-only"].includes(selectedStandardComposedMode) || standardScenarioName !== 'positive'))
   throw Error('STANDARD_COMPOSED_NOMINAL_POST_MERGE_SCOPE_INVALID');
 if (standardCheckpointAckLoss && (selectedStandardComposedMode !== 'files' || standardScenarioName !== 'correction' || !['component_complete', 'session_pr_correction_decide'].includes(standardComposedStop)))
   throw Error('STANDARD_FIXTURE_CHECKPOINT_ACK_LOSS_SCOPE_INVALID');
@@ -1526,17 +1526,29 @@ if (process.argv[2] === "--mixed-continue") {
         assert.notEqual(admission.start.action, "create_session_allowed");
         assert.equal(admission.cycle.reason_code, "CYCLE_CREATE_SESSION_PR_OPEN");
       }
-      if (f.r09 && frame.node_id === "pr_post_merge_fetch") {
+      if (f.r09 && frame.node_id === "pr_post_merge_checkout") {
         const git = (...args) => execFileSync("git", ["-C", f.configuration.target_root, "-c", "core.hooksPath=NUL", ...args],
           { encoding: "utf8", windowsHide: true, stdio: "pipe", timeout: 10000 }).trim();
-        if (git("branch", "--show-current") !== "dev") {
-          await assert.rejects(f.open().step({ write: false }), { code: "WORKFLOW_POST_MERGE_SOURCE_CHECKOUT_REQUIRED" });
-          assert.equal(f.open().inspect().record.instance_sha256, state.record.instance_sha256);
-          assert.equal(git("status", "--porcelain"), "");
-          git("switch", "dev");
-          assert.equal(f.reopen().inspect().record.instance_sha256, state.record.instance_sha256);
-          console.log(JSON.stringify({ composed_external_operator_checkout: "refs/heads/dev", instance_preserved: true }));
-        }
+        const beforeRefs = git("show-ref"), beforeBranch = git("branch", "--show-current");
+        const preview = await ordinary({ authorization: auth });
+        assert.equal(preview.preview.kind, "operation");
+        assert.equal(preview.preview.payload.preview.binding.id, "session_pr_post_merge_checkout");
+        assert.equal(preview.can_apply, true);
+        assert.equal(git("branch", "--show-current"), beforeBranch);
+        assert.equal(git("show-ref"), beforeRefs);
+        const applied = await ordinary({ preparedAction: preview.preview, execute: true, expectPlan: preview.action_sha256, authorization: auth });
+        assert.equal(applied.result.operation_outcome, "completed");
+        assert.equal(applied.result.effect_status, beforeBranch === "dev" ? "no_effect" : "confirmed");
+        assert.equal(git("branch", "--show-current"), "dev");
+        assert.equal(git("show-ref"), beforeRefs);
+        assert.equal(git("status", "--porcelain"), "");
+        console.log(JSON.stringify({ composed_post_merge_checkout_recorded: true, public_entry: true, branch_refs_unchanged: true, external_operator_checkout: false }));
+        continue;
+      }
+      if (f.r09 && frame.node_id === "pr_post_merge_fetch") {
+        const checkout = state.record.events.findLast(row => row.kind === "operation_intent" && row.intent.binding_ref === "session_pr_post_merge_checkout");
+        assert(checkout, "POST_MERGE_CHECKOUT_RECEIPT_REQUIRED");
+        assert.equal(f.open().readOperation(checkout.intent.operation_id).results.at(-1).receipt.outcome, "completed");
       }
       // The provider subject is signed after the question is issued. Gather
       // fixture evidence beforehand so inspection does not spend consent time.

@@ -82,6 +82,7 @@ export function createStandardSessionPrPostMergeFetch({ readAccepted, readPretri
     return { ...value, fetch_operation_id: input.fetch_operation_id, fetch_receipt_sha256: receiptSha };
   }
   return Object.freeze({
+    readMergeSource: source,
     alignmentSource,
     measure,
     readMergedSession({ git }, alignment, sessionId, signal) {

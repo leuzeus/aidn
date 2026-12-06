@@ -8534,6 +8534,29 @@ A separate local-only PostgreSQL source probe authenticates genuine retained
 Human evidence and current exact Git tips without writing either store.
 Installed execution and final P0 qualification require their own evidence.
 
+## Post-merge source checkout boundary
+
+`node tools/perf/verify-standard-source-checkout-fixtures.mjs` uses local Git
+repositories to verify preview purity, the granted checkout, unchanged branch
+tips, an already-source no-op, dirty/foreign/configuration refusals and read-only
+recovery after a lost return, including a new adapter. The ordinary kernel suite
+runs these cases once. They start no model or Native client.
+
+`node tools/perf/verify-standard-pr-review-reply-fixtures.mjs --case=post-merge-checkout-recovery`
+seeds only the upstream business receipts in a disposable SQL/Git fixture.
+The actual checkout changes branch, HEAD and the observed product. Its return
+is interrupted at the host boundary; a separate Node process recovers and
+accepts the same operation, then another restart reads the retained result.
+The reflog and both branch tips prove a single checkout without redispatch.
+
+The composed `db-only` scenario selected by
+`--standard-composed-mode=db-only --standard-composed-stop=nominal_post_merge_complete`
+in `verify-agentic-process-execution-fixtures.mjs` executes the checkout through
+the public STANDARD action before fetch. It asserts the accepted receipt and
+preserved branch tips; the driver performs no external checkout. Upstream
+business answers and Native transport remain fixtures, so this regression does
+not establish a real Native nominal or installed-archive qualification.
+
 ## Retired FILES migration verification
 
 `npm run perf:verify-files-retirement` verifies both SQLite SQL profiles, explicit legacy migration, byte preservation of COMMITTING and opaque historical records, session/cycle ownership, interruption and source drift. It also proves read-only preview and rejection of FILES runtime selections. Existing SQL profile changes ignore stale visible Markdown and preserve canonical rows. It makes no model call. Live PostgreSQL migration and installed cross-version workflow continuation require separate evidence. Historical FILES reports and versioned schemas retain their original meaning. See [ADR-0027](ADR/ADR-0027-retire-files-state-authority.md).
