@@ -33,6 +33,8 @@ import { createStandardPostMergeDecision } from "./standard-session-pr-post-merg
 import { alignedPostMergeSubject, assertPostMergeRecoveryPlan, postMergeDecisionMaxAgeMs, postMergeDecisionOperation,
   postMergeRecoveryOutput, postMergeRecoveryPlanVersion, postMergeRecoveryResult } from "../../core/workflow/standard-pr-post-merge-decision.mjs";
 import { postMergeFetchOperation } from "../../core/workflow/standard-pr-post-merge-fetch.mjs";
+import { postMergeCheckoutOperation } from "../../core/workflow/standard-pr-post-merge-checkout.mjs";
+import { createStandardSessionPrPostMergeCheckout } from "./standard-session-pr-post-merge-checkout.mjs";
 import { mergeExecuteOperation } from "../../core/workflow/standard-pr-merge-execute.mjs";
 import { createStandardPrMergeConsent } from "./standard-session-pr-merge-consent.mjs";
 import { mergeConsentOperation } from "../../core/workflow/standard-pr-merge-consent.mjs";
@@ -911,6 +913,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     assertRetainedOrder: (instance, ids) => retainedPostMerge(instance)?.assertOrder(instance, ids)
       ?? retainedOpening(instance)?.assertOrder(instance, ids) ?? false };
   const postMerge = createStandardSessionPrPostMergeFetch(postMergePorts);
+  const postMergeCheckout = createStandardSessionPrPostMergeCheckout({ ...postMergePorts, postMerge });
   const postMergeScope = () => postMergeProjectScope(targetRoot);
   const postMergeDecision = createStandardPostMergeDecision({ ...postMergePorts, artifacts, postMerge, scopeSha: postMergeScope, now });
   const assertPostMergeDecisionFresh = (instance, record, signal) => postMergeDecision.assertFresh(
@@ -937,6 +940,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     }, ...postMergePorts, postMerge, decision: postMergeDecision,
     verifyDecision: (record, signal) => human.verifyCaptured(record, signal, { historical: true, acknowledged: true }) });
   const reviewEffects = new Map([
+    [postMergeCheckoutOperation, postMergeCheckout],
     [postMergeFastForwardOperation, postMergeFastForward],
     [mergeExecuteOperation, sessionPrMergeEffect],
     [postMergeFetchOperation, postMerge],

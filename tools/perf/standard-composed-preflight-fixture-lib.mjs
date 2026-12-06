@@ -22,6 +22,7 @@ const callSites = new Map([
   ["owned_cycle", { model_id: "aidn-standard-owned-entry", prefix: "owned_" }],
   ["selected_cycle", { model_id: "aidn-standard-selected-entry", prefix: "selected_" }],
   ["work_prepare", { model_id: "aidn-standard-cycle-preparation", prefix: "" }],
+  ["ordinary_work_preparation", { model_id: "aidn-standard-work-preparation", prefix: "" }],
   ["canonical_verification", { model_id: "aidn-standard-canonical-verification", prefix: "complete_" }],
   ["thinking_session_closure", { model_id: "aidn-standard-mode-session-closure", prefix: "thinking_" }],
   ["exploring_session_closure", { model_id: "aidn-standard-mode-session-closure", prefix: "exploring_" }],
@@ -104,8 +105,8 @@ export function preflightStandardComposedFixture({ model, scenario, stop = "comp
     const cursor = inspectAgenticProcess(state);
     if (["COMPLETED", "FAILED", "CANCELLED"].includes(cursor.status)) break;
     const call = model.model_id === "aidn-standard" && cursor.occurrences.find(frame => frame.status === "WAITING"
-      && ["call_entry", "call_return"].includes(frame.wait_reason) && callSites.has(frame.node_id)
-      && processFrameNode(model, frame).target?.model_id === callSites.get(frame.node_id).model_id);
+      && ["call_entry", "call_return"].includes(frame.wait_reason)
+      && processFrameNode(model, frame).kind === "call");
     if (call) {
       const returning = call.wait_reason === "call_return", occurrence_id = call.occurrence_id;
       // Source-owned parameters and accepted operation IDs enter these calls.
@@ -123,14 +124,15 @@ export function preflightStandardComposedFixture({ model, scenario, stop = "comp
     if (node.id === stops[stop]) break;
     if (node.kind === "operation") {
       const site = frame.call_scope_id && cursor.occurrences.find(row => row.occurrence_id === frame.call_scope_id);
+      const targetId = site ? processFrameNode(model, site).target?.model_id : null;
       const label = (callSites.get(site?.node_id)?.prefix ?? "") + node.id;
       const verificationLeaf = model.model_id === "aidn-standard" &&
         ["final_validation", "verification_enter", "correction_final_validation", "correction_verification_enter"].includes(label);
       const correctiveFinalizer = node.binding_ref === "drift_check_finalize"
-        && (callSites.get(site?.node_id)?.model_id === "aidn-standard-corrective-drift" || node.id === "cycle_drift_finalize");
+        && (targetId === "aidn-standard-corrective-drift" || node.id === "cycle_drift_finalize");
       const sourceLeaf = ["aidn-standard-owned-entry", "aidn-standard-selected-entry", "aidn-standard-cycle-preparation", "aidn-standard-canonical-verification",
         "aidn-standard-fresh-cycle-entry", "aidn-standard-fresh-cycle-checkpoint"]
-        .includes(callSites.get(site?.node_id)?.model_id) || ["cycle_execution_source_select", "cycle_context_refresh"].includes(node.binding_ref)
+        .includes(targetId) || ["cycle_execution_source_select", "cycle_context_refresh"].includes(node.binding_ref)
         || ["cycle_drift_evaluate", "cycle_drift_finalize"].includes(node.id);
       const resolution = verificationLeaf || correctiveFinalizer || sourceLeaf
         ? resolveProcessFrameInput({ instance: state, cursor, occurrenceId: frame.occurrence_id, readOperation: id => syntheticWitnesses.get(id) }) : null;
@@ -177,7 +179,10 @@ export function preflightStandardComposedFixture({ model, scenario, stop = "comp
         if (node.binding_ref === "cycle_prework_evaluate") facts = { cycle_prework_passed: true, cycle_plan_available: true,
           cycle_plan_record_required: cycleEntry === "fresh" || node.id === "correction_plan_evaluate" };
         if (node.binding_ref === "cycle_plan_select") facts = { cycle_implementation_entry_required: true };
-        if (node.binding_ref === "cycle_execution_source_select") facts = { cycle_execution_source_selected: true, cycle_work_tasks_pending: true, cycle_work_product_ready: false };
+        if (["cycle_execution_source_select", "cycle_work_phase_select"].includes(node.binding_ref)) facts = {
+          ...(node.binding_ref === "cycle_execution_source_select" ? { cycle_execution_source_selected: true } : {}),
+          cycle_work_retained_verification: false, cycle_work_retained_validation: false,
+          cycle_work_tasks_pending: true, cycle_work_product_ready: false };
         if (node.binding_ref === "cycle_task_advance") {
           // Main and corrective cycles have distinct declared advance nodes.
           // A completed first-cycle iteration never consumes the second cycle.

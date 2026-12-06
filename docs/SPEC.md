@@ -367,6 +367,8 @@ After any PR merge operation (CLI/API/UI), local branch state MUST be reconciled
 
 Required checks:
 - identify current branch
+- prepare a clean checkout of the target source branch before the remote fetch,
+  without advancing either local branch reference
 - fetch target branch from remote
 - verify local vs remote divergence on source branch (`ahead/behind`)
 

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "aidn://contracts/workflow-definition/standard-pr-post-merge-checkout-output.v1",
+  "x-aidn-contract-version": "standard-pr-post-merge-checkout-output.v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["contract_version", "operation_ref", "outcome", "effect_status", "facts", "observations", "evidence_refs"],
+  "properties": {
+    "contract_version": { "const": "standard-pr-post-merge-checkout-output.v1" },
+    "operation_ref": { "const": "session_pr_post_merge_checkout" },
+    "outcome": { "enum": ["completed", "blocked", "reconciliation_required"] },
+    "effect_status": { "enum": ["confirmed", "no_effect", "unknown"] },
+    "facts": { "type": "object", "additionalProperties": false, "properties": {} },
+    "observations": { "oneOf": [
+      { "type": "object", "additionalProperties": false, "required": ["reason_code"],
+        "properties": { "reason_code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,127}$" } } },
+      { "type": "object", "additionalProperties": false, "required": ["checkout"], "properties": {
+        "checkout": { "type": "object", "additionalProperties": false,
+          "required": ["previous_ref", "previous_head", "source_ref", "head", "session_ref", "session_head", "index_sha256", "plan_sha256", "merge_receipt_sha256", "confirmation"],
+          "properties": {
+            "previous_ref": { "type": "string", "pattern": "^refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]{0,191}$" },
+            "source_ref": { "type": "string", "pattern": "^refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]{0,191}$" },
+            "session_ref": { "type": "string", "pattern": "^refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]{0,191}$" },
+            "previous_head": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+            "head": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+            "session_head": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+            "index_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "plan_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "merge_receipt_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "confirmation": { "enum": ["executed", "observed", "already_source"] }
+          }
+        }
+      } }
+    ] },
+    "evidence_refs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["ref", "sha256"],
+      "properties": { "ref": { "type": "string", "minLength": 1 }, "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } } } }
+  }
+}

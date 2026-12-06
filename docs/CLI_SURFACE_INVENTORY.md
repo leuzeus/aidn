@@ -535,8 +535,13 @@ finalization; `--verify` retains its read-only verification behavior.
     question. Approval is time-limited. A protected host that opts in with
     `merge_method: "MERGE"` can prepare the separate exact merge action.
     Applying that action requires its reviewed digest and host grant. A
-    confirmed or exactly recovered merge enables a distinct authorized R09
-    fetch on the local source branch. The next read-only observation
+    confirmed or exactly recovered merge enables a distinct authorized
+    `session_pr_post_merge_checkout` operation before the R09 fetch. It returns
+    from the delivered session branch to the clean local source checkout while
+    preserving both branch tips. An already prepared source checkout records
+    no effect. Its exact HEAD reflog witness supports read-only recovery;
+    an unowned checkout cannot confirm the operation. The following R09 fetch
+    retains its source-checkout guard. The next read-only observation
     measures current divergence. Divergence stays pending. An aligned
     observation leaves the workflow waiting for final local reconciliation.
     A prepared action and
