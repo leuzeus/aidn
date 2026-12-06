@@ -1,5 +1,13 @@
 # 04 JSON Contracts
 
+A receipted `standard-pr-merge-consent-output.v2` is a durable choice for its
+exact repository, PR, HEAD and target ref. Its signed ingress envelope and
+captured digest stay unchanged. Later use authenticates that historical source
+under current enrollment and reobserves the merge conditions. Ingress-envelope
+expiry cannot invalidate the accepted choice. New captures still require a
+fresh envelope; v1 questions and explicitly timed review exceptions keep their
+existing expiry checks. No source, inbox, receipt or question schema changes.
+
 Recorded post-merge decision entry/proof v2 is a separate closed boundary for
 an accepted ordinary R09 choice. It pins the original instance, original and
 successor execution files, provider scope, settled merge/fetch/measurement,

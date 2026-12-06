@@ -37,7 +37,7 @@ import { postMergeCheckoutOperation } from "../../core/workflow/standard-pr-post
 import { createStandardSessionPrPostMergeCheckout } from "./standard-session-pr-post-merge-checkout.mjs";
 import { mergeExecuteOperation } from "../../core/workflow/standard-pr-merge-execute.mjs";
 import { createStandardPrMergeConsent } from "./standard-session-pr-merge-consent.mjs";
-import { mergeConsentOperation } from "../../core/workflow/standard-pr-merge-consent.mjs";
+import { mergeConsentOperation, mergeConsentOutputVersion } from "../../core/workflow/standard-pr-merge-consent.mjs";
 import { createStandardPrReviewResolution } from "./standard-session-pr-review-resolution.mjs";
 import { resolutionExceptionOperation } from "../../core/workflow/standard-pr-resolution-exception.mjs";
 import { createStandardPrReviewReply } from "./standard-session-pr-review-reply.mjs";
@@ -891,13 +891,19 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     readAcceptedResolutions: (instance, triageId) => acceptedReviewEffects(instance, triageId, "session_pr_review_thread_resolve", "resolution") });
   const assertResolutionExceptionFresh = (instance, record, signal) => sessionPrResolution.assertExceptionFresh(
     instance, record.preview.input, record.preview.prepared, signal);
+  // A receipted v2 merge choice survives ingress-envelope expiry. Authentication,
+  // its captured digest and current enrollment remain mandatory at each use.
+  const verifyMergeDecision = (record, signal) => human.verifyCaptured(record, signal, {
+    acknowledged: true, historical: record.intent.binding_ref === mergeConsentOperation
+      && record.preview.binding.output_contract === mergeConsentOutputVersion,
+  });
   const sessionPrConsent = createStandardPrMergeConsent({ ...acceptedReviewPorts, resolution: sessionPrResolution,
-    verifyFreshDecision: (record, signal) => human.verifyCaptured(record, signal, { acknowledged: true }) });
+    verifyFreshDecision: verifyMergeDecision });
   const assertMergeConsentFresh = (instance, record, signal) => sessionPrConsent.assertFresh(
     instance, record.preview.input, record.preview.prepared, signal);
   const sessionPrMergeEffect = createStandardPrMergeExecute({ ...acceptedReviewPorts, assertConsentFresh: assertMergeConsentFresh,
     observeMergeQualification: sessionPrConsent.observeForMerge,
-    verifyFreshDecision: (record, signal) => human.verifyCaptured(record, signal, { acknowledged: true }) });
+    verifyFreshDecision: verifyMergeDecision });
   const retainedPostMerge = instance => ['retained_post_merge','retained_post_merge_decision'].includes(instance.initial_parameters?.entry_point?.kind)
     ? processAuthority.readRetainedPostMerge(instance) : null;
   const retainedOpening = instance => {

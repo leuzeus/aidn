@@ -532,7 +532,12 @@ finalization; `--verify` retains its read-only verification behavior.
     A protected GitHub manifest can pin required checks to its target ref.
     STANDARD records a read-only check receipt on the exact HEAD. A separate
     `--decision-source` selects a signed merge decision for the current
-    question. Approval is time-limited. A protected host that opts in with
+    question. A receipted v2 approval remains valid for the exact repository,
+    PR, HEAD and target ref. Later use authenticates the original captured
+    source under current permission and rechecks the current merge conditions.
+    The transport envelope must be fresh at capture; its expiry does not erase
+    that accepted choice. Legacy v1 approvals and explicitly timed review
+    exceptions retain their expiry checks. A protected host that opts in with
     `merge_method: "MERGE"` can prepare the separate exact merge action.
     Applying that action requires its reviewed digest and host grant. A
     confirmed or exactly recovered merge enables a distinct authorized
