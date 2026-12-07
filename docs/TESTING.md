@@ -39,6 +39,14 @@ cannot replace canonical SQL state. No model is launched. Separately qualify
 the real retained source in read-only PostgreSQL before an installed successor;
 neither fixture nor source admission establishes final P0 completeness.
 
+The aged fast-forward fixture also checks delivery admission after cold R09
+completion. The retained opening snapshot remains unchanged, while the
+diagnostic and its mapped session report `merged`/`done` and the existing
+`post_merge_sync_complete` action. It refuses this result before reducer
+acceptance, with a forged visible marker or with an unauthenticated canonical
+completion record. It preserves the recorded review status instead of inventing
+a formal approval. These checks add no Native launch or provider action.
+
 ## Retained Codex form delivery
 
 `verify-codex-form-input-fixtures.mjs` checks immutable signed UI input, exact

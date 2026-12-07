@@ -4,6 +4,7 @@ import { AIDN_BRANCH_KIND, classifyAidnBranch } from "../../lib/workflow/branch-
 import { resolveDbBackedMode } from "../../../tools/runtime/db-first-runtime-view-lib.mjs";
 import { createRuntimeCanonicalSnapshotReader, resolveEffectiveRuntimePersistence } from "./runtime-persistence-service.mjs";
 import { findUniqueAuditArtifact, resolveRuntimeHeadArtifact } from "./runtime-head-resolution-service.mjs";
+import { readStandardPostMergeContinuity } from "./standard-post-merge-continuity.mjs";
 import {
   parseLatestSessionArtifact,
   resolveBranchMapping,
@@ -60,7 +61,7 @@ function canonicalSessionArtifacts(payload, auditRoot) {
       || (row.source_artifact_path && relative(row.source_artifact_path) !== relative(artifact?.path))
       || !row.branch_name || metadata.session_branch !== row.branch_name;
     return { session_id: sessionId, file_path: artifact ? path.join(auditRoot, relative(artifact.path)) : null,
-      metadata, canonical_invalid: Boolean(invalid) };
+      text, metadata, canonical_invalid: Boolean(invalid) };
   }).sort((a, b) => a.session_id.localeCompare(b.session_id, undefined, { numeric: true, sensitivity: "base" }));
 }
 
@@ -244,6 +245,24 @@ export async function runPrOrchestrateAdmitUseCase({ targetRoot, mode = "UNKNOWN
       ],
       required_user_choice: ["commit_now", "stash_now", "drop_changes_with_rationale"],
       recommended_next_action: "Commit or stash the remaining session changes before pushing or opening a PR.",
+    });
+  }
+
+  // The opening artifact is a retained snapshot. As in session admission,
+  // accepted R09 history can establish completion without rewriting it.
+  const reconciliation = ["open", "merged"].includes(prStatus) && readStandardPostMergeContinuity({
+    targetRoot: absoluteTargetRoot, sessionId: targetSession.session_id, sourceBranch,
+    content: canonical ? targetSession.text : readTextIfExists(targetSession.file_path),
+    sessionPath: path.relative(auditRoot, targetSession.file_path).replaceAll("\\", "/"),
+  });
+  if (reconciliation?.completion) {
+    return makeResult(base, {
+      action: "post_merge_sync_complete",
+      reason_code: "PR_ORCHESTRATE_COMPLETE",
+      pr_status: "merged",
+      post_merge_sync_status: "done",
+      mapped_session: { ...base.mapped_session, pr_status: "merged", post_merge_sync_status: "done" },
+      recommended_next_action: "Post-merge sync is complete; a new session may now start from the reconciled source branch.",
     });
   }
 

@@ -39,6 +39,7 @@ import { createProjectArtifactStore } from '../../src/application/runtime/projec
 import { buildCanonicalFromMarkdown } from '../../src/lib/workflow/markdown-render-lib.mjs';
 import { renderStandardSessionPrRecord } from '../../src/core/workflow/standard-session-pr-record.mjs';
 import { runStartSessionAdmitUseCase } from '../../src/application/runtime/start-session-admit-use-case.mjs';
+import { runPrOrchestrateAdmitUseCase } from '../../src/application/runtime/pr-orchestrate-admit-use-case.mjs';
 import { runCycleCreateAdmitUseCase } from '../../src/application/runtime/cycle-create-admit-use-case.mjs';
 import { readStandardPostMergeContinuity } from '../../src/application/runtime/standard-post-merge-continuity.mjs';
 import { standardPrIncidentId } from '../../src/application/runtime/standard-pr-incident-evidence.mjs';
@@ -1553,6 +1554,9 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   const data = json(configurationFile), { configuration: { instance_id: instanceId, target_root: targetRoot }, binding, pr, fetchFixture } = data;
   const git = (...args) => execFileSync(binding.git.path, ['-C', targetRoot, ...args], { encoding: 'utf8', windowsHide: true }).trim();
   const bare = '--git-dir=' + fetchFixture.remote;
+  // The controlled provider's synthetic delivered commit must also be the
+  // local session tip required by the real R09 checkout guard.
+  git('update-ref', 'refs/heads/' + pr.head_branch, pr.head_oid);
   const initial = f.host.initialize({ instanceId });
   f.host.initialize({ instanceId, write: true, expectedResultSha256: initial.record.instance_sha256 });
   const deliveredSession = scenario === 'delivered-session' || checkoutRecovery;
@@ -1884,6 +1888,7 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   } else {
     assert.equal((await resumed.host.dispatch(completionId, { write: true })).receipt.outcome, 'completed');
     assert.equal(continuity().completion, null, 'a signed but unaccepted completion cannot admit');
+    assert.notEqual((await runPrOrchestrateAdmitUseCase({ targetRoot })).action, 'post_merge_sync_complete');
     assert.notEqual((await start()).action, 'create_session_allowed');
     assert.equal((await cycle()).reason_code, 'CYCLE_CREATE_SESSION_PR_OPEN');
     const original = fs.readFileSync(sessionFile, 'utf8');
@@ -1891,6 +1896,8 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
       .replace(/^post_merge_sync_status: not_needed$/m, 'post_merge_sync_status: done'));
     try {
       assert.notEqual((await start()).action, 'create_session_allowed');
+      assert.notEqual((await runPrOrchestrateAdmitUseCase({ targetRoot })).action, 'post_merge_sync_complete',
+        'a visible completion marker must not replace unaccepted canonical R09 history');
       // The configured SQL fixture keeps the canonical OPEN record despite
       // this deliberately forged visible completion marker.
       assert.equal((await cycle()).reason_code, scenario === 'fast-forward-aged'
@@ -1916,6 +1923,29 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
   assert.equal(proof?.instanceId, instanceId);
   assert.equal(proof?.plan.aligned_head, advanced);
   assert.equal((await start()).action, 'create_session_allowed');
+  const artifacts = createStandardWorkflowArtifacts({ targetRoot });
+  const sessionBefore = artifacts.read('sessions/S001.md', { required: true });
+  const instanceBefore = resumed.inspect().record.instance_sha256;
+  const delivered = await runPrOrchestrateAdmitUseCase({ targetRoot, mode: 'COMMITTING' });
+  assert.equal(delivered.action, 'post_merge_sync_complete', 'accepted R09 must supersede the opening snapshot in delivery admission');
+  assert.equal(delivered.pr_status, 'merged');
+  assert.equal(delivered.post_merge_sync_status, 'done');
+  assert.equal(delivered.mapped_session.pr_status, 'merged');
+  assert.equal(delivered.mapped_session.post_merge_sync_status, 'done');
+  assert.equal(delivered.pr_review_status, 'pending', 'completion must not invent formal review approval');
+  assert.equal(artifacts.read('sessions/S001.md').sha256, sessionBefore.sha256, 'a diagnostic must not rewrite the opening artifact');
+  assert.equal(resumed.inspect().record.instance_sha256, instanceBefore);
+  if (scenario === 'fast-forward-aged') {
+    const original = resumed.journal.read(completionId);
+    resumed.journal.compareAndSwap({ ...original.record, authentication: 'f'.repeat(64) }, original.content_sha256);
+    try {
+      assert.notEqual((await runPrOrchestrateAdmitUseCase({ targetRoot })).action, 'post_merge_sync_complete',
+        'an unauthenticated canonical completion must not supersede the opening snapshot');
+    } finally {
+      resumed.journal.compareAndSwap(original.record, resumed.journal.read(completionId).content_sha256);
+    }
+    assert.equal((await runPrOrchestrateAdmitUseCase({ targetRoot })).action, 'post_merge_sync_complete');
+  }
   assert.notEqual((await cycle()).reason_code, 'CYCLE_CREATE_SESSION_PR_OPEN');
   assert.equal(git('rev-parse', 'refs/remotes/origin/dev'), sourceHead);
   assert.equal((await prewrite()).checks.git_cycle_create_upstream_sync.pass, true);

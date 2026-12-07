@@ -1,7 +1,7 @@
 {
   "contract_version": "standard-workflow-catalog.v8",
   "component_id": "aidn-standard",
-  "revision": 546,
+  "revision": 547,
   "scope": {
     "kind": "composed_committing_cycle_component",
     "complete_standard_workflow": false,
@@ -24,9 +24,9 @@
   },
   "model": {
     "path": "package/catalogs/process-models/aidn-standard.v1.json",
-    "sha256": "f763f40e071475828542fe72559b024b513128096670c9522a6ee3749cd037c9",
+    "sha256": "5ae80d5f0784465d5945b02a47ee3a61758287977b5a17e38d33e846f5d148c0",
     "model_id": "aidn-standard",
-    "revision": 546
+    "revision": 547
   },
   "specification": {
     "path": "docs/SPEC.md",
@@ -56,7 +56,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -84,7 +84,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -112,7 +112,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -141,7 +141,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -167,7 +167,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -193,7 +193,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -223,7 +223,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -249,7 +249,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -275,7 +275,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -301,7 +301,7 @@
         "allowed_modes": [
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -327,7 +327,7 @@
         "allowed_modes": [
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -353,7 +353,7 @@
         "allowed_modes": [
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -379,7 +379,7 @@
         "allowed_modes": [
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -406,7 +406,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -432,7 +432,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -458,7 +458,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -484,7 +484,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -510,7 +510,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -536,7 +536,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -562,7 +562,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -588,7 +588,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-convert-to-spike/SKILL.md",
@@ -614,7 +614,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -641,7 +641,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -667,7 +667,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -693,7 +693,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -720,7 +720,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -746,7 +746,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -771,7 +771,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -797,7 +797,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -822,7 +822,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -847,7 +847,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -876,7 +876,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -906,7 +906,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -932,7 +932,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-branch-cycle-audit/SKILL.md",
@@ -960,7 +960,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -986,7 +986,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -1012,7 +1012,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -1037,7 +1037,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -1062,7 +1062,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -1090,7 +1090,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -1118,7 +1118,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -1146,7 +1146,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -1172,7 +1172,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -1198,7 +1198,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -1224,7 +1224,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -1250,7 +1250,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -1277,7 +1277,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -1305,7 +1305,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -1332,7 +1332,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -1358,7 +1358,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -1384,7 +1384,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -1409,7 +1409,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -1438,7 +1438,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -1463,7 +1463,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -1488,7 +1488,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -1513,7 +1513,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -1539,7 +1539,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -1564,7 +1564,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -1589,7 +1589,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -1614,7 +1614,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -1639,7 +1639,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -1669,7 +1669,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -1696,7 +1696,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -1721,7 +1721,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -1746,7 +1746,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -1773,7 +1773,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -1800,7 +1800,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -1827,7 +1827,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -1854,7 +1854,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -1881,7 +1881,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -1908,7 +1908,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -1935,7 +1935,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -1962,7 +1962,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -1989,7 +1989,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2016,7 +2016,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2043,7 +2043,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2070,7 +2070,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2097,7 +2097,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2122,7 +2122,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -2147,7 +2147,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -2173,7 +2173,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2198,7 +2198,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2223,7 +2223,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -2248,7 +2248,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2273,7 +2273,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2298,7 +2298,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2323,7 +2323,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2353,7 +2353,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2380,7 +2380,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2407,7 +2407,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -2432,7 +2432,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -2457,7 +2457,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -2484,7 +2484,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -2511,7 +2511,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2538,7 +2538,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -2564,7 +2564,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -2591,7 +2591,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -2618,7 +2618,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2646,7 +2646,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -2674,7 +2674,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -2700,7 +2700,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2726,7 +2726,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2752,7 +2752,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2778,7 +2778,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2803,7 +2803,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2829,7 +2829,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2854,7 +2854,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2879,7 +2879,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -2906,7 +2906,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -2933,7 +2933,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2960,7 +2960,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -2987,7 +2987,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -3014,7 +3014,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3041,7 +3041,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3068,7 +3068,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3095,7 +3095,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3122,7 +3122,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3149,7 +3149,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3176,7 +3176,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3203,7 +3203,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3230,7 +3230,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3257,7 +3257,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3284,7 +3284,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3311,7 +3311,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -3322,8 +3322,8 @@
       "node_id": "session_close_finalize",
       "model_ref": {
         "model_id": "aidn-standard-checkpoint-delivery-preparation",
-        "revision": 28,
-        "model_sha256": "ae16f3d4f74a978ba3724852bb76115a910d42e3dace0f27a3eb955f206b10ca"
+        "revision": 29,
+        "model_sha256": "224393ff4c1e720ba224c23741c101d1fced0e5db9e9e8647a6233e2eb35d91d"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3345,7 +3345,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -3356,8 +3356,8 @@
       "node_id": "session_delivery_checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-integration-preparation",
-        "revision": 67,
-        "model_sha256": "c6e510cee273497a594f691554dbc39cbe367ffb31c7e8cf0fa01a1d9267f91c"
+        "revision": 68,
+        "model_sha256": "1d68c8544e0a77498914456bc630b2d4c97c0bf5f034464476f6370c7eed9c70"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3378,7 +3378,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -3389,8 +3389,8 @@
       "node_id": "session_completion_select",
       "model_ref": {
         "model_id": "aidn-standard-integration-preparation",
-        "revision": 67,
-        "model_sha256": "c6e510cee273497a594f691554dbc39cbe367ffb31c7e8cf0fa01a1d9267f91c"
+        "revision": 68,
+        "model_sha256": "1d68c8544e0a77498914456bc630b2d4c97c0bf5f034464476f6370c7eed9c70"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3410,7 +3410,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3421,8 +3421,8 @@
       "node_id": "session_close_checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-session-close-preparation",
-        "revision": 75,
-        "model_sha256": "999349702e37bb4dde75abe7332b91f5562df3aeacbe0f796181d6e5c7fe138b"
+        "revision": 76,
+        "model_sha256": "248ac44c2840231699ebf6d147e24a3f3f671ddd1979e99081a9f17b0a15fdb9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3443,7 +3443,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -3454,8 +3454,8 @@
       "node_id": "session_close_record",
       "model_ref": {
         "model_id": "aidn-standard-session-close-preparation",
-        "revision": 75,
-        "model_sha256": "999349702e37bb4dde75abe7332b91f5562df3aeacbe0f796181d6e5c7fe138b"
+        "revision": 76,
+        "model_sha256": "248ac44c2840231699ebf6d147e24a3f3f671ddd1979e99081a9f17b0a15fdb9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3476,7 +3476,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -3487,8 +3487,8 @@
       "node_id": "session_close_finalize",
       "model_ref": {
         "model_id": "aidn-standard-session-close-preparation",
-        "revision": 75,
-        "model_sha256": "999349702e37bb4dde75abe7332b91f5562df3aeacbe0f796181d6e5c7fe138b"
+        "revision": 76,
+        "model_sha256": "248ac44c2840231699ebf6d147e24a3f3f671ddd1979e99081a9f17b0a15fdb9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3510,7 +3510,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -3521,8 +3521,8 @@
       "node_id": "phase_select",
       "model_ref": {
         "model_id": "aidn-standard-work-preparation",
-        "revision": 84,
-        "model_sha256": "73ff64cede54ed1aea655ef84a8279acaf65a328da9c31c837c9b6f5954f58d1"
+        "revision": 85,
+        "model_sha256": "7790afb07a30be6385dbc32cc91c49fa8797b07d74252459eadc853742d3d808"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3540,7 +3540,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -3551,8 +3551,8 @@
       "node_id": "drift",
       "model_ref": {
         "model_id": "aidn-standard-retained-promotion",
-        "revision": 84,
-        "model_sha256": "f9bb2a83f680fb938e9398222519a64466648cacb1763874f60c4a59bdf16e77"
+        "revision": 85,
+        "model_sha256": "9d11a7b365c027a01c1a7b7b6f3474279d4f1107a9e108dae2156ee1f1fcb548"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3572,7 +3572,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -3583,8 +3583,8 @@
       "node_id": "promote",
       "model_ref": {
         "model_id": "aidn-standard-retained-promotion",
-        "revision": 84,
-        "model_sha256": "f9bb2a83f680fb938e9398222519a64466648cacb1763874f60c4a59bdf16e77"
+        "revision": 85,
+        "model_sha256": "9d11a7b365c027a01c1a7b7b6f3474279d4f1107a9e108dae2156ee1f1fcb548"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3604,7 +3604,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-promote-baseline/SKILL.md",
@@ -3615,8 +3615,8 @@
       "node_id": "retained_task_select",
       "model_ref": {
         "model_id": "aidn-standard-retained-validation",
-        "revision": 80,
-        "model_sha256": "e7800236f88a08b358ec3a590e42c5b5ed89c19c53189971072fe55d93ebbda3"
+        "revision": 81,
+        "model_sha256": "d2ac71f32624301dcbf9ea605799ecae0b0a5f6ebdc27cca83f5a2112e6f51f6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3634,7 +3634,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -3645,8 +3645,8 @@
       "node_id": "retained_work",
       "model_ref": {
         "model_id": "aidn-standard-retained-validation",
-        "revision": 80,
-        "model_sha256": "e7800236f88a08b358ec3a590e42c5b5ed89c19c53189971072fe55d93ebbda3"
+        "revision": 81,
+        "model_sha256": "d2ac71f32624301dcbf9ea605799ecae0b0a5f6ebdc27cca83f5a2112e6f51f6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3664,7 +3664,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -3675,8 +3675,8 @@
       "node_id": "retained_validate",
       "model_ref": {
         "model_id": "aidn-standard-retained-validation",
-        "revision": 80,
-        "model_sha256": "e7800236f88a08b358ec3a590e42c5b5ed89c19c53189971072fe55d93ebbda3"
+        "revision": 81,
+        "model_sha256": "d2ac71f32624301dcbf9ea605799ecae0b0a5f6ebdc27cca83f5a2112e6f51f6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3695,7 +3695,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3706,8 +3706,8 @@
       "node_id": "retained_evaluate",
       "model_ref": {
         "model_id": "aidn-standard-retained-validation",
-        "revision": 80,
-        "model_sha256": "e7800236f88a08b358ec3a590e42c5b5ed89c19c53189971072fe55d93ebbda3"
+        "revision": 81,
+        "model_sha256": "d2ac71f32624301dcbf9ea605799ecae0b0a5f6ebdc27cca83f5a2112e6f51f6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3725,7 +3725,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3736,8 +3736,8 @@
       "node_id": "retained_advance",
       "model_ref": {
         "model_id": "aidn-standard-retained-validation",
-        "revision": 80,
-        "model_sha256": "e7800236f88a08b358ec3a590e42c5b5ed89c19c53189971072fe55d93ebbda3"
+        "revision": 81,
+        "model_sha256": "d2ac71f32624301dcbf9ea605799ecae0b0a5f6ebdc27cca83f5a2112e6f51f6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3755,7 +3755,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -3766,8 +3766,8 @@
       "node_id": "audit_evaluate",
       "model_ref": {
         "model_id": "aidn-standard-cycle-closure-review",
-        "revision": 93,
-        "model_sha256": "6635002c7113582b8292da4aa0e5bd48635c0fd4f7a9336833171695cc2e6738"
+        "revision": 94,
+        "model_sha256": "5877441b1d038ba11db892f538c81cf7c693380540a12b6fb06ad570f15e544c"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3785,7 +3785,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3796,8 +3796,8 @@
       "node_id": "closure_decide",
       "model_ref": {
         "model_id": "aidn-standard-cycle-closure-review",
-        "revision": 93,
-        "model_sha256": "6635002c7113582b8292da4aa0e5bd48635c0fd4f7a9336833171695cc2e6738"
+        "revision": 94,
+        "model_sha256": "5877441b1d038ba11db892f538c81cf7c693380540a12b6fb06ad570f15e544c"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3815,7 +3815,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3826,8 +3826,8 @@
       "node_id": "final_validation",
       "model_ref": {
         "model_id": "aidn-standard-final-verification",
-        "revision": 351,
-        "model_sha256": "cb7b49c766ea826a97966b4c5924082f00a2e335eacf51a213fe19aaea6cad9f"
+        "revision": 352,
+        "model_sha256": "723c9f0dcb506037d30d5108a8fb2a112b5cc64e21a35cab76ced270717a3f2c"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3845,7 +3845,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3856,8 +3856,8 @@
       "node_id": "verification_enter",
       "model_ref": {
         "model_id": "aidn-standard-final-verification",
-        "revision": 351,
-        "model_sha256": "cb7b49c766ea826a97966b4c5924082f00a2e335eacf51a213fe19aaea6cad9f"
+        "revision": 352,
+        "model_sha256": "723c9f0dcb506037d30d5108a8fb2a112b5cc64e21a35cab76ced270717a3f2c"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3875,7 +3875,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -3886,8 +3886,8 @@
       "node_id": "pr_premerge_observe",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3905,7 +3905,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -3916,8 +3916,8 @@
       "node_id": "pr_reply_select",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3935,7 +3935,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -3946,8 +3946,8 @@
       "node_id": "pr_reply_publish",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3965,7 +3965,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -3976,8 +3976,8 @@
       "node_id": "pr_resolution_select",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -3995,7 +3995,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4006,8 +4006,8 @@
       "node_id": "pr_thread_resolve",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4025,7 +4025,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4036,8 +4036,8 @@
       "node_id": "pr_resolution_exception",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4055,7 +4055,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4066,8 +4066,8 @@
       "node_id": "pr_review_effects_verify",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4085,7 +4085,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4096,8 +4096,8 @@
       "node_id": "pr_checks_accept",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4115,7 +4115,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4126,8 +4126,8 @@
       "node_id": "pr_external_delivery",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4146,7 +4146,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4157,8 +4157,8 @@
       "node_id": "pr_premerge_external_delivery",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4177,7 +4177,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4188,8 +4188,8 @@
       "node_id": "pr_merge_consent",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4207,7 +4207,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4218,8 +4218,8 @@
       "node_id": "pr_merge_execute",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4237,7 +4237,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4248,8 +4248,8 @@
       "node_id": "pr_merge_basis",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4267,7 +4267,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4278,8 +4278,8 @@
       "node_id": "pr_incident_record",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4296,7 +4296,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4307,8 +4307,8 @@
       "node_id": "pr_incident_resolve",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4325,7 +4325,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4336,8 +4336,8 @@
       "node_id": "pr_incident_close",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4354,7 +4354,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4365,8 +4365,8 @@
       "node_id": "pr_post_merge_checkout",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4384,7 +4384,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4395,8 +4395,8 @@
       "node_id": "pr_post_merge_fetch",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4414,7 +4414,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4425,8 +4425,8 @@
       "node_id": "pr_post_merge_measure",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4443,7 +4443,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4454,8 +4454,8 @@
       "node_id": "pr_post_merge_complete",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4472,7 +4472,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4483,8 +4483,8 @@
       "node_id": "pr_post_merge_decision",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4502,7 +4502,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4513,8 +4513,8 @@
       "node_id": "pr_post_merge_fast_forward",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4532,7 +4532,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4543,8 +4543,8 @@
       "node_id": "pr_post_merge_alignment",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4561,7 +4561,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4572,8 +4572,8 @@
       "node_id": "pr_post_merge_reconciled_complete",
       "model_ref": {
         "model_id": "aidn-standard-pr-review-completion",
-        "revision": 342,
-        "model_sha256": "8901e1e8a507948e15d7227fa5f476a74f76eb5760393501e8a0cdba0c7050ad"
+        "revision": 343,
+        "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4590,7 +4590,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4601,8 +4601,8 @@
       "node_id": "pr_pretriage_external_disposition",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4621,7 +4621,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4632,8 +4632,8 @@
       "node_id": "pr_merge_basis",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4651,7 +4651,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4662,8 +4662,8 @@
       "node_id": "pr_incident_record",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4680,7 +4680,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4691,8 +4691,8 @@
       "node_id": "pr_incident_resolve",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4709,7 +4709,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4720,8 +4720,8 @@
       "node_id": "pr_incident_close",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4738,7 +4738,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4749,8 +4749,8 @@
       "node_id": "pr_post_merge_checkout",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4768,7 +4768,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4779,8 +4779,8 @@
       "node_id": "pr_post_merge_fetch",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4798,7 +4798,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4809,8 +4809,8 @@
       "node_id": "pr_post_merge_measure",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4827,7 +4827,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4838,8 +4838,8 @@
       "node_id": "pr_post_merge_complete",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4856,7 +4856,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4867,8 +4867,8 @@
       "node_id": "pr_post_merge_decision",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4886,7 +4886,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4897,8 +4897,8 @@
       "node_id": "pr_post_merge_fast_forward",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4916,7 +4916,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4927,8 +4927,8 @@
       "node_id": "pr_post_merge_alignment",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4945,7 +4945,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4956,8 +4956,8 @@
       "node_id": "pr_post_merge_reconciled_complete",
       "model_ref": {
         "model_id": "aidn-standard-pr-pretriage-completion",
-        "revision": 324,
-        "model_sha256": "2841279123d1934847e3dddf4bd3c0ea303d7c19fc9a2f1f3d81ccc031d97c53"
+        "revision": 325,
+        "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -4974,7 +4974,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -4985,8 +4985,8 @@
       "node_id": "retained_pr_merge_select",
       "model_ref": {
         "model_id": "aidn-standard-retained-external-merge",
-        "revision": 55,
-        "model_sha256": "e0f52720b918a8eb9a263671838ae6b1cc7a45c1dd992f383344d34ff82a6b8b"
+        "revision": 56,
+        "model_sha256": "6f41a38dffc42593083eae82bb3aaa241b7c5d8334b88efe9301256e9f56e8e5"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5007,7 +5007,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5018,8 +5018,8 @@
       "node_id": "retained_pr_merge_event_route",
       "model_ref": {
         "model_id": "aidn-standard-retained-external-merge",
-        "revision": 55,
-        "model_sha256": "e0f52720b918a8eb9a263671838ae6b1cc7a45c1dd992f383344d34ff82a6b8b"
+        "revision": 56,
+        "model_sha256": "6f41a38dffc42593083eae82bb3aaa241b7c5d8334b88efe9301256e9f56e8e5"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5037,7 +5037,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5048,8 +5048,8 @@
       "node_id": "pr_merge_execute",
       "model_ref": {
         "model_id": "aidn-standard-retained-merge-consent",
-        "revision": 6,
-        "model_sha256": "c5e74a84f6aad3d3815ed77c84f09aa14f3a38cedb689824e89c28c01f5c8a7a"
+        "revision": 7,
+        "model_sha256": "5374222bf03a5f05312e6a707b0cab9d9b313c59c14ad9c27815a5bf72aa51bd"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5067,7 +5067,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5078,8 +5078,8 @@
       "node_id": "pr_merge_basis",
       "model_ref": {
         "model_id": "aidn-standard-retained-merge-consent",
-        "revision": 6,
-        "model_sha256": "c5e74a84f6aad3d3815ed77c84f09aa14f3a38cedb689824e89c28c01f5c8a7a"
+        "revision": 7,
+        "model_sha256": "5374222bf03a5f05312e6a707b0cab9d9b313c59c14ad9c27815a5bf72aa51bd"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5097,7 +5097,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5108,8 +5108,8 @@
       "node_id": "pr_post_merge_checkout",
       "model_ref": {
         "model_id": "aidn-standard-retained-merge-consent",
-        "revision": 6,
-        "model_sha256": "c5e74a84f6aad3d3815ed77c84f09aa14f3a38cedb689824e89c28c01f5c8a7a"
+        "revision": 7,
+        "model_sha256": "5374222bf03a5f05312e6a707b0cab9d9b313c59c14ad9c27815a5bf72aa51bd"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5127,7 +5127,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5138,8 +5138,8 @@
       "node_id": "pr_post_merge_fetch",
       "model_ref": {
         "model_id": "aidn-standard-retained-merge-consent",
-        "revision": 6,
-        "model_sha256": "c5e74a84f6aad3d3815ed77c84f09aa14f3a38cedb689824e89c28c01f5c8a7a"
+        "revision": 7,
+        "model_sha256": "5374222bf03a5f05312e6a707b0cab9d9b313c59c14ad9c27815a5bf72aa51bd"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5157,7 +5157,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5168,8 +5168,8 @@
       "node_id": "pr_pretriage_external_disposition",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5188,7 +5188,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5199,8 +5199,8 @@
       "node_id": "pr_merge_basis",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5218,7 +5218,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5229,8 +5229,8 @@
       "node_id": "pr_incident_record",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5247,7 +5247,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5258,8 +5258,8 @@
       "node_id": "pr_incident_resolve",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5276,7 +5276,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5287,8 +5287,8 @@
       "node_id": "pr_incident_close",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5305,7 +5305,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5316,8 +5316,8 @@
       "node_id": "pr_post_merge_checkout",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5335,7 +5335,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5346,8 +5346,8 @@
       "node_id": "pr_post_merge_fetch",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5365,7 +5365,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5376,8 +5376,8 @@
       "node_id": "pr_post_merge_measure",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5394,7 +5394,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5405,8 +5405,8 @@
       "node_id": "pr_post_merge_complete",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5423,7 +5423,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5434,8 +5434,8 @@
       "node_id": "pr_post_merge_decision",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5453,7 +5453,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5464,8 +5464,8 @@
       "node_id": "pr_post_merge_fast_forward",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5483,7 +5483,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5494,8 +5494,8 @@
       "node_id": "pr_post_merge_alignment",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5512,7 +5512,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5523,8 +5523,8 @@
       "node_id": "pr_post_merge_reconciled_complete",
       "model_ref": {
         "model_id": "aidn-standard-pr-captured-merge-completion",
-        "revision": 53,
-        "model_sha256": "13fb013d5a73171d1308e5d215c142f6852f57c1090bc55dab30b0fa163d1658"
+        "revision": 54,
+        "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5541,7 +5541,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5552,8 +5552,8 @@
       "node_id": "pr_post_merge_measure",
       "model_ref": {
         "model_id": "aidn-standard-retained-post-merge",
-        "revision": 50,
-        "model_sha256": "9994422e9d535ebb6c0e846fe6d6ae73567a7fbe7e561c5420378d25ffccc686"
+        "revision": 51,
+        "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5570,7 +5570,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5581,8 +5581,8 @@
       "node_id": "pr_post_merge_complete",
       "model_ref": {
         "model_id": "aidn-standard-retained-post-merge",
-        "revision": 50,
-        "model_sha256": "9994422e9d535ebb6c0e846fe6d6ae73567a7fbe7e561c5420378d25ffccc686"
+        "revision": 51,
+        "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5599,7 +5599,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5610,8 +5610,8 @@
       "node_id": "pr_post_merge_decision",
       "model_ref": {
         "model_id": "aidn-standard-retained-post-merge",
-        "revision": 50,
-        "model_sha256": "9994422e9d535ebb6c0e846fe6d6ae73567a7fbe7e561c5420378d25ffccc686"
+        "revision": 51,
+        "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5629,7 +5629,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5640,8 +5640,8 @@
       "node_id": "pr_post_merge_fast_forward",
       "model_ref": {
         "model_id": "aidn-standard-retained-post-merge",
-        "revision": 50,
-        "model_sha256": "9994422e9d535ebb6c0e846fe6d6ae73567a7fbe7e561c5420378d25ffccc686"
+        "revision": 51,
+        "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5659,7 +5659,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5670,8 +5670,8 @@
       "node_id": "pr_post_merge_alignment",
       "model_ref": {
         "model_id": "aidn-standard-retained-post-merge",
-        "revision": 50,
-        "model_sha256": "9994422e9d535ebb6c0e846fe6d6ae73567a7fbe7e561c5420378d25ffccc686"
+        "revision": 51,
+        "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5688,7 +5688,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5699,8 +5699,8 @@
       "node_id": "pr_post_merge_reconciled_complete",
       "model_ref": {
         "model_id": "aidn-standard-retained-post-merge",
-        "revision": 50,
-        "model_sha256": "9994422e9d535ebb6c0e846fe6d6ae73567a7fbe7e561c5420378d25ffccc686"
+        "revision": 51,
+        "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5717,7 +5717,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5728,8 +5728,8 @@
       "node_id": "recorded_post_merge_fast_forward",
       "model_ref": {
         "model_id": "aidn-standard-recorded-post-merge",
-        "revision": 46,
-        "model_sha256": "6a5dd301b1510008108437268ee02ed95dec83fb5671e4364c53a0d424f94ab2"
+        "revision": 47,
+        "model_sha256": "f5d66143e1291cd2275be18fc05702165bc73d0bbc74ed0f6ded709aab50b76c"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5747,7 +5747,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -5758,8 +5758,8 @@
       "node_id": "recovery_record",
       "model_ref": {
         "model_id": "aidn-standard-drift-recovery",
-        "revision": 314,
-        "model_sha256": "777aacf8950617d35a31bcb5109da319298dc989b6118e44a2f257cd0074f34e"
+        "revision": 315,
+        "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5779,7 +5779,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -5790,8 +5790,8 @@
       "node_id": "scope_rollback",
       "model_ref": {
         "model_id": "aidn-standard-drift-recovery",
-        "revision": 314,
-        "model_sha256": "777aacf8950617d35a31bcb5109da319298dc989b6118e44a2f257cd0074f34e"
+        "revision": 315,
+        "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5808,7 +5808,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -5819,8 +5819,8 @@
       "node_id": "change_request_record",
       "model_ref": {
         "model_id": "aidn-standard-drift-recovery",
-        "revision": 314,
-        "model_sha256": "777aacf8950617d35a31bcb5109da319298dc989b6118e44a2f257cd0074f34e"
+        "revision": 315,
+        "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5837,7 +5837,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -5848,8 +5848,8 @@
       "node_id": "recovery_context_refresh",
       "model_ref": {
         "model_id": "aidn-standard-drift-recovery",
-        "revision": 314,
-        "model_sha256": "777aacf8950617d35a31bcb5109da319298dc989b6118e44a2f257cd0074f34e"
+        "revision": 315,
+        "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5868,7 +5868,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -5879,8 +5879,8 @@
       "node_id": "recovery_checkpoint_observe",
       "model_ref": {
         "model_id": "aidn-standard-drift-recovery",
-        "revision": 314,
-        "model_sha256": "777aacf8950617d35a31bcb5109da319298dc989b6118e44a2f257cd0074f34e"
+        "revision": 315,
+        "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5900,7 +5900,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -5911,8 +5911,8 @@
       "node_id": "recovery_cycle_decide",
       "model_ref": {
         "model_id": "aidn-standard-drift-recovery",
-        "revision": 314,
-        "model_sha256": "777aacf8950617d35a31bcb5109da319298dc989b6118e44a2f257cd0074f34e"
+        "revision": 315,
+        "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5931,7 +5931,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -5942,8 +5942,8 @@
       "node_id": "recovery_cycle_initialize",
       "model_ref": {
         "model_id": "aidn-standard-drift-recovery",
-        "revision": 314,
-        "model_sha256": "777aacf8950617d35a31bcb5109da319298dc989b6118e44a2f257cd0074f34e"
+        "revision": 315,
+        "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5963,7 +5963,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -5974,8 +5974,8 @@
       "node_id": "select",
       "model_ref": {
         "model_id": "aidn-standard-corrective-drift",
-        "revision": 313,
-        "model_sha256": "4888e736b28f2db8664d9884fb29d77b7b095f70dc3ea3d3f0dfd8db02538d38"
+        "revision": 314,
+        "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -5995,7 +5995,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -6006,8 +6006,8 @@
       "node_id": "decide",
       "model_ref": {
         "model_id": "aidn-standard-corrective-drift",
-        "revision": 313,
-        "model_sha256": "4888e736b28f2db8664d9884fb29d77b7b095f70dc3ea3d3f0dfd8db02538d38"
+        "revision": 314,
+        "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6027,7 +6027,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -6038,8 +6038,8 @@
       "node_id": "finalize",
       "model_ref": {
         "model_id": "aidn-standard-corrective-drift",
-        "revision": 313,
-        "model_sha256": "4888e736b28f2db8664d9884fb29d77b7b095f70dc3ea3d3f0dfd8db02538d38"
+        "revision": 314,
+        "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6059,7 +6059,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-drift-check/SKILL.md",
@@ -6070,8 +6070,8 @@
       "node_id": "session_admit",
       "model_ref": {
         "model_id": "aidn-standard-session-setup",
-        "revision": 257,
-        "model_sha256": "8f618383271fe6e3edcbd4585725b12feb8b4ab37decbc81f5186e7daae37981"
+        "revision": 258,
+        "model_sha256": "4ce4ddc5b97f05e9d46978426eab1482faeb9c952c924cb8a857589cb4d3fc85"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6092,7 +6092,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6103,8 +6103,8 @@
       "node_id": "session_initialize",
       "model_ref": {
         "model_id": "aidn-standard-session-setup",
-        "revision": 257,
-        "model_sha256": "8f618383271fe6e3edcbd4585725b12feb8b4ab37decbc81f5186e7daae37981"
+        "revision": 258,
+        "model_sha256": "4ce4ddc5b97f05e9d46978426eab1482faeb9c952c924cb8a857589cb4d3fc85"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6122,7 +6122,7 @@
         "allowed_modes": [
           "UNKNOWN"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6133,8 +6133,8 @@
       "node_id": "mode_decision",
       "model_ref": {
         "model_id": "aidn-standard-session-setup",
-        "revision": 257,
-        "model_sha256": "8f618383271fe6e3edcbd4585725b12feb8b4ab37decbc81f5186e7daae37981"
+        "revision": 258,
+        "model_sha256": "4ce4ddc5b97f05e9d46978426eab1482faeb9c952c924cb8a857589cb4d3fc85"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6155,7 +6155,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6166,8 +6166,8 @@
       "node_id": "session_mode_apply",
       "model_ref": {
         "model_id": "aidn-standard-session-setup",
-        "revision": 257,
-        "model_sha256": "8f618383271fe6e3edcbd4585725b12feb8b4ab37decbc81f5186e7daae37981"
+        "revision": 258,
+        "model_sha256": "4ce4ddc5b97f05e9d46978426eab1482faeb9c952c924cb8a857589cb4d3fc85"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6188,7 +6188,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6199,8 +6199,8 @@
       "node_id": "mode_handoff_decide",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6220,7 +6220,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -6231,8 +6231,8 @@
       "node_id": "mode_handoff_summary",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6251,7 +6251,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-handoff-close/SKILL.md",
@@ -6262,8 +6262,8 @@
       "node_id": "mode_handoff_git",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6283,7 +6283,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-handoff-close/SKILL.md",
@@ -6294,8 +6294,8 @@
       "node_id": "mode_handoff_prepare",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6314,7 +6314,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-handoff-close/SKILL.md",
@@ -6325,8 +6325,8 @@
       "node_id": "mode_handoff_admit",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6345,7 +6345,7 @@
           "THINKING",
           "EXPLORING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-handoff-close/SKILL.md",
@@ -6356,8 +6356,8 @@
       "node_id": "mode_handoff_publish",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6378,7 +6378,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-handoff-close/SKILL.md",
@@ -6389,8 +6389,8 @@
       "node_id": "mode_handoff_resources",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6412,7 +6412,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-handoff-close/SKILL.md",
@@ -6423,8 +6423,8 @@
       "node_id": "mode_handoff_reload",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6445,7 +6445,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -6456,8 +6456,8 @@
       "node_id": "mode_handoff_readmit",
       "model_ref": {
         "model_id": "aidn-standard-mode-handoff",
-        "revision": 169,
-        "model_sha256": "90b862a35b6c437ac6972c4015f581ec59312a231185596711720c493cca5ac2"
+        "revision": 170,
+        "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6478,7 +6478,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6489,8 +6489,8 @@
       "node_id": "session_closure_decide",
       "model_ref": {
         "model_id": "aidn-standard-mode-session-closure",
-        "revision": 244,
-        "model_sha256": "64b91e42f68643d999e43ff9eee806c07f15240e77f43d3b395ceffbfd71f071"
+        "revision": 245,
+        "model_sha256": "b55b3c0fbb6b7d6bfae8890569d557316e507fe83a203e5e27d3ff3ad69c4bcb"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6511,7 +6511,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -6522,8 +6522,8 @@
       "node_id": "session_close_record",
       "model_ref": {
         "model_id": "aidn-standard-mode-session-closure",
-        "revision": 244,
-        "model_sha256": "64b91e42f68643d999e43ff9eee806c07f15240e77f43d3b395ceffbfd71f071"
+        "revision": 245,
+        "model_sha256": "b55b3c0fbb6b7d6bfae8890569d557316e507fe83a203e5e27d3ff3ad69c4bcb"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6544,7 +6544,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -6555,8 +6555,8 @@
       "node_id": "session_close_checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-mode-session-closure",
-        "revision": 244,
-        "model_sha256": "64b91e42f68643d999e43ff9eee806c07f15240e77f43d3b395ceffbfd71f071"
+        "revision": 245,
+        "model_sha256": "b55b3c0fbb6b7d6bfae8890569d557316e507fe83a203e5e27d3ff3ad69c4bcb"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6577,7 +6577,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -6588,8 +6588,8 @@
       "node_id": "session_close_finalize",
       "model_ref": {
         "model_id": "aidn-standard-mode-session-closure",
-        "revision": 244,
-        "model_sha256": "64b91e42f68643d999e43ff9eee806c07f15240e77f43d3b395ceffbfd71f071"
+        "revision": 245,
+        "model_sha256": "b55b3c0fbb6b7d6bfae8890569d557316e507fe83a203e5e27d3ff3ad69c4bcb"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6611,7 +6611,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-close-session/SKILL.md",
@@ -6622,8 +6622,8 @@
       "node_id": "entry",
       "model_ref": {
         "model_id": "aidn-standard-owned-entry",
-        "revision": 214,
-        "model_sha256": "58d8184ec26b7fb31b246984b906144c390e2c2ccaa751aa5a15741b70b43168"
+        "revision": 215,
+        "model_sha256": "01705bdf94a29252f8681f9df2b2a44f8d537711e9184967f8f5533085f0123b"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6643,7 +6643,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6654,8 +6654,8 @@
       "node_id": "planning_select",
       "model_ref": {
         "model_id": "aidn-standard-owned-entry",
-        "revision": 214,
-        "model_sha256": "58d8184ec26b7fb31b246984b906144c390e2c2ccaa751aa5a15741b70b43168"
+        "revision": 215,
+        "model_sha256": "01705bdf94a29252f8681f9df2b2a44f8d537711e9184967f8f5533085f0123b"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6673,7 +6673,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -6684,8 +6684,8 @@
       "node_id": "resume",
       "model_ref": {
         "model_id": "aidn-standard-owned-entry",
-        "revision": 214,
-        "model_sha256": "58d8184ec26b7fb31b246984b906144c390e2c2ccaa751aa5a15741b70b43168"
+        "revision": 215,
+        "model_sha256": "01705bdf94a29252f8681f9df2b2a44f8d537711e9184967f8f5533085f0123b"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6703,7 +6703,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6714,8 +6714,8 @@
       "node_id": "choose",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6734,7 +6734,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6745,8 +6745,8 @@
       "node_id": "record",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6765,7 +6765,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6776,8 +6776,8 @@
       "node_id": "checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6796,7 +6796,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6807,8 +6807,8 @@
       "node_id": "activate",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6827,7 +6827,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6838,8 +6838,8 @@
       "node_id": "selected_checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6858,7 +6858,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6869,8 +6869,8 @@
       "node_id": "focus",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6888,7 +6888,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6899,8 +6899,8 @@
       "node_id": "focus_checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6918,7 +6918,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6929,8 +6929,8 @@
       "node_id": "resume",
       "model_ref": {
         "model_id": "aidn-standard-selected-entry",
-        "revision": 214,
-        "model_sha256": "113e08f101450ef41a74fb98eeb81d56459386ef4352c49bb949ab6bbb1ab24c"
+        "revision": 215,
+        "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6948,7 +6948,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -6959,8 +6959,8 @@
       "node_id": "plan_select",
       "model_ref": {
         "model_id": "aidn-standard-cycle-preparation",
-        "revision": 214,
-        "model_sha256": "9d650e8656429b302f384aef36371e89d92cf708f902593fa581b36a0ab4b78f"
+        "revision": 215,
+        "model_sha256": "7cb4dba05ac45d4adda1022b1445a72ab840f78901636ba075a84d084ab83a3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -6978,7 +6978,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -6989,8 +6989,8 @@
       "node_id": "readiness",
       "model_ref": {
         "model_id": "aidn-standard-cycle-preparation",
-        "revision": 214,
-        "model_sha256": "9d650e8656429b302f384aef36371e89d92cf708f902593fa581b36a0ab4b78f"
+        "revision": 215,
+        "model_sha256": "7cb4dba05ac45d4adda1022b1445a72ab840f78901636ba075a84d084ab83a3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7008,7 +7008,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -7019,8 +7019,8 @@
       "node_id": "implementation_enter",
       "model_ref": {
         "model_id": "aidn-standard-cycle-preparation",
-        "revision": 214,
-        "model_sha256": "9d650e8656429b302f384aef36371e89d92cf708f902593fa581b36a0ab4b78f"
+        "revision": 215,
+        "model_sha256": "7cb4dba05ac45d4adda1022b1445a72ab840f78901636ba075a84d084ab83a3e"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7038,7 +7038,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -7049,8 +7049,8 @@
       "node_id": "observe",
       "model_ref": {
         "model_id": "aidn-standard-canonical-verification",
-        "revision": 214,
-        "model_sha256": "577db3293803bec1f00edbcd30e5dd51568edf549922eecab6b7c4ff73768233"
+        "revision": 215,
+        "model_sha256": "5d3c23b1f671fb96921be03965b808b0559af4b8a5eef356dcf73830d7d7007d"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7068,7 +7068,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -7079,8 +7079,8 @@
       "node_id": "validate",
       "model_ref": {
         "model_id": "aidn-standard-canonical-verification",
-        "revision": 214,
-        "model_sha256": "577db3293803bec1f00edbcd30e5dd51568edf549922eecab6b7c4ff73768233"
+        "revision": 215,
+        "model_sha256": "5d3c23b1f671fb96921be03965b808b0559af4b8a5eef356dcf73830d7d7007d"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7099,7 +7099,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -7110,8 +7110,8 @@
       "node_id": "evaluate",
       "model_ref": {
         "model_id": "aidn-standard-canonical-verification",
-        "revision": 214,
-        "model_sha256": "577db3293803bec1f00edbcd30e5dd51568edf549922eecab6b7c4ff73768233"
+        "revision": 215,
+        "model_sha256": "5d3c23b1f671fb96921be03965b808b0559af4b8a5eef356dcf73830d7d7007d"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7129,7 +7129,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -7140,8 +7140,8 @@
       "node_id": "verify",
       "model_ref": {
         "model_id": "aidn-standard-canonical-verification",
-        "revision": 214,
-        "model_sha256": "577db3293803bec1f00edbcd30e5dd51568edf549922eecab6b7c4ff73768233"
+        "revision": 215,
+        "model_sha256": "5d3c23b1f671fb96921be03965b808b0559af4b8a5eef356dcf73830d7d7007d"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7159,7 +7159,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-close/SKILL.md",
@@ -7170,8 +7170,8 @@
       "node_id": "session_git_checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-fresh-cycle-entry",
-        "revision": 209,
-        "model_sha256": "c034db334f2cc9d3172b4fa918d48188816a6d21a0fcd6229c4af24b81aac0a3"
+        "revision": 210,
+        "model_sha256": "83e7285a5a22f7cf76b91bc2214467ba91d652f4ecb33cd94e4def9c7a24c6b6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7194,7 +7194,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -7205,8 +7205,8 @@
       "node_id": "cycle_entry",
       "model_ref": {
         "model_id": "aidn-standard-fresh-cycle-entry",
-        "revision": 209,
-        "model_sha256": "c034db334f2cc9d3172b4fa918d48188816a6d21a0fcd6229c4af24b81aac0a3"
+        "revision": 210,
+        "model_sha256": "83e7285a5a22f7cf76b91bc2214467ba91d652f4ecb33cd94e4def9c7a24c6b6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7226,7 +7226,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-start-session/SKILL.md",
@@ -7237,8 +7237,8 @@
       "node_id": "cycle_admit",
       "model_ref": {
         "model_id": "aidn-standard-fresh-cycle-entry",
-        "revision": 209,
-        "model_sha256": "c034db334f2cc9d3172b4fa918d48188816a6d21a0fcd6229c4af24b81aac0a3"
+        "revision": 210,
+        "model_sha256": "83e7285a5a22f7cf76b91bc2214467ba91d652f4ecb33cd94e4def9c7a24c6b6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7257,7 +7257,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -7268,8 +7268,8 @@
       "node_id": "cycle_initialize",
       "model_ref": {
         "model_id": "aidn-standard-fresh-cycle-entry",
-        "revision": 209,
-        "model_sha256": "c034db334f2cc9d3172b4fa918d48188816a6d21a0fcd6229c4af24b81aac0a3"
+        "revision": 210,
+        "model_sha256": "83e7285a5a22f7cf76b91bc2214467ba91d652f4ecb33cd94e4def9c7a24c6b6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7288,7 +7288,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -7299,8 +7299,8 @@
       "node_id": "cycle_audit",
       "model_ref": {
         "model_id": "aidn-standard-fresh-cycle-entry",
-        "revision": 209,
-        "model_sha256": "c034db334f2cc9d3172b4fa918d48188816a6d21a0fcd6229c4af24b81aac0a3"
+        "revision": 210,
+        "model_sha256": "83e7285a5a22f7cf76b91bc2214467ba91d652f4ecb33cd94e4def9c7a24c6b6"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7319,7 +7319,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-branch-cycle-audit/SKILL.md",
@@ -7330,8 +7330,8 @@
       "node_id": "cycle_checkpoint",
       "model_ref": {
         "model_id": "aidn-standard-fresh-cycle-checkpoint",
-        "revision": 210,
-        "model_sha256": "ee5ec3a437f094f7cd2e56bffa4ceaebe872077a652bbfa866c710ee8e37b5f9"
+        "revision": 211,
+        "model_sha256": "c2e5c06c8f1b69e4602f48de08c64ad1869fef2ff0338e01c237846cb82b9494"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7352,7 +7352,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -7363,8 +7363,8 @@
       "node_id": "cycle_refresh_after",
       "model_ref": {
         "model_id": "aidn-standard-fresh-cycle-checkpoint",
-        "revision": 210,
-        "model_sha256": "ee5ec3a437f094f7cd2e56bffa4ceaebe872077a652bbfa866c710ee8e37b5f9"
+        "revision": 211,
+        "model_sha256": "c2e5c06c8f1b69e4602f48de08c64ad1869fef2ff0338e01c237846cb82b9494"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7384,7 +7384,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -7395,8 +7395,8 @@
       "node_id": "session_pr_open",
       "model_ref": {
         "model_id": "aidn-standard-session-pr-opening",
-        "revision": 63,
-        "model_sha256": "d1b776fa5ff73cd546c787537164bc313a0133e8b8b5a994125def1fa9864d5b"
+        "revision": 64,
+        "model_sha256": "2e17b1752ad0006f2ba91248d7db115d800f859d349cd9b0c43321620e5afd70"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7415,7 +7415,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -7426,8 +7426,8 @@
       "node_id": "session_push",
       "model_ref": {
         "model_id": "aidn-standard-session-pr-opening",
-        "revision": 63,
-        "model_sha256": "d1b776fa5ff73cd546c787537164bc313a0133e8b8b5a994125def1fa9864d5b"
+        "revision": 64,
+        "model_sha256": "2e17b1752ad0006f2ba91248d7db115d800f859d349cd9b0c43321620e5afd70"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7446,7 +7446,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -7457,8 +7457,8 @@
       "node_id": "session_pr_admit",
       "model_ref": {
         "model_id": "aidn-standard-session-pr-opening",
-        "revision": 63,
-        "model_sha256": "d1b776fa5ff73cd546c787537164bc313a0133e8b8b5a994125def1fa9864d5b"
+        "revision": 64,
+        "model_sha256": "2e17b1752ad0006f2ba91248d7db115d800f859d349cd9b0c43321620e5afd70"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7477,7 +7477,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
@@ -7488,8 +7488,8 @@
       "node_id": "session_branch_integrate",
       "model_ref": {
         "model_id": "aidn-standard-session-pr-opening",
-        "revision": 63,
-        "model_sha256": "d1b776fa5ff73cd546c787537164bc313a0133e8b8b5a994125def1fa9864d5b"
+        "revision": 64,
+        "model_sha256": "2e17b1752ad0006f2ba91248d7db115d800f859d349cd9b0c43321620e5afd70"
       },
       "binding": {
         "contract_version": "process-operation-binding.v1",
@@ -7508,7 +7508,7 @@
         "allowed_modes": [
           "COMMITTING"
         ],
-        "implementation_sha256": "8ff71069eeae422ffaaf0809d9ddf2274dd26cdbb89568891713c400f93a1799"
+        "implementation_sha256": "12f30f998b03cc2ded2bb9a5cff5b4d11dd454169e30b4ba9e0531fe4c26c7fd"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-pr-orchestrate/SKILL.md",
