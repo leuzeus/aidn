@@ -842,6 +842,12 @@ sync. An unavailable, ambiguous or inconsistent canonical session produces
 It performs no provider action or default post-hook DB import. The Codex wrapper
 still persists its diagnostic context; an explicit `--db-sync` remains a separate
 requested effect and must not be confused with read-only admission.
+An authenticated, accepted STANDARD R09 completion supersedes the retained
+opening snapshot for this diagnostic: it reports `post_merge_sync_complete`
+with effective PR/sync values `merged`/`done`, including the mapped session.
+This read uses the same completion authority as session admission and rewrites
+neither the session artifact nor its recorded review status. An unaccepted or
+unauthenticated completion cannot establish this result.
 
 The `start-session` hook uses the shared canonical continuity reader. In db-only
 or with configured PostgreSQL, unavailable authority stops with

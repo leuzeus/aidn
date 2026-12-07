@@ -243,6 +243,7 @@ function runCase(tmpRoot, testCase) {
   const sourceTarget = path.resolve(process.cwd(), testCase.fixture);
   const targetRoot = copyFixtureToTmp(sourceTarget, tmpRoot, `tmp-pr-orchestrate-${testCase.id}`);
   initGitRepo(targetRoot, {
+    sourceBranch: "dev",
     workingBranch: testCase.workingBranch,
   });
   prepareActivationFixture(targetRoot);
@@ -250,6 +251,16 @@ function runCase(tmpRoot, testCase) {
     testCase.mutate(targetRoot);
     commitFixtureMutation(targetRoot);
   }
+  // Historical Markdown corpora are fixture inputs, not an active FILES
+  // backend. Seed the supported canonical SQLite authority before either
+  // the direct hook or its Codex wrapper reads the lifecycle.
+  const configFile = path.join(targetRoot, ".aidn/config.json");
+  const config = fs.existsSync(configFile) ? JSON.parse(fs.readFileSync(configFile, "utf8")) : {};
+  fs.mkdirSync(path.dirname(configFile), { recursive: true });
+  fs.writeFileSync(configFile, JSON.stringify({ ...config, runtime: { ...config.runtime, stateMode: "dual" } }));
+  fs.appendFileSync(path.join(targetRoot, ".git/info/exclude"), "\n/.aidn/runtime/\n");
+  runJson("tools/perf/index-sync.mjs", ["--target", targetRoot, "--store", "sqlite", "--json"], { AIDN_STATE_MODE: "dual" });
+  commitFixtureMutation(targetRoot);
   if (typeof testCase.setupRemote === "function") {
     testCase.setupRemote(targetRoot);
   }
@@ -314,7 +325,7 @@ async function runCanonicalCases(tmpRoot, createdTargets) {
     const targetRoot = copyFixtureToTmp(path.resolve("tests/fixtures/perf-start-session/session-multi-choice"),
       tmpRoot, `tmp-pr-canonical-${mode}`);
     createdTargets.push(targetRoot);
-    initGitRepo(targetRoot, { workingBranch: "S201-multi" });
+    initGitRepo(targetRoot, { sourceBranch: "dev", workingBranch: "S201-multi" });
     prepareClosedSessionForPr(targetRoot);
     prepareActivationFixture(targetRoot);
     fs.writeFileSync(path.join(targetRoot, ".aidn/config.json"), JSON.stringify({ runtime: { stateMode: mode } }));
