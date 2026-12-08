@@ -120,6 +120,14 @@ returns neither partial payload nor partial heads. Cleanup errors must not
 replace the original failure. This per-call observation is not a cached verdict
 and does not change scope authority or implicitly bootstrap a missing schema.
 
+The accepted-control recovery probe first reads the local resource fence.
+An absent or released fence returns no candidate without authenticating the
+whole history a second time. This null probe grants no action or completion.
+Ordinary entry inspection still authenticates history, and a held-fence
+candidate authenticates its exact instance revision and rereads the fence
+before observation. Retirement keeps its current permission, owner checks
+and CAS; no result survives an invocation or effect boundary.
+
 STANDARD history authentication may read referenced operation journals in
 bounded batches from the selected PostgreSQL scope. Each batch uses a fresh
 read-only transaction. Journal validation and signature checks still run for
