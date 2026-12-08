@@ -1,5 +1,17 @@
 # Testing Guide
 
+## Accepted-control recovery probe
+
+`node tools/perf/verify-standard-disposition-probe-fixtures.mjs` checks the
+no-held-fence fast path and preserves candidate history failure, exact revision,
+fresh fence observation, active-owner refusal and unavailable-fence failure.
+It is included in the short agentic kernel. Its doubles establish no effect
+permission. Run the existing `verify-standard-disposition-acceptance-control-fixtures.mjs`
+in `dual` and `db-only` for actual SQLite host/entry authentication, denied
+permission, live-owner exclusion and cold recovery at the retirement boundaries.
+Neither check launches a model or qualifies a complete STANDARD journey.
+
+
 ## Retained ordinary merge consent
 
 `node tools/perf/verify-standard-retained-merge-consent-fixtures.mjs` checks

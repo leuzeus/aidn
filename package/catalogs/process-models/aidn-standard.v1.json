@@ -1,7 +1,7 @@
 {
  "contract_version": "agentic-process-model.v2",
  "model_id": "aidn-standard",
- "revision": 547,
+ "revision": 548,
  "participants": [
   {
    "id": "project"
@@ -301,8 +301,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-session-setup",
-    "revision": 258,
-    "model_sha256": "4ce4ddc5b97f05e9d46978426eab1482faeb9c952c924cb8a857589cb4d3fc85"
+    "revision": 259,
+    "model_sha256": "492ed1cb87e9d53557420236eaa7d6cdacf4b105aa690d2152f48c6dd9965ab4"
    }
   },
   {
@@ -405,8 +405,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-mode-handoff",
-    "revision": 170,
-    "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
+    "revision": 171,
+    "model_sha256": "21c2118d6ec3e3197a58acc99fe2908d631f5c72706871f6b7bdad03588afcd7"
    }
   },
   {
@@ -492,8 +492,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-mode-handoff",
-    "revision": 170,
-    "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924"
+    "revision": 171,
+    "model_sha256": "21c2118d6ec3e3197a58acc99fe2908d631f5c72706871f6b7bdad03588afcd7"
    }
   },
   {
@@ -820,8 +820,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-owned-entry",
-    "revision": 215,
-    "model_sha256": "01705bdf94a29252f8681f9df2b2a44f8d537711e9184967f8f5533085f0123b"
+    "revision": 216,
+    "model_sha256": "2758d19696569b7549aad3733b7ed06a84f56aeaa8b6ed13151422bfd2c0cb0b"
    }
   },
   {
@@ -830,8 +830,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-selected-entry",
-    "revision": 215,
-    "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a"
+    "revision": 216,
+    "model_sha256": "9a1a34252bf6d0923bdfcc45286a6c5eccdccd034959ec5c1e282950a1fd1c84"
    }
   },
   {
@@ -1120,8 +1120,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-retained-external-merge",
-    "revision": 56,
-    "model_sha256": "6f41a38dffc42593083eae82bb3aaa241b7c5d8334b88efe9301256e9f56e8e5"
+    "revision": 57,
+    "model_sha256": "2609e7dcffb7c0f0482ed1090adc0415cd913b14e2381f054fa4e6565de4d698"
    }
   },
   {
@@ -1130,8 +1130,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-pr-pretriage-completion",
-    "revision": 325,
-    "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
+    "revision": 326,
+    "model_sha256": "e8d4976fd178db558e88e45b042850c4beaf7fd6024963c7d4722c9bcd66f91e"
    }
   },
   {
@@ -1140,8 +1140,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-pr-review-completion",
-    "revision": 343,
-    "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
+    "revision": 344,
+    "model_sha256": "d5d7e21e8cbaf7e3ec0df8b2c06eea75eba7127939403c3fd4cf249bcdb22241"
    }
   },
   {
@@ -1366,8 +1366,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-final-verification",
-    "revision": 352,
-    "model_sha256": "723c9f0dcb506037d30d5108a8fb2a112b5cc64e21a35cab76ced270717a3f2c"
+    "revision": 353,
+    "model_sha256": "2bf0d18631fe36b3ccd358656837f23edca94f16bb1f28078202a9ad5c058156"
    }
   },
   {
@@ -1376,8 +1376,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-canonical-verification",
-    "revision": 215,
-    "model_sha256": "5d3c23b1f671fb96921be03965b808b0559af4b8a5eef356dcf73830d7d7007d"
+    "revision": 216,
+    "model_sha256": "931e41092765721ffdeb177bfad440d4c939336d35151f85aed6e76eba2b403c"
    }
   },
   {
@@ -1580,8 +1580,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-corrective-drift",
-    "revision": 314,
-    "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
+    "revision": 315,
+    "model_sha256": "48a0a4b029584a8ba1df551700f01175b17c9c122722597a6caea1592657980e"
    }
   },
   {
@@ -1731,8 +1731,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-final-verification",
-    "revision": 352,
-    "model_sha256": "723c9f0dcb506037d30d5108a8fb2a112b5cc64e21a35cab76ced270717a3f2c"
+    "revision": 353,
+    "model_sha256": "2bf0d18631fe36b3ccd358656837f23edca94f16bb1f28078202a9ad5c058156"
    }
   },
   {
@@ -1797,8 +1797,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-corrective-drift",
-    "revision": 314,
-    "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
+    "revision": 315,
+    "model_sha256": "48a0a4b029584a8ba1df551700f01175b17c9c122722597a6caea1592657980e"
    }
   },
   {
@@ -1900,8 +1900,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-corrective-drift",
-    "revision": 314,
-    "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
+    "revision": 315,
+    "model_sha256": "48a0a4b029584a8ba1df551700f01175b17c9c122722597a6caea1592657980e"
    }
   },
   {
@@ -1953,8 +1953,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-corrective-drift",
-    "revision": 314,
-    "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
+    "revision": 315,
+    "model_sha256": "48a0a4b029584a8ba1df551700f01175b17c9c122722597a6caea1592657980e"
    }
   },
   {
@@ -2040,8 +2040,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-pr-review-completion",
-    "revision": 343,
-    "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890"
+    "revision": 344,
+    "model_sha256": "d5d7e21e8cbaf7e3ec0df8b2c06eea75eba7127939403c3fd4cf249bcdb22241"
    }
   },
   {
@@ -2050,8 +2050,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-pr-pretriage-completion",
-    "revision": 325,
-    "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
+    "revision": 326,
+    "model_sha256": "e8d4976fd178db558e88e45b042850c4beaf7fd6024963c7d4722c9bcd66f91e"
    }
   },
   {
@@ -2114,8 +2114,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-mode-session-closure",
-    "revision": 245,
-    "model_sha256": "b55b3c0fbb6b7d6bfae8890569d557316e507fe83a203e5e27d3ff3ad69c4bcb"
+    "revision": 246,
+    "model_sha256": "8cc62e123211cb0b22ec49ae884ba38ec85fd655b9a1dfb859a3eabcb5c6e3a8"
    }
   },
   {
@@ -2161,8 +2161,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-mode-session-closure",
-    "revision": 245,
-    "model_sha256": "b55b3c0fbb6b7d6bfae8890569d557316e507fe83a203e5e27d3ff3ad69c4bcb"
+    "revision": 246,
+    "model_sha256": "8cc62e123211cb0b22ec49ae884ba38ec85fd655b9a1dfb859a3eabcb5c6e3a8"
    }
   },
   {
@@ -2330,8 +2330,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-drift-recovery",
-    "revision": 315,
-    "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe"
+    "revision": 316,
+    "model_sha256": "35e42049588dc81bdef67b77febb49ad09067d53404a822f3b3b4d850f11a6ac"
    }
   },
   {
@@ -2363,8 +2363,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-fresh-cycle-entry",
-    "revision": 210,
-    "model_sha256": "83e7285a5a22f7cf76b91bc2214467ba91d652f4ecb33cd94e4def9c7a24c6b6"
+    "revision": 211,
+    "model_sha256": "2dd94de3621aac64dcdd05b1ceb36b42ba795be8e306799f82394fc8b2a13095"
    }
   },
   {
@@ -2373,8 +2373,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-fresh-cycle-checkpoint",
-    "revision": 211,
-    "model_sha256": "c2e5c06c8f1b69e4602f48de08c64ad1869fef2ff0338e01c237846cb82b9494"
+    "revision": 212,
+    "model_sha256": "a14958aab0f3c302b1b5142e64feb2219b532c18234f4ccc457b2d66e6d11276"
    }
   },
   {
@@ -2504,8 +2504,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-cycle-closure-review",
-    "revision": 94,
-    "model_sha256": "5877441b1d038ba11db892f538c81cf7c693380540a12b6fb06ad570f15e544c"
+    "revision": 95,
+    "model_sha256": "2ab4097a1f77bbaf82223d177e8e19817655a9309ff677c0074b05b937a44ae1"
    }
   },
   {
@@ -2574,8 +2574,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-work-preparation",
-    "revision": 85,
-    "model_sha256": "7790afb07a30be6385dbc32cc91c49fa8797b07d74252459eadc853742d3d808"
+    "revision": 86,
+    "model_sha256": "9252d8ea03610d23a307c2989f614af2df9495ce7343fb72f4e3757f87a28af4"
    }
   },
   {
@@ -2584,8 +2584,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-retained-promotion",
-    "revision": 85,
-    "model_sha256": "9d11a7b365c027a01c1a7b7b6f3474279d4f1107a9e108dae2156ee1f1fcb548"
+    "revision": 86,
+    "model_sha256": "d03426ba15a6166477d27b4f73b18793e78609efd0079d3aa4d6d6c87fe63f48"
    }
   },
   {
@@ -2618,8 +2618,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-corrective-drift",
-    "revision": 314,
-    "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e"
+    "revision": 315,
+    "model_sha256": "48a0a4b029584a8ba1df551700f01175b17c9c122722597a6caea1592657980e"
    }
   },
   {
@@ -2735,8 +2735,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-session-pr-opening",
-    "revision": 64,
-    "model_sha256": "2e17b1752ad0006f2ba91248d7db115d800f859d349cd9b0c43321620e5afd70"
+    "revision": 65,
+    "model_sha256": "2f3bac38574f05f4780230682e47bf39390617ad0ab2dee88077ed8b1b96ad3b"
    }
   },
   {
@@ -2745,8 +2745,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-retained-validation",
-    "revision": 81,
-    "model_sha256": "d2ac71f32624301dcbf9ea605799ecae0b0a5f6ebdc27cca83f5a2112e6f51f6"
+    "revision": 82,
+    "model_sha256": "0d5f048eb4874a85eca1510b0ecebbc38b874eaf10465f655532ca12840145e8"
    }
   },
   {
@@ -2755,8 +2755,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-delivery-preparation",
-    "revision": 33,
-    "model_sha256": "6a840918b84928bd22812d2e6db400bd5ced24df23997ad3014408e79beb58be"
+    "revision": 34,
+    "model_sha256": "5da268c303e7efb7529c126866b331cab179a9c36890c15c05c8ed6a3ff204d6"
    }
   },
   {
@@ -2765,8 +2765,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-integration-preparation",
-    "revision": 68,
-    "model_sha256": "1d68c8544e0a77498914456bc630b2d4c97c0bf5f034464476f6370c7eed9c70"
+    "revision": 69,
+    "model_sha256": "7f044120fcc69b6321e71a887473bb77f0c3cb96d5232480a494815309484b5b"
    }
   },
   {
@@ -2775,8 +2775,8 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-checkpoint-delivery-preparation",
-    "revision": 29,
-    "model_sha256": "224393ff4c1e720ba224c23741c101d1fced0e5db9e9e8647a6233e2eb35d91d"
+    "revision": 30,
+    "model_sha256": "84e2f1a6c89f24b74a56b715b980afa1f2aa20cc46b6b54cf90d767e68b4c873"
    }
   },
   {
@@ -2785,90 +2785,90 @@
    "participant_ref": "project",
    "target": {
     "model_id": "aidn-standard-session-close-preparation",
-    "revision": 76,
-    "model_sha256": "248ac44c2840231699ebf6d147e24a3f3f671ddd1979e99081a9f17b0a15fdb9"
+    "revision": 77,
+    "model_sha256": "ac25a7f8eddcfb4f30cb1e6d7735f52b9526b9a94115268f52a4e9b4f82c96fb"
    }
   }
  ],
  "operation_pins": {
-  "spike_conversion_admit": "e4852a25ac87692ca32a8a9cfb41833305af8b1f078f9e173a52639d48feab08",
-  "spike_conversion_decision": "00d596f7b55b41eb373f257c4db74b86de1ec2dcad4e66f6cde84d8d5915d2b2",
-  "spike_conversion_select": "acd29fd87336bf509da8633f1cef56a684682a95f28e53f1adb2f30d4cce50c4",
-  "spike_cycle_initialize": "4bb5529e532153b9ba44088ce1584a95fab8d4babf99d456841aecca29bd31ab",
-  "spike_conversion_finalize": "17ed0117771fd38301914bf7eb3cab22f4169bf455341609489e2f5d55e0ea05",
-  "spike_experiment_admit": "60ca631f2581cbf3839be2c2ae541764dba8a7871bf9528d0b8f86261eb73ea6",
-  "spike_experiment_execution_admit": "1454df951e7c9bdda65b55cb357d218daba48702b2316244d4b0c7cab9e29266",
-  "session_pr_redelivery_push": "cd401f8a1d0eb81e2300e7f6c60931f8109dbacd7ad16f9bdc3fb0bbe4bdc51f",
-  "session_pr_correction_cycle_initialize": "8ba2dfcddff8b428da1b705d07250a1ab53988b1023e5500990862c0cfa3373f",
-  "session_pr_correction_decision": "1cf35675dacb7484b67b3dd2303ec94b7b77933c095015ea0ecf28084acf9df3",
-  "session_pr_correction_checkpoint": "d08a66354b1964ef1e116745118923c18bb6c46fcf8684b98114e467e2d8697f",
-  "session_pr_correction_reopen": "6636c265b6e29df9e935e63848563a3be6c7b14cfc2844e6631558283d3c4811",
-  "session_pr_triage_select": "18ce647dc2d1adc1d25029e3925bcd506be8c8a4560ce27708438302491e1ef5",
-  "session_pr_triage_evaluate": "3e771fc70cf7295154dbd8be680bd0b43b21bbc92101b67f9f537cbb4e398d37",
-  "session_pr_review_event_route": "615447ce421f99416f6138eb819dcaf28e0e6c31914f5fc1e129e3b8639b06e0",
-  "session_pr_review_receive": "0029cde66392bfba9d5968043e88d751e815b5849e9350837f757fd5fa6f708a",
-  "session_pr_review_content_observe": "88e80f9f240ab4af6064d8bdf2e8ba0156540f8353629c72c6b50765c1f1deaf",
-  "session_pr_checkpoint": "3073b4161e409b2f9cd5ad8a4c58e1ea122769662c5cb8afd00e761535ee983a",
-  "session_pr_update_push": "ed048e35f4f6c84b0dad020c684653b2a127ef4f4faffc1038cd0f9eb72b176c",
-  "session_pr_record": "a156e05bc6723013e8dba82ca495fa0c07e6b029411b6cc90a0248e8d8a50ad6",
-  "session_branch_integration_decision": "2366c8d2efb05601885e45cb99893e3e2c0169df86f9d320edb0516e0fca5759",
-  "session_branch_integrate": "6e449787397209051a4a47b1bd5572c1a1ee5b90a73ffcdb48081808bfe52444",
-  "session_delivery_checkpoint": "4dacccaa06c3e4ee47fe1d2f2f7109dc4864e701a21d9bca3acf3687eb814e58",
-  "session_preclose_checkpoint": "5e326cca11f51e79e7f5091cd21e0c3f5db8b7c9fbdb77e2aa0c9ad8438ea05b",
-  "session_closure_decision": "8fc4aade3c2e8991449352e883f224a4dcf86b6ff309ca02404a1c7215d1880a",
-  "session_close_admit": "857ffbe395f124316c33820480b6faafa283017ebd79cdffd2185a6ba8510bc1",
-  "baseline_promotion_checkpoint": "f3533f064b1701ee73e9a37522aefa047bcbde6a2c95a04d3b9ae6a56b65357a",
-  "baseline_promotion_finalize": "712ef18d03ff92b12496dbee9475a60529f462b4644ecb381cd53e3cf1d6a915",
-  "baseline_promotion_decision": "0752981cf4f669eb93c3933a3142a2bf414fa17e88cd59e76b9737d55035ae82",
-  "baseline_promotion_record": "872be32c566d08cef93c8b758dbe24e4d38d66ea471503dea4757d32748be707",
-  "cycle_close_completed_select": "796ea4e1bf90929693b09e1bf9e5dd719a76a32d29e0800d59072750e2236690",
-  "cycle_close_finalize": "32017065092216477ae7a47491651c11154aaa907d885c4c5952dde429b4de5c",
-  "cycle_close_record": "6620bef7473f3d5a8befdb1baaf170ab8b32b11017ca5f0344b6bfdcd995cd36",
-  "cycle_closure_decision": "4406cbcc9c7c9452abd25279ef1c22670545ed4d56f60874e082618d15f1e8c2",
-  "cycle_audit_select": "40c5a09deb4d2c649929e423f41bf211f955a85e98ae18fbf13edfdd66e11648",
-  "cycle_audit_evaluate": "a2de7bfd12d37327a672ef825236cb5cb9f31bdfa443a6399e2552799ece4426",
-  "cycle_task_select": "095950d697005b4e08ed1c40993d14f0fc10ee100ca41fa364796173eea6392f",
-  "cycle_task_work_evaluate": "c64e6fe456257579800fcdeb86dfa89c8c535b1b8163a2706d095a3e2d596fbf",
-  "cycle_task_advance": "8a19383198fbb4f68d5b8894fd8d629390d973ab5ac6a024ad641777f9a4cbef",
-  "cycle_validation_evaluate": "5886e1e52e9449f9e0a13a0bacff64d575a0e48b9483bb5e4899054200c7c5af",
-  "cycle_validation_execute": "b72a665755e19af36893da8c90dd8a38ed4ebde279e57ba8379e4d2cc9c0a5bd",
-  "cycle_readiness_evaluate": "286a1aefab6557ca7f5402f452046be5407cbd925b49905f6794241d89dbc890",
-  "cycle_implementation_enter": "44cbc13f8eb3fc2e63d61b82b2ac767126adc11e27d3eb0dc886f8c813fd9eb4",
-  "context_reload": "8f4306daf9618cee33dbdcaa53528bc8929b22bc8b6ee8344ac2ef6e5a4e89ff",
-  "workflow_entry_select": "1a04d785cd4b60c27054c95ccb8416bb3ef31d08c43d383f61c621b48635eaab",
-  "cycle_retained_verification_admit": "73f97b8fc0a6d5220e786075b893326335d1bfd225c2e811b43efebb12d4d3af",
-  "cycle_retained_validation_admit": "c1ef3928db6b001de2df9a82af8c8aecb0ae94098915be88faaa33a6857068cb",
-  "cycle_work_phase_select": "521ca3c44e9f31cbbe265c52ce69dbb4be35ceb8d64b2cc501f1f342df5cfcf1",
-  "session_entry_admit": "52722d1d49feb8938c47d8b5f0c1c27fdbae0980f0ebe31d073cf5b775c61b73",
-  "cycle_entry_observe": "9c681852d8c9111a7cf4827774ad26046f0edc858bd76690636b8bd6a3f5f939",
-  "mode_work_preflight": "f9db2ad953eed56d56111a5d6b588f1d49df1c6ebfdd048b42e4c8d2361e15f9",
-  "mode_work_observe": "50f8c9cfd3480ec115d1a761509d34d294bdc7d63c50622ffb44cf94d59ad7e4",
-  "mode_work_evaluate": "3ff0c74ef8925b0c10c449edc685e92e2d1cb8deb0a2177dd9baf83b382d4cf9",
-  "cycle_terminal_checkpoint": "3ac27e4cf4a52c3bed4b0da5fd53f79ed3e1d376e254c64761c1187c18f4e97f",
-  "session_git_checkpoint": "50fd2864441b920b925c94bbea37db5e63bdf8a6ba709007a13059caa88ac8c0",
-  "session_start_finalize": "6abf1bc55fde834bf41cf84b53ba8aa2f83aceb3961e7f51d3cd4156fd1e96f0",
-  "cycle_context_refresh": "002c31f205fe2656ef686bdef450b3a62816e02af1d1f91966cbbce9c6f7888c",
-  "branch_cycle_audit": "adc7828a8b6ec2383aef38f8fa534dc93eaeb132836ac92922ad0dc022a3e5d3",
-  "cycle_checkpoint_finalize": "c08e3930cb75b76f35d24fb43f3e6fcff71020f56044ea64411531499e584e15",
-  "cycle_prework_select": "45f6590561b0186ed29958161e47c6d7cb1ef3174427086bb59611b993510051",
-  "cycle_prework_evaluate": "1f91963b9794bdd5078eadacd2697cca759d0adee5e0e79f7507e7368b94ef50",
-  "cycle_plan_record": "c6aed6e2141be80f5b1b79906ca65ad4dbcebd4e69891358d6e28603f5bad5ba",
-  "drift_completion_select": "9a7a407ce4600632d001d5dbf1fd9a502825b951bcbaa3ea10a4b179aa64238f",
-  "drift_completion_decision": "c10c353c014785be8b772b727c7b8920caee89877fd7880add48e546cabbea9b",
-  "drift_followup_select": "10968bed210a38c751699e7759f327c0c64285591fd0d7ef0d0a08c0cc3d4fee",
-  "drift_report_evaluate": "5ea4a60b4d403e558c3bf2fe2183b3753b2625bfffef1b465ea7305dcda90fc5",
-  "drift_check_finalize": "ccff2d32505a3fd48cf2049489dff8ff6b252bdb1089d2861863a427c9b11025",
-  "drift_recovery_decision": "92675e3fb7206a9507fd4f38ef574b0347e5149ac53019a121c546ddf0a29ace"
+  "spike_conversion_admit": "5eae93a1965d9b82964110722ddff8adf1ecc512714a05c1fa2eb4e9cc8a71b0",
+  "spike_conversion_decision": "21b0c50c52a87c3f15c814a31e76f9f51805840985d5ffb1b216b9c2a638f721",
+  "spike_conversion_select": "3a2dffcfa1734b607bb42633d249ebecf370cb11817231f7431f5f0c9fe2d19b",
+  "spike_cycle_initialize": "18818bcd884ac6c59849e4dd3c24a51f043f7ba2fedfc4a63d36bead6534cb42",
+  "spike_conversion_finalize": "18faaa47f65c12cbf9fc36b67761c1da77824d02eb2dab5f0ae8dc26d798c5eb",
+  "spike_experiment_admit": "d9c6aeb846ceb54d4d89e801dd974eff00fb7d18e9e4672cc09786fa3669bde0",
+  "spike_experiment_execution_admit": "062d4573ecdd2795bfdd1eb636df4dae528f522e51f75fa48bafcafb9efce4df",
+  "session_pr_redelivery_push": "1f37cc5a8db6a6c1dcb53f7f9245e7b288751b9dadc9fe6cb7c7cdb13ea88a01",
+  "session_pr_correction_cycle_initialize": "2beb9c755746002888c2d7fe1ebe0ab8aa331a73fc054b9571585fe1cc37a90f",
+  "session_pr_correction_decision": "ae75c398dd26131f3713f12f2e6f34279803a899e1a99602ce993ef753eb1743",
+  "session_pr_correction_checkpoint": "aed327d73061733d505a6360dc249fd8a95ab22e7d206a6abb32be60b8f54972",
+  "session_pr_correction_reopen": "8eb773ce4d068a9ef2cd6e97b6c7e744c896066b4972155266d123e61d41cf9d",
+  "session_pr_triage_select": "d5813aec368b0325a34aa1589cfd5eb1ebb3986377df6bffceb88d9edcb6cea6",
+  "session_pr_triage_evaluate": "1a94aab98e45ec3ad38161c195ba1a40567e6587ca058bf7021a96668240b0d8",
+  "session_pr_review_event_route": "14cd8304299a568bf915c3d5e961d22084fc91ff63c8db2230eb337ace44af33",
+  "session_pr_review_receive": "06d7af308de3d899163fbb0023b41548a3cb03ce990321491a1683f24b4ef97b",
+  "session_pr_review_content_observe": "97ade8375e86afcae6af71b998b74fade7a64e3fe24e859ef9ca051d038926bc",
+  "session_pr_checkpoint": "473924de1a3d6111ab17df3636f0f85a7a7e018b1882268cece219de0be11dff",
+  "session_pr_update_push": "b39c32ad8ceb85b8c8eec2227fad1c8c29a3279152844209da6b7de27a3fec97",
+  "session_pr_record": "6c30a4ff7a99c21f8a95494075936dc6a1698def686bad5b03e9b03449a2ab75",
+  "session_branch_integration_decision": "1668d257f37065a4df3984ff9c21120df0878571e61f8e51ba42fda1aa6939fe",
+  "session_branch_integrate": "aa175b810c8283192332bea451ab26104cd9b3e130af82e949e286aedbe536f5",
+  "session_delivery_checkpoint": "ba6b020814b42afeaa64b3762e760d197bb4b7aef09ef8971ce94091245c62f7",
+  "session_preclose_checkpoint": "0c64aa5519a171c2fe84e170acfd0cf335eba2f1ad38ef8e19039fd360c343b8",
+  "session_closure_decision": "9cdf9c0a99e85c6ad0327d3577eec72f61e47686e699fe3c518103a9fe11c7e4",
+  "session_close_admit": "f5b4acac18041cc1411c361d2fa1d9a5778e432e0f1df353134b270f43529969",
+  "baseline_promotion_checkpoint": "cde02cdc286c4e132573a099e631a513454181934de1af7f1bfe4ca967279a91",
+  "baseline_promotion_finalize": "286e60b5557bf7c680a44e06523a2ce0c1c3dda836349030cc94c1cbb10dc612",
+  "baseline_promotion_decision": "ac4eed1c5afd189ceed7585724d713072a9b517e2b639301965dd925398c75a1",
+  "baseline_promotion_record": "28898e70774a4e463d4c407276f697d845c408fb025ee5aaf7546ffde8d0ab00",
+  "cycle_close_completed_select": "639f9ee67cb69e610ada2f854c0991b041aa7b17fc45d7ccc2d3e2b48a2032c1",
+  "cycle_close_finalize": "ae8131c8a3a47b0e9cbfd36c706f6c6c18dd2c4577afae90e955422ff66639b0",
+  "cycle_close_record": "a644ca1e67222acd70b2514b484697d870023ef6ea52f6bd0dc25c9780dc18b9",
+  "cycle_closure_decision": "bf080462bb549cba241b7a1baf1b125a40751ee511b80d9f416aa99ada9549eb",
+  "cycle_audit_select": "d71905e24bd3d8b9e8f7b506b2cd5b487ede53aa32f863c71cef23113b6f128e",
+  "cycle_audit_evaluate": "32944d631d2c93d2bab19965c57ac94a2930c78a194fbeba433fac73cbe6bec4",
+  "cycle_task_select": "f4e020b8d6b0fb0b9192612050dad83fe9cd02948dd5f7a3c766302550566848",
+  "cycle_task_work_evaluate": "721e7a7ab7808e47defa7e3309fb6f384a9233d26dc23902d6dce7eb899c4d2b",
+  "cycle_task_advance": "e77425455f1f9267b93e882b5ecf95f4f31967ee0b5351d326ade54f8c4391ca",
+  "cycle_validation_evaluate": "4cde0c820f812b7f45647ce01a1c9fb79adda78237d409f8eb4be6bf5672b95a",
+  "cycle_validation_execute": "a4ef26fecb9d541f05cd2074bf5d5dde8dc22e855496dad7906f3799e036cd13",
+  "cycle_readiness_evaluate": "b78dcb13708322ae1c99a28c9c63d49098947155d05706150061231014e04e99",
+  "cycle_implementation_enter": "b613f832a4594e36e2c5c774f922e6daa210147aa08a17d9b7740d02d38401ad",
+  "context_reload": "64e813cff6cf61694dabf81d49ff574d387cf11b79e24f9e5d6f124ee72fae86",
+  "workflow_entry_select": "d413150252c46703ed6180aae97f674c7f07c3d69a9c591e32acdab793f4171d",
+  "cycle_retained_verification_admit": "88fa59ef9ec9e3243851b6bffccdebb3eb62a61177fed470e521a5447c751c17",
+  "cycle_retained_validation_admit": "c3e718f0c5d372e4b4e20bc1492b4f315259a6962b60aa38530e532ceb342360",
+  "cycle_work_phase_select": "ebf3be515c26d3932bce165952e83fdb9ad7e1f6289575fd104f5b48466b9d7e",
+  "session_entry_admit": "bc36d100e15bd74a9ca89c2cda9890b264cfc26c07f1048d611eba15415be1d9",
+  "cycle_entry_observe": "ba936a16e806b00125976db46969c7a8cd1877c9be8f8cba033ca54a8bda4d47",
+  "mode_work_preflight": "7cd5cffcc03405c78de7d899b0d89ba7167d85e452d605f26c657c29b8b9b5d0",
+  "mode_work_observe": "9db74e502080d0001fd80abc137e52aa83b01e15044ca7ef9c72469f300b4ece",
+  "mode_work_evaluate": "95ea81618aa5e20bfd5a038b04ec0e0d21814247fbeea709b1208ba5063188d6",
+  "cycle_terminal_checkpoint": "99cd7983dc9c99ccc08ab55ffd9018b83e4bb09d5c36f14b9bd544d5d88ff4cf",
+  "session_git_checkpoint": "d093c5ac7f153af5e448728e37c41fbb463521daeb3177c1fe1d093e73c3e92f",
+  "session_start_finalize": "a19321bf09c93184a58a12730d76c66402026d1ab84b0a7830aa0e4be5345dc5",
+  "cycle_context_refresh": "1dd6e9561fc27bcfcde29f484210b788a12696c022e3023dfb067bb6efd701d7",
+  "branch_cycle_audit": "e4dd1ff39afb2feb34fe3a9552e41aacd944c49ffc9311cc7aa9878ae6637958",
+  "cycle_checkpoint_finalize": "9bf0eab74eb0cedc5224dbb8197e755b0ce6f8cba792a3120ceb65bfede783d4",
+  "cycle_prework_select": "bb4314590ab4de7ba5279f6a30ef8e5ef167fc7241d5f08b2e39827d5217eb7f",
+  "cycle_prework_evaluate": "36e3205821c326e137cdbabcd54fa36777cd6ddec6a1953028096f9e5d693b66",
+  "cycle_plan_record": "4ecc2636b00c627e6feee992eb92bc4eb6f0b16262fd13600c21a85ad6355366",
+  "drift_completion_select": "8a501c0693396ccd83fcb289f234513d46807b84750b4e2f440b704130339a59",
+  "drift_completion_decision": "2e6bf08a399a8466e23ca96277885a0e5b53da59763ba1334f5132cfe12b57fe",
+  "drift_followup_select": "e12d876603810f2872b76afdc51785773cc50ed71dc5cebf17774ea8f7eaf5df",
+  "drift_report_evaluate": "4a280927628d525be53291da7554c588a3c56cc83c16a0da6d081991a7d06be2",
+  "drift_check_finalize": "ae22fa9a39c2ca357983fefb5a51cd6bf2602d033e336307808b7799e4762ac3",
+  "drift_recovery_decision": "5db8d9b4c7770f0cd441924b47faf4402b3b84e61b1d7c2d7bdce10ecb986518"
  },
  "call_targets": [
   {
    "model_id": "aidn-standard-checkpoint-delivery-preparation",
-   "revision": 29,
-   "model_sha256": "224393ff4c1e720ba224c23741c101d1fced0e5db9e9e8647a6233e2eb35d91d",
+   "revision": 30,
+   "model_sha256": "84e2f1a6c89f24b74a56b715b980afa1f2aa20cc46b6b54cf90d767e68b4c873",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-checkpoint-delivery-preparation",
-    "revision": 29,
+    "revision": 30,
     "participants": [
      {
       "id": "project"
@@ -2899,13 +2899,13 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-integration-preparation",
-       "revision": 68,
-       "model_sha256": "1d68c8544e0a77498914456bc630b2d4c97c0bf5f034464476f6370c7eed9c70"
+       "revision": 69,
+       "model_sha256": "7f044120fcc69b6321e71a887473bb77f0c3cb96d5232480a494815309484b5b"
       }
      }
     ],
     "operation_pins": {
-     "session_close_finalize": "d12359ba9b6f5226116090729bd9ef4a826a3d1eb8c768f63b7ff759317fa5e0"
+     "session_close_finalize": "818823ed27764baa7038bb967a9fe9502907315817b22caf1320e78380ad13d0"
     },
     "call_interface": {
      "parameters": {},
@@ -2929,12 +2929,12 @@
   },
   {
    "model_id": "aidn-standard-delivery-preparation",
-   "revision": 33,
-   "model_sha256": "6a840918b84928bd22812d2e6db400bd5ced24df23997ad3014408e79beb58be",
+   "revision": 34,
+   "model_sha256": "5da268c303e7efb7529c126866b331cab179a9c36890c15c05c8ed6a3ff204d6",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-delivery-preparation",
-    "revision": 33,
+    "revision": 34,
     "participants": [
      {
       "id": "project"
@@ -2950,8 +2950,8 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-session-close-preparation",
-       "revision": 76,
-       "model_sha256": "248ac44c2840231699ebf6d147e24a3f3f671ddd1979e99081a9f17b0a15fdb9"
+       "revision": 77,
+       "model_sha256": "ac25a7f8eddcfb4f30cb1e6d7735f52b9526b9a94115268f52a4e9b4f82c96fb"
       }
      },
      {
@@ -2969,8 +2969,8 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-integration-preparation",
-       "revision": 68,
-       "model_sha256": "1d68c8544e0a77498914456bc630b2d4c97c0bf5f034464476f6370c7eed9c70"
+       "revision": 69,
+       "model_sha256": "7f044120fcc69b6321e71a887473bb77f0c3cb96d5232480a494815309484b5b"
       }
      }
     ],
@@ -2997,12 +2997,12 @@
   },
   {
    "model_id": "aidn-standard-integration-preparation",
-   "revision": 68,
-   "model_sha256": "1d68c8544e0a77498914456bc630b2d4c97c0bf5f034464476f6370c7eed9c70",
+   "revision": 69,
+   "model_sha256": "7f044120fcc69b6321e71a887473bb77f0c3cb96d5232480a494815309484b5b",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-integration-preparation",
-    "revision": 68,
+    "revision": 69,
     "participants": [
      {
       "id": "project"
@@ -3035,8 +3035,8 @@
      }
     ],
     "operation_pins": {
-     "session_delivery_checkpoint": "4dacccaa06c3e4ee47fe1d2f2f7109dc4864e701a21d9bca3acf3687eb814e58",
-     "cycle_close_completed_select": "796ea4e1bf90929693b09e1bf9e5dd719a76a32d29e0800d59072750e2236690"
+     "session_delivery_checkpoint": "ba6b020814b42afeaa64b3762e760d197bb4b7aef09ef8971ce94091245c62f7",
+     "cycle_close_completed_select": "639f9ee67cb69e610ada2f854c0991b041aa7b17fc45d7ccc2d3e2b48a2032c1"
     },
     "call_interface": {
      "parameters": {},
@@ -3060,12 +3060,12 @@
   },
   {
    "model_id": "aidn-standard-session-close-preparation",
-   "revision": 76,
-   "model_sha256": "248ac44c2840231699ebf6d147e24a3f3f671ddd1979e99081a9f17b0a15fdb9",
+   "revision": 77,
+   "model_sha256": "ac25a7f8eddcfb4f30cb1e6d7735f52b9526b9a94115268f52a4e9b4f82c96fb",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-session-close-preparation",
-    "revision": 76,
+    "revision": 77,
     "participants": [
      {
       "id": "project"
@@ -3105,9 +3105,9 @@
      }
     ],
     "operation_pins": {
-     "session_close_finalize": "d12359ba9b6f5226116090729bd9ef4a826a3d1eb8c768f63b7ff759317fa5e0",
-     "session_close_checkpoint": "aefd079acd97e1602efc0fbfa92dea9c8352dc0d91474a5db1f893f1abecb0a6",
-     "session_close_record": "f4d0a11b26ce9cf686d5b14bcc73f5b5172358b9f15dc1950c877f6b5912deca"
+     "session_close_finalize": "818823ed27764baa7038bb967a9fe9502907315817b22caf1320e78380ad13d0",
+     "session_close_checkpoint": "9429a7c5c54773270b006c7598a99092b3a05fe292e082c85d00fc7751fb4e3b",
+     "session_close_record": "55b8b1c5b5cec9ffd36aa1e06ed8a288d884843aada8f76f37869583d8a1f498"
     },
     "call_interface": {
      "parameters": {},
@@ -3140,12 +3140,12 @@
   },
   {
    "model_id": "aidn-standard-work-preparation",
-   "revision": 85,
-   "model_sha256": "7790afb07a30be6385dbc32cc91c49fa8797b07d74252459eadc853742d3d808",
+   "revision": 86,
+   "model_sha256": "9252d8ea03610d23a307c2989f614af2df9495ce7343fb72f4e3757f87a28af4",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-work-preparation",
-    "revision": 85,
+    "revision": 86,
     "participants": [
      {
       "id": "project"
@@ -3161,8 +3161,8 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-cycle-preparation",
-       "revision": 215,
-       "model_sha256": "7cb4dba05ac45d4adda1022b1445a72ab840f78901636ba075a84d084ab83a3e"
+       "revision": 216,
+       "model_sha256": "4d4683d6995d508231a41dce9d42ae1b0eda6edb842e4925c567622ad54ae67a"
       }
      },
      {
@@ -3182,7 +3182,7 @@
      }
     ],
     "operation_pins": {
-     "cycle_execution_source_select": "5fa8e84a1c863dd4ce87f014ecb74e815b6d88f93c5085e37a1e299d92cb8ff9"
+     "cycle_execution_source_select": "3a1418c7e27f354ce30049c2b580150f0a8c0540e995d7957587d90269b893a1"
     },
     "call_interface": {
      "parameters": {},
@@ -3214,12 +3214,12 @@
   },
   {
    "model_id": "aidn-standard-retained-promotion",
-   "revision": 85,
-   "model_sha256": "9d11a7b365c027a01c1a7b7b6f3474279d4f1107a9e108dae2156ee1f1fcb548",
+   "revision": 86,
+   "model_sha256": "d03426ba15a6166477d27b4f73b18793e78609efd0079d3aa4d6d6c87fe63f48",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-retained-promotion",
-    "revision": 85,
+    "revision": 86,
     "participants": [
      {
       "id": "project"
@@ -3252,8 +3252,8 @@
      }
     ],
     "operation_pins": {
-     "baseline_promotion_finalize": "712ef18d03ff92b12496dbee9475a60529f462b4644ecb381cd53e3cf1d6a915",
-     "drift_check_finalize": "ccff2d32505a3fd48cf2049489dff8ff6b252bdb1089d2861863a427c9b11025"
+     "baseline_promotion_finalize": "286e60b5557bf7c680a44e06523a2ce0c1c3dda836349030cc94c1cbb10dc612",
+     "drift_check_finalize": "ae22fa9a39c2ca357983fefb5a51cd6bf2602d033e336307808b7799e4762ac3"
     },
     "call_interface": {
      "parameters": {
@@ -3295,12 +3295,12 @@
   },
   {
    "model_id": "aidn-standard-retained-validation",
-   "revision": 81,
-   "model_sha256": "d2ac71f32624301dcbf9ea605799ecae0b0a5f6ebdc27cca83f5a2112e6f51f6",
+   "revision": 82,
+   "model_sha256": "0d5f048eb4874a85eca1510b0ecebbc38b874eaf10465f655532ca12840145e8",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-retained-validation",
-    "revision": 81,
+    "revision": 82,
     "participants": [
      {
       "id": "project"
@@ -3359,17 +3359,17 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-final-verification",
-       "revision": 352,
-       "model_sha256": "723c9f0dcb506037d30d5108a8fb2a112b5cc64e21a35cab76ced270717a3f2c"
+       "revision": 353,
+       "model_sha256": "2bf0d18631fe36b3ccd358656837f23edca94f16bb1f28078202a9ad5c058156"
       }
      }
     ],
     "operation_pins": {
-     "cycle_task_select": "095950d697005b4e08ed1c40993d14f0fc10ee100ca41fa364796173eea6392f",
-     "cycle_task_advance": "8a19383198fbb4f68d5b8894fd8d629390d973ab5ac6a024ad641777f9a4cbef",
-     "cycle_validation_evaluate": "5886e1e52e9449f9e0a13a0bacff64d575a0e48b9483bb5e4899054200c7c5af",
-     "cycle_validation_execute": "b72a665755e19af36893da8c90dd8a38ed4ebde279e57ba8379e4d2cc9c0a5bd",
-     "cycle_retained_task_work_observe": "17432a4a00f0ba2750c3ffa4baa2316276e832d8abd489903d1754c2b5a33727"
+     "cycle_task_select": "f4e020b8d6b0fb0b9192612050dad83fe9cd02948dd5f7a3c766302550566848",
+     "cycle_task_advance": "e77425455f1f9267b93e882b5ecf95f4f31967ee0b5351d326ade54f8c4391ca",
+     "cycle_validation_evaluate": "4cde0c820f812b7f45647ce01a1c9fb79adda78237d409f8eb4be6bf5672b95a",
+     "cycle_validation_execute": "a4ef26fecb9d541f05cd2074bf5d5dde8dc22e855496dad7906f3799e036cd13",
+     "cycle_retained_task_work_observe": "98378ec0c9e065b9685e2c518fee2398c5ba4b761225d31e2b422b5bbc57e730"
     },
     "call_interface": {
      "parameters": {
@@ -3453,12 +3453,12 @@
   },
   {
    "model_id": "aidn-standard-cycle-closure-review",
-   "revision": 94,
-   "model_sha256": "5877441b1d038ba11db892f538c81cf7c693380540a12b6fb06ad570f15e544c",
+   "revision": 95,
+   "model_sha256": "2ab4097a1f77bbaf82223d177e8e19817655a9309ff677c0074b05b937a44ae1",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-cycle-closure-review",
-    "revision": 94,
+    "revision": 95,
     "participants": [
      {
       "id": "project"
@@ -3491,8 +3491,8 @@
      }
     ],
     "operation_pins": {
-     "cycle_closure_decision": "4406cbcc9c7c9452abd25279ef1c22670545ed4d56f60874e082618d15f1e8c2",
-     "cycle_audit_evaluate": "a2de7bfd12d37327a672ef825236cb5cb9f31bdfa443a6399e2552799ece4426"
+     "cycle_closure_decision": "bf080462bb549cba241b7a1baf1b125a40751ee511b80d9f416aa99ada9549eb",
+     "cycle_audit_evaluate": "32944d631d2c93d2bab19965c57ac94a2930c78a194fbeba433fac73cbe6bec4"
     },
     "call_interface": {
      "parameters": {},
@@ -3521,12 +3521,12 @@
   },
   {
    "model_id": "aidn-standard-final-verification",
-   "revision": 352,
-   "model_sha256": "723c9f0dcb506037d30d5108a8fb2a112b5cc64e21a35cab76ced270717a3f2c",
+   "revision": 353,
+   "model_sha256": "2bf0d18631fe36b3ccd358656837f23edca94f16bb1f28078202a9ad5c058156",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-final-verification",
-    "revision": 352,
+    "revision": 353,
     "participants": [
      {
       "id": "project"
@@ -3559,8 +3559,8 @@
      }
     ],
     "operation_pins": {
-     "cycle_validation_evaluate": "5886e1e52e9449f9e0a13a0bacff64d575a0e48b9483bb5e4899054200c7c5af",
-     "cycle_verification_enter": "349bd0af07a6eff42e4df72a5097df26c5a3e0ea3ec322820fb0fb82c78ec63c"
+     "cycle_validation_evaluate": "4cde0c820f812b7f45647ce01a1c9fb79adda78237d409f8eb4be6bf5672b95a",
+     "cycle_verification_enter": "707fa75041c4780cae5a947940ff5e80f6e3b5d734d7820cadfee2ef52e8485b"
     },
     "call_interface": {
      "parameters": {
@@ -3606,12 +3606,12 @@
   },
   {
    "model_id": "aidn-standard-pr-review-completion",
-   "revision": 343,
-   "model_sha256": "8f38114da98ceb9ea58648d6cad855e09f7595fbcc03e033772f9592b702f890",
+   "revision": 344,
+   "model_sha256": "d5d7e21e8cbaf7e3ec0df8b2c06eea75eba7127939403c3fd4cf249bcdb22241",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-pr-review-completion",
-    "revision": 343,
+    "revision": 344,
     "participants": [
      {
       "id": "project"
@@ -4030,28 +4030,28 @@
      }
     ],
     "operation_pins": {
-     "session_pr_review_reply_select": "b7f42b2adb68387fff26d9f96017d9da5f56f127b762cf0fa4aa868f13faf5bf",
-     "session_pr_review_reply_publish": "85f3843213f359c4b428562e6de59d51616e5c0643302c43dcfd15deb8938456",
-     "session_pr_review_resolution_select": "7ae3c8a1e024212ac3097c202442b521fbb63c1a936d4b25de54f86f1b36299e",
-     "session_pr_review_resolution_exception": "505f055ed57fd713b6613a0ea08d7cc98942f0872d5a686c0d3c626358d74869",
-     "session_pr_review_thread_resolve": "b2d98533efbe045da943914557c583ef136ee4d2dd8615e3e101efd2165dc157",
-     "session_pr_review_effects_verify": "b7490d65043519d7d6e75377bc768bff4edf36bfc8f39edb1d789753a862f861",
-     "session_pr_premerge_observe": "043f5b2af5ca49cd40efa59753e986a8205b1e062ce2c60dc57fb958965d717c",
-     "session_pr_checks_accept": "a96fd0f6d7698f133124d820a65f2bf6f4016e7688e2a903d2cf0d69bd38ec56",
-     "session_pr_merge_basis": "0e115cc836a3042619a7f63627093a26fb7255df323235578dd42f6c9227351c",
-     "session_pr_external_merge_disposition": "8641a515d5c94a75bc0b2b84a683caf45be493788d5bdab97f45792c49d604c9",
-     "session_pr_merge_consent": "db104cab026dced6c115f25dd562bef3501222489b7fd7551c0240ff45c6843d",
-     "session_pr_merge_execute": "d17aea35c37e5a3abd6f63adffa28fdeaff449e11ad0d31acf110b3cfc0068eb",
-     "session_pr_post_merge_fetch": "4719f6edbd9f45f9f24e1dfd58e80f13283d05415b25238dbc5589626679f537",
-     "session_pr_post_merge_checkout": "da60d4cb48257963a5f6a22ca6521528c4be1c555862ed350d4f9417e3c6dbe9",
-     "session_pr_post_merge_alignment": "6665393910abd2e942bc018184ad82930f6418d7220e32c32b6509121d0df992",
-     "session_pr_post_merge_measure": "e6ae698d8ff7206f81a406a3eeb3d18b9167014250caa49ea1917169b5f34c27",
-     "session_pr_post_merge_decision": "62401154b427556672a287645e2b75adf4888c05fe2bc14aceb57e87fdc099ee",
-     "session_pr_post_merge_fast_forward": "35257722419a5f45271d226e5d0602d13843105f832571c5b6649af37c90911e",
-     "session_pr_post_merge_complete": "6ff5a890386b93c0dd971610424c12ebf12fb8218c507195f9e6af7e59e583d4",
-     "session_pr_incident_record": "ae87a7fdada03267dcd8ccb176eb95d07db2dbcd7814b44cf6d92c8c79cebaf2",
-     "session_pr_incident_resolve": "8d023c09db10c7491820dd6d5c60bd5eaae40e94ac5eb15e971a15a884651d85",
-     "session_pr_incident_close": "e1bc78669ef81bac7e34eeacfc151136aa50450fb0928f6137ce5c236579e180"
+     "session_pr_review_reply_select": "a363c47efe87452528060ca5b4d61c6330377a095103aef2456bd1127c429714",
+     "session_pr_review_reply_publish": "b945887a500d3f4a903f5ea1d193d7e5af12e6057b1958faf9d0c9cfb54191e4",
+     "session_pr_review_resolution_select": "6edfcb7cde4d47ba51deb3c0420c1db55d7d0ada56c76442bcc30a80198b4eea",
+     "session_pr_review_resolution_exception": "0028b2aa9be43b26c21944efdec121fc15c1ccdf2113f54d00d7cf2cabfef8a8",
+     "session_pr_review_thread_resolve": "b664b708a3f8a9300dc936608a48b1c799f53adbd9d0c87b43d9e7043941f11d",
+     "session_pr_review_effects_verify": "8bb56ac6d55b88df9c15bd8f1aaaee2358f0d578a8294a1e90764cb4495def5e",
+     "session_pr_premerge_observe": "261fc4ae7843c94d6fb52a85c7311415f70a30e9b6896212a4a6b03860dbf640",
+     "session_pr_checks_accept": "7b4304c9d32dc47d0e63079cb9cf27ca1d8c925264a3ae9a8432b0f496230d97",
+     "session_pr_merge_basis": "38f581732def02fdc78614094b2663c3796283b3219c6096be79dd70ad44e4c2",
+     "session_pr_external_merge_disposition": "c10dee1582ff753307c83a452e0a8c46e2999368abe96a31d321d96ec496b856",
+     "session_pr_merge_consent": "02b682c399bb29101f68bbff3ae4aea5723cdd08fb7b1391d63d306679bfaf25",
+     "session_pr_merge_execute": "a9382cbde0c9a5ff7dcf8bf5bb0f1002bb85c857fe2c9b8da47b2ce7c4f2c1f0",
+     "session_pr_post_merge_fetch": "4c6737892efebda6dc79f02312f36fea414b27370b09e438693060d0f1234009",
+     "session_pr_post_merge_checkout": "ec61b6d0e75403e66e964526d4109225776e0c1174a5241f5b71944b614b16a4",
+     "session_pr_post_merge_alignment": "0cc478c375539b7cec9319f1f9b222c4d93a9453cddd8ab264f72c97c44aec0d",
+     "session_pr_post_merge_measure": "869e090257ab61035c8c245b6c6d1550b73aeb2e58b69a47b98b8033df1fcb9d",
+     "session_pr_post_merge_decision": "085f556f03611b3cf957c7fcf624aa53629cab44573327051f81e0de6cb8600e",
+     "session_pr_post_merge_fast_forward": "3a89560d1f7aeefc67b145b7c736710c86c3e3a2c6e6539bdf4f728d2504cf7f",
+     "session_pr_post_merge_complete": "0002d79f080be61a3bbadabdb817f071f8af9f1a5fa49bece4923a6f6c38db82",
+     "session_pr_incident_record": "dbed7468a40fb8d1af8393d6938c867e139685c2f6edc845990b0c252cb5fc51",
+     "session_pr_incident_resolve": "767777a42cc2bb736ec6bb36dbe02368eb1cd2969b22a5d42a0f94dcb0c22bc9",
+     "session_pr_incident_close": "0579cd3dbdcdbd86351040658af4c2cd4ea5b8a07a2098224fccf53a87131c31"
     },
     "call_interface": {
      "parameters": {
@@ -4444,12 +4444,12 @@
   },
   {
    "model_id": "aidn-standard-pr-pretriage-completion",
-   "revision": 325,
-   "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e",
+   "revision": 326,
+   "model_sha256": "e8d4976fd178db558e88e45b042850c4beaf7fd6024963c7d4722c9bcd66f91e",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-pr-pretriage-completion",
-    "revision": 325,
+    "revision": 326,
     "participants": [
      {
       "id": "project"
@@ -4660,18 +4660,18 @@
      }
     ],
     "operation_pins": {
-     "session_pr_merge_basis": "0e115cc836a3042619a7f63627093a26fb7255df323235578dd42f6c9227351c",
-     "session_pr_external_merge_disposition": "8641a515d5c94a75bc0b2b84a683caf45be493788d5bdab97f45792c49d604c9",
-     "session_pr_post_merge_fetch": "4719f6edbd9f45f9f24e1dfd58e80f13283d05415b25238dbc5589626679f537",
-     "session_pr_post_merge_checkout": "da60d4cb48257963a5f6a22ca6521528c4be1c555862ed350d4f9417e3c6dbe9",
-     "session_pr_post_merge_alignment": "6665393910abd2e942bc018184ad82930f6418d7220e32c32b6509121d0df992",
-     "session_pr_post_merge_measure": "e6ae698d8ff7206f81a406a3eeb3d18b9167014250caa49ea1917169b5f34c27",
-     "session_pr_post_merge_decision": "62401154b427556672a287645e2b75adf4888c05fe2bc14aceb57e87fdc099ee",
-     "session_pr_post_merge_fast_forward": "35257722419a5f45271d226e5d0602d13843105f832571c5b6649af37c90911e",
-     "session_pr_post_merge_complete": "6ff5a890386b93c0dd971610424c12ebf12fb8218c507195f9e6af7e59e583d4",
-     "session_pr_incident_record": "ae87a7fdada03267dcd8ccb176eb95d07db2dbcd7814b44cf6d92c8c79cebaf2",
-     "session_pr_incident_resolve": "8d023c09db10c7491820dd6d5c60bd5eaae40e94ac5eb15e971a15a884651d85",
-     "session_pr_incident_close": "e1bc78669ef81bac7e34eeacfc151136aa50450fb0928f6137ce5c236579e180"
+     "session_pr_merge_basis": "38f581732def02fdc78614094b2663c3796283b3219c6096be79dd70ad44e4c2",
+     "session_pr_external_merge_disposition": "c10dee1582ff753307c83a452e0a8c46e2999368abe96a31d321d96ec496b856",
+     "session_pr_post_merge_fetch": "4c6737892efebda6dc79f02312f36fea414b27370b09e438693060d0f1234009",
+     "session_pr_post_merge_checkout": "ec61b6d0e75403e66e964526d4109225776e0c1174a5241f5b71944b614b16a4",
+     "session_pr_post_merge_alignment": "0cc478c375539b7cec9319f1f9b222c4d93a9453cddd8ab264f72c97c44aec0d",
+     "session_pr_post_merge_measure": "869e090257ab61035c8c245b6c6d1550b73aeb2e58b69a47b98b8033df1fcb9d",
+     "session_pr_post_merge_decision": "085f556f03611b3cf957c7fcf624aa53629cab44573327051f81e0de6cb8600e",
+     "session_pr_post_merge_fast_forward": "3a89560d1f7aeefc67b145b7c736710c86c3e3a2c6e6539bdf4f728d2504cf7f",
+     "session_pr_post_merge_complete": "0002d79f080be61a3bbadabdb817f071f8af9f1a5fa49bece4923a6f6c38db82",
+     "session_pr_incident_record": "dbed7468a40fb8d1af8393d6938c867e139685c2f6edc845990b0c252cb5fc51",
+     "session_pr_incident_resolve": "767777a42cc2bb736ec6bb36dbe02368eb1cd2969b22a5d42a0f94dcb0c22bc9",
+     "session_pr_incident_close": "0579cd3dbdcdbd86351040658af4c2cd4ea5b8a07a2098224fccf53a87131c31"
     },
     "call_interface": {
      "parameters": {
@@ -4886,12 +4886,12 @@
   },
   {
    "model_id": "aidn-standard-retained-external-merge",
-   "revision": 56,
-   "model_sha256": "6f41a38dffc42593083eae82bb3aaa241b7c5d8334b88efe9301256e9f56e8e5",
+   "revision": 57,
+   "model_sha256": "2609e7dcffb7c0f0482ed1090adc0415cd913b14e2381f054fa4e6565de4d698",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-retained-external-merge",
-    "revision": 56,
+    "revision": 57,
     "participants": [
      {
       "id": "project"
@@ -4954,8 +4954,8 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-retained-merge-consent",
-       "revision": 7,
-       "model_sha256": "5374222bf03a5f05312e6a707b0cab9d9b313c59c14ad9c27815a5bf72aa51bd"
+       "revision": 8,
+       "model_sha256": "d7248185bfe8ccda826ca61fd85b711953454bb5d0cd277c46e2c20d485ffae3"
       }
      },
      {
@@ -4964,8 +4964,8 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-recorded-post-merge",
-       "revision": 47,
-       "model_sha256": "f5d66143e1291cd2275be18fc05702165bc73d0bbc74ed0f6ded709aab50b76c"
+       "revision": 48,
+       "model_sha256": "8dcc225d3f989d820cdf755b4f7eef6a41c0391aa5b48619acb2a303cfea77b0"
       }
      },
      {
@@ -4974,8 +4974,8 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-retained-post-merge",
-       "revision": 51,
-       "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
+       "revision": 52,
+       "model_sha256": "254d0a2741c37edd936b13965ed3af6c1ee1f88e43bcf8b4db6ec8cc60e4a932"
       }
      },
      {
@@ -4984,8 +4984,8 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-pr-captured-merge-completion",
-       "revision": 54,
-       "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638"
+       "revision": 55,
+       "model_sha256": "65203b8bda31bde7859f238a9bc1f4e410e49d79558f15b9cf7078f6ef3aeba4"
       }
      },
      {
@@ -5043,14 +5043,14 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-pr-pretriage-completion",
-       "revision": 325,
-       "model_sha256": "18e61fd5ee56d1611f00b1d42707896a9399a596cfda483f40827d82d65f1c3e"
+       "revision": 326,
+       "model_sha256": "e8d4976fd178db558e88e45b042850c4beaf7fd6024963c7d4722c9bcd66f91e"
       }
      }
     ],
     "operation_pins": {
-     "session_pr_review_event_route": "615447ce421f99416f6138eb819dcaf28e0e6c31914f5fc1e129e3b8639b06e0",
-     "session_pr_retained_merge_select": "b356c987c9efbe6ea8d6f10d63c9274355f112b0df04a069b2074cc3a94e17f5"
+     "session_pr_review_event_route": "14cd8304299a568bf915c3d5e961d22084fc91ff63c8db2230eb337ace44af33",
+     "session_pr_retained_merge_select": "e53e9e0b1efa0349e9b7192101b87af93a70ba0a1f004b5489c5d199d11c0b67"
     },
     "call_interface": {
      "parameters": {
@@ -5175,12 +5175,12 @@
   },
   {
    "model_id": "aidn-standard-retained-merge-consent",
-   "revision": 7,
-   "model_sha256": "5374222bf03a5f05312e6a707b0cab9d9b313c59c14ad9c27815a5bf72aa51bd",
+   "revision": 8,
+   "model_sha256": "d7248185bfe8ccda826ca61fd85b711953454bb5d0cd277c46e2c20d485ffae3",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-retained-merge-consent",
-    "revision": 7,
+    "revision": 8,
     "participants": [
      {
       "id": "project"
@@ -5232,16 +5232,16 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-retained-post-merge",
-       "revision": 51,
-       "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
+       "revision": 52,
+       "model_sha256": "254d0a2741c37edd936b13965ed3af6c1ee1f88e43bcf8b4db6ec8cc60e4a932"
       }
      }
     ],
     "operation_pins": {
-     "session_pr_merge_basis": "0e115cc836a3042619a7f63627093a26fb7255df323235578dd42f6c9227351c",
-     "session_pr_merge_execute": "d17aea35c37e5a3abd6f63adffa28fdeaff449e11ad0d31acf110b3cfc0068eb",
-     "session_pr_post_merge_fetch": "4719f6edbd9f45f9f24e1dfd58e80f13283d05415b25238dbc5589626679f537",
-     "session_pr_post_merge_checkout": "da60d4cb48257963a5f6a22ca6521528c4be1c555862ed350d4f9417e3c6dbe9"
+     "session_pr_merge_basis": "38f581732def02fdc78614094b2663c3796283b3219c6096be79dd70ad44e4c2",
+     "session_pr_merge_execute": "a9382cbde0c9a5ff7dcf8bf5bb0f1002bb85c857fe2c9b8da47b2ce7c4f2c1f0",
+     "session_pr_post_merge_fetch": "4c6737892efebda6dc79f02312f36fea414b27370b09e438693060d0f1234009",
+     "session_pr_post_merge_checkout": "ec61b6d0e75403e66e964526d4109225776e0c1174a5241f5b71944b614b16a4"
     },
     "call_interface": {
      "parameters": {
@@ -5346,12 +5346,12 @@
   },
   {
    "model_id": "aidn-standard-pr-captured-merge-completion",
-   "revision": 54,
-   "model_sha256": "74bcae7ea5d34e73ab3487eaf301e70fe472f223a625d02cec2ddac0524c8638",
+   "revision": 55,
+   "model_sha256": "65203b8bda31bde7859f238a9bc1f4e410e49d79558f15b9cf7078f6ef3aeba4",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-pr-captured-merge-completion",
-    "revision": 54,
+    "revision": 55,
     "participants": [
      {
       "id": "project"
@@ -5562,18 +5562,18 @@
      }
     ],
     "operation_pins": {
-     "session_pr_merge_basis": "0e115cc836a3042619a7f63627093a26fb7255df323235578dd42f6c9227351c",
-     "session_pr_external_merge_disposition": "8641a515d5c94a75bc0b2b84a683caf45be493788d5bdab97f45792c49d604c9",
-     "session_pr_post_merge_fetch": "4719f6edbd9f45f9f24e1dfd58e80f13283d05415b25238dbc5589626679f537",
-     "session_pr_post_merge_checkout": "da60d4cb48257963a5f6a22ca6521528c4be1c555862ed350d4f9417e3c6dbe9",
-     "session_pr_post_merge_alignment": "6665393910abd2e942bc018184ad82930f6418d7220e32c32b6509121d0df992",
-     "session_pr_post_merge_measure": "e6ae698d8ff7206f81a406a3eeb3d18b9167014250caa49ea1917169b5f34c27",
-     "session_pr_post_merge_decision": "62401154b427556672a287645e2b75adf4888c05fe2bc14aceb57e87fdc099ee",
-     "session_pr_post_merge_fast_forward": "35257722419a5f45271d226e5d0602d13843105f832571c5b6649af37c90911e",
-     "session_pr_post_merge_complete": "6ff5a890386b93c0dd971610424c12ebf12fb8218c507195f9e6af7e59e583d4",
-     "session_pr_incident_record": "ae87a7fdada03267dcd8ccb176eb95d07db2dbcd7814b44cf6d92c8c79cebaf2",
-     "session_pr_incident_resolve": "8d023c09db10c7491820dd6d5c60bd5eaae40e94ac5eb15e971a15a884651d85",
-     "session_pr_incident_close": "e1bc78669ef81bac7e34eeacfc151136aa50450fb0928f6137ce5c236579e180"
+     "session_pr_merge_basis": "38f581732def02fdc78614094b2663c3796283b3219c6096be79dd70ad44e4c2",
+     "session_pr_external_merge_disposition": "c10dee1582ff753307c83a452e0a8c46e2999368abe96a31d321d96ec496b856",
+     "session_pr_post_merge_fetch": "4c6737892efebda6dc79f02312f36fea414b27370b09e438693060d0f1234009",
+     "session_pr_post_merge_checkout": "ec61b6d0e75403e66e964526d4109225776e0c1174a5241f5b71944b614b16a4",
+     "session_pr_post_merge_alignment": "0cc478c375539b7cec9319f1f9b222c4d93a9453cddd8ab264f72c97c44aec0d",
+     "session_pr_post_merge_measure": "869e090257ab61035c8c245b6c6d1550b73aeb2e58b69a47b98b8033df1fcb9d",
+     "session_pr_post_merge_decision": "085f556f03611b3cf957c7fcf624aa53629cab44573327051f81e0de6cb8600e",
+     "session_pr_post_merge_fast_forward": "3a89560d1f7aeefc67b145b7c736710c86c3e3a2c6e6539bdf4f728d2504cf7f",
+     "session_pr_post_merge_complete": "0002d79f080be61a3bbadabdb817f071f8af9f1a5fa49bece4923a6f6c38db82",
+     "session_pr_incident_record": "dbed7468a40fb8d1af8393d6938c867e139685c2f6edc845990b0c252cb5fc51",
+     "session_pr_incident_resolve": "767777a42cc2bb736ec6bb36dbe02368eb1cd2969b22a5d42a0f94dcb0c22bc9",
+     "session_pr_incident_close": "0579cd3dbdcdbd86351040658af4c2cd4ea5b8a07a2098224fccf53a87131c31"
     },
     "call_interface": {
      "parameters": {
@@ -5790,12 +5790,12 @@
   },
   {
    "model_id": "aidn-standard-retained-post-merge",
-   "revision": 51,
-   "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9",
+   "revision": 52,
+   "model_sha256": "254d0a2741c37edd936b13965ed3af6c1ee1f88e43bcf8b4db6ec8cc60e4a932",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-retained-post-merge",
-    "revision": 51,
+    "revision": 52,
     "participants": [
      {
       "id": "project"
@@ -5903,11 +5903,11 @@
      }
     ],
     "operation_pins": {
-     "session_pr_post_merge_alignment": "6665393910abd2e942bc018184ad82930f6418d7220e32c32b6509121d0df992",
-     "session_pr_post_merge_measure": "e6ae698d8ff7206f81a406a3eeb3d18b9167014250caa49ea1917169b5f34c27",
-     "session_pr_post_merge_decision": "62401154b427556672a287645e2b75adf4888c05fe2bc14aceb57e87fdc099ee",
-     "session_pr_post_merge_fast_forward": "35257722419a5f45271d226e5d0602d13843105f832571c5b6649af37c90911e",
-     "session_pr_post_merge_complete": "6ff5a890386b93c0dd971610424c12ebf12fb8218c507195f9e6af7e59e583d4"
+     "session_pr_post_merge_alignment": "0cc478c375539b7cec9319f1f9b222c4d93a9453cddd8ab264f72c97c44aec0d",
+     "session_pr_post_merge_measure": "869e090257ab61035c8c245b6c6d1550b73aeb2e58b69a47b98b8033df1fcb9d",
+     "session_pr_post_merge_decision": "085f556f03611b3cf957c7fcf624aa53629cab44573327051f81e0de6cb8600e",
+     "session_pr_post_merge_fast_forward": "3a89560d1f7aeefc67b145b7c736710c86c3e3a2c6e6539bdf4f728d2504cf7f",
+     "session_pr_post_merge_complete": "0002d79f080be61a3bbadabdb817f071f8af9f1a5fa49bece4923a6f6c38db82"
     },
     "call_interface": {
      "parameters": {
@@ -6011,12 +6011,12 @@
   },
   {
    "model_id": "aidn-standard-recorded-post-merge",
-   "revision": 47,
-   "model_sha256": "f5d66143e1291cd2275be18fc05702165bc73d0bbc74ed0f6ded709aab50b76c",
+   "revision": 48,
+   "model_sha256": "8dcc225d3f989d820cdf755b4f7eef6a41c0391aa5b48619acb2a303cfea77b0",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-recorded-post-merge",
-    "revision": 47,
+    "revision": 48,
     "participants": [
      {
       "id": "project"
@@ -6047,13 +6047,13 @@
       "participant_ref": "project",
       "target": {
        "model_id": "aidn-standard-retained-post-merge",
-       "revision": 51,
-       "model_sha256": "453e99788c84cdecf4129c431a4b36c11744e236913543f10c08815df24682d9"
+       "revision": 52,
+       "model_sha256": "254d0a2741c37edd936b13965ed3af6c1ee1f88e43bcf8b4db6ec8cc60e4a932"
       }
      }
     ],
     "operation_pins": {
-     "session_pr_post_merge_fast_forward": "35257722419a5f45271d226e5d0602d13843105f832571c5b6649af37c90911e"
+     "session_pr_post_merge_fast_forward": "3a89560d1f7aeefc67b145b7c736710c86c3e3a2c6e6539bdf4f728d2504cf7f"
     },
     "call_interface": {
      "parameters": {
@@ -6169,12 +6169,12 @@
   },
   {
    "model_id": "aidn-standard-drift-recovery",
-   "revision": 315,
-   "model_sha256": "13e9a347179b1f656d70878767c076b31fb76d78f91b7a7e9a186f9f754c9cfe",
+   "revision": 316,
+   "model_sha256": "35e42049588dc81bdef67b77febb49ad09067d53404a822f3b3b4d850f11a6ac",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-drift-recovery",
-    "revision": 315,
+    "revision": 316,
     "participants": [
      {
       "id": "project"
@@ -6281,13 +6281,13 @@
      }
     ],
     "operation_pins": {
-     "drift_recovery_record": "702e372ce1dc88059a84035267bbde7131f1031f4f18f9fed34d6d567abb392d",
-     "drift_change_request_record": "d1d5df5429f3d45e9a6940f4f355c8b0c79ce7a15b1cf16cd076dd0ca1357193",
-     "drift_recovery_rollback_apply": "3bdd4747f5b22d15dd1528ad511960823f83636e0cd0a27244d4f03de852c552",
-     "drift_recovery_context_refresh": "b7877c733c106460046a1a174594d4486a32f4b551340be4e0676c386b74adbb",
-     "drift_recovery_checkpoint_observe": "93277d5b6ed0cd38e32f3a28aed3ffaa1241e02efb641bdb839c752607cc53b4",
-     "drift_recovery_cycle_decision": "dad8f5e2ec90aa58b869104734bfdc42dd67cf40ce0e4a5bb4adb95d510e74dc",
-     "drift_recovery_cycle_initialize": "5365e9851b1146d8b11b32413318ed1ba14b72219ac492ec0d1a63a8694cda97"
+     "drift_recovery_record": "fa0d4ac2878f77e37a4226d8a7a7fa0c7364ae7ee816f09f58c55b8d496efe52",
+     "drift_change_request_record": "3a71e4da4f4988b3fd64f9514d5bfd2a8587686e1849503257ee962b6957ab45",
+     "drift_recovery_rollback_apply": "cf1ab632ba56a5809449a2b1b980155aea95c3d68689434a85b7c3346e5fe226",
+     "drift_recovery_context_refresh": "d586ac41e2d292d400a6f872fe485ec80403a6944bd5f30e0dd0814805d38457",
+     "drift_recovery_checkpoint_observe": "3966a1ce627312a99e25c8380f33b93fb442167c28be84a7cfd8b541bc10171a",
+     "drift_recovery_cycle_decision": "af349c35bdb8a34dccb2b811637140b3697da9aecbf3151c28e746d427946ce8",
+     "drift_recovery_cycle_initialize": "41d0c5cad4877d52dd758639d266ed87b52e17b14109d7f6c9c99e1b2922ab78"
     },
     "call_interface": {
      "parameters": {
@@ -6402,12 +6402,12 @@
   },
   {
    "model_id": "aidn-standard-corrective-drift",
-   "revision": 314,
-   "model_sha256": "d7e135befa4da385895568229a0a321f7dbfc7e568a02d88ed96ec8b852f471e",
+   "revision": 315,
+   "model_sha256": "48a0a4b029584a8ba1df551700f01175b17c9c122722597a6caea1592657980e",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-corrective-drift",
-    "revision": 314,
+    "revision": 315,
     "participants": [
      {
       "id": "project"
@@ -6470,9 +6470,9 @@
      }
     ],
     "operation_pins": {
-     "drift_followup_select": "10968bed210a38c751699e7759f327c0c64285591fd0d7ef0d0a08c0cc3d4fee",
-     "drift_check_finalize": "ccff2d32505a3fd48cf2049489dff8ff6b252bdb1089d2861863a427c9b11025",
-     "drift_recovery_decision": "92675e3fb7206a9507fd4f38ef574b0347e5149ac53019a121c546ddf0a29ace"
+     "drift_followup_select": "e12d876603810f2872b76afdc51785773cc50ed71dc5cebf17774ea8f7eaf5df",
+     "drift_check_finalize": "ae22fa9a39c2ca357983fefb5a51cd6bf2602d033e336307808b7799e4762ac3",
+     "drift_recovery_decision": "5db8d9b4c7770f0cd441924b47faf4402b3b84e61b1d7c2d7bdce10ecb986518"
     },
     "call_interface": {
      "parameters": {
@@ -6531,12 +6531,12 @@
   },
   {
    "model_id": "aidn-standard-session-setup",
-   "revision": 258,
-   "model_sha256": "4ce4ddc5b97f05e9d46978426eab1482faeb9c952c924cb8a857589cb4d3fc85",
+   "revision": 259,
+   "model_sha256": "492ed1cb87e9d53557420236eaa7d6cdacf4b105aa690d2152f48c6dd9965ab4",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-session-setup",
-    "revision": 258,
+    "revision": 259,
     "participants": [
      {
       "id": "project"
@@ -6637,10 +6637,10 @@
      }
     ],
     "operation_pins": {
-     "session_entry_admit": "52722d1d49feb8938c47d8b5f0c1c27fdbae0980f0ebe31d073cf5b775c61b73",
-     "session_initialize": "9d28a1ade81037745616f133efff85443a397ae8e32a52bf78e8db15e8c63ec9",
-     "mode_decision": "1de55ae4f80d906a8652eb58e344848a44c24a8b8ccb289f7f233be39b1b620a",
-     "session_mode_apply": "64cdfd5841d7025db162a81e968f54f0354e830d6cfbc75f47101f6b14a59134"
+     "session_entry_admit": "bc36d100e15bd74a9ca89c2cda9890b264cfc26c07f1048d611eba15415be1d9",
+     "session_initialize": "dc75dd998dc423a26a0ce0b2aabd0a53fadaa818a85ce215c6a196a21c2c3664",
+     "mode_decision": "d10ead8984360155797f907d124ddb8af4a089d0a2ea9199049da193b93b1b22",
+     "session_mode_apply": "6a67eea826c8e2153ea369d7cadbd79551fca103b9204559fa8ba89f2a823834"
     },
     "call_interface": {
      "parameters": {
@@ -6727,12 +6727,12 @@
   },
   {
    "model_id": "aidn-standard-mode-handoff",
-   "revision": 170,
-   "model_sha256": "a791f59390f120eec438eb5fb41d7e9b20555a048d6e39abd7d63d1f61ae6924",
+   "revision": 171,
+   "model_sha256": "21c2118d6ec3e3197a58acc99fe2908d631f5c72706871f6b7bdad03588afcd7",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-mode-handoff",
-    "revision": 170,
+    "revision": 171,
     "participants": [
      {
       "id": "project"
@@ -6853,15 +6853,15 @@
      }
     ],
     "operation_pins": {
-     "handoff_resources_observe": "cc11eb379edf5d92b026cfb26c7f35404fe70710078208d90c52d80441ac3160",
-     "handoff_packet_publish": "eb558b7e607986d5a32046c66947cf3ad6e4b66865178af92010c4ea9ce68ca3",
-     "context_reload": "8f4306daf9618cee33dbdcaa53528bc8929b22bc8b6ee8344ac2ef6e5a4e89ff",
-     "session_entry_admit": "52722d1d49feb8938c47d8b5f0c1c27fdbae0980f0ebe31d073cf5b775c61b73",
-     "handoff_summary_prepare": "03d061a3cdcb62a20418179599a4772c4431d1ecf3cf7d4f2903ce6a3b5ab83a",
-     "handoff_git_checkpoint": "8893b48e1b228df3b93612e83a990480e0cd58354f54c2b4aa901cc85addc764",
-     "handoff_prepare": "9d5000fbc941eac52ac3b88321feeb0679f12fea3bddd96791c824420033e5f3",
-     "handoff_admit": "68d3d6e47aa42802e34c7aa41b72b07c3a7915e835ed7b2eb3c548e5966700c0",
-     "mode_work_continue_decision": "dba90bd6c8e35c6149bc8a755f1870c4e25c4c8531a63798057731ec79e2fd6f"
+     "handoff_resources_observe": "bac848f71a5c02e0359441542b6e3957442d42e366d57060be0cb38516ce8a05",
+     "handoff_packet_publish": "03101db86886e22676b7f0b5bab9989d804fb85c70f1d4b9ae99039100e6a8fd",
+     "context_reload": "64e813cff6cf61694dabf81d49ff574d387cf11b79e24f9e5d6f124ee72fae86",
+     "session_entry_admit": "bc36d100e15bd74a9ca89c2cda9890b264cfc26c07f1048d611eba15415be1d9",
+     "handoff_summary_prepare": "1fc9bd31fc90c9dead51c3c9ebd1ae951b0d9ac549be39e4f57e30c422dd0602",
+     "handoff_git_checkpoint": "a93718bcb76568f68e824dd2e8e5bbffe8fc2f874ec8c64e6176ba8f43327f54",
+     "handoff_prepare": "6804c8fbfe7418115248fd4ec938a6fdca1286447f9c92407b6db9381062e8eb",
+     "handoff_admit": "cfcf2ac3726de73ae1f9bd4dcfd156b3c08916065892361ad2ca83192f1dd5ad",
+     "mode_work_continue_decision": "32af1c02ad89d7da2d50080e3fe58a1fb175d15cd3a800eff298c65c2bd3702b"
     },
     "call_interface": {
      "parameters": {
@@ -7050,12 +7050,12 @@
   },
   {
    "model_id": "aidn-standard-mode-session-closure",
-   "revision": 245,
-   "model_sha256": "b55b3c0fbb6b7d6bfae8890569d557316e507fe83a203e5e27d3ff3ad69c4bcb",
+   "revision": 246,
+   "model_sha256": "8cc62e123211cb0b22ec49ae884ba38ec85fd655b9a1dfb859a3eabcb5c6e3a8",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-mode-session-closure",
-    "revision": 245,
+    "revision": 246,
     "participants": [
      {
       "id": "project"
@@ -7102,10 +7102,10 @@
      }
     ],
     "operation_pins": {
-     "session_close_finalize": "d12359ba9b6f5226116090729bd9ef4a826a3d1eb8c768f63b7ff759317fa5e0",
-     "session_close_checkpoint": "aefd079acd97e1602efc0fbfa92dea9c8352dc0d91474a5db1f893f1abecb0a6",
-     "session_close_record": "f4d0a11b26ce9cf686d5b14bcc73f5b5172358b9f15dc1950c877f6b5912deca",
-     "session_closure_decision": "8fc4aade3c2e8991449352e883f224a4dcf86b6ff309ca02404a1c7215d1880a"
+     "session_close_finalize": "818823ed27764baa7038bb967a9fe9502907315817b22caf1320e78380ad13d0",
+     "session_close_checkpoint": "9429a7c5c54773270b006c7598a99092b3a05fe292e082c85d00fc7751fb4e3b",
+     "session_close_record": "55b8b1c5b5cec9ffd36aa1e06ed8a288d884843aada8f76f37869583d8a1f498",
+     "session_closure_decision": "9cdf9c0a99e85c6ad0327d3577eec72f61e47686e699fe3c518103a9fe11c7e4"
     },
     "call_interface": {
      "parameters": {
@@ -7170,12 +7170,12 @@
   },
   {
    "model_id": "aidn-standard-owned-entry",
-   "revision": 215,
-   "model_sha256": "01705bdf94a29252f8681f9df2b2a44f8d537711e9184967f8f5533085f0123b",
+   "revision": 216,
+   "model_sha256": "2758d19696569b7549aad3733b7ed06a84f56aeaa8b6ed13151422bfd2c0cb0b",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-owned-entry",
-    "revision": 215,
+    "revision": 216,
     "participants": [
      {
       "id": "project"
@@ -7238,9 +7238,9 @@
      }
     ],
     "operation_pins": {
-     "cycle_entry_admit": "be347e303abcc3204c989c74e2d11bd960f89290eebe4773b34c61e199f7a569",
-     "cycle_owned_resume_admit": "4852fb0d9bc361d0156cbee464ce11d3ed756a209bbfffdc59a8fbef8cc2a6fe",
-     "cycle_owned_planning_select": "80bc6a777cebe3cc5ca5eb1d43ebfd114dfd82d86dfca8c178fbae76eb422cea"
+     "cycle_entry_admit": "fa250234d974d267547b435f90c95d32f9d7d85fad5e2cccfb8f211a1493a3c3",
+     "cycle_owned_resume_admit": "6e54bd616c502645e7f1cc291bbb6d91f872303d022ea15ac62189b9693e7578",
+     "cycle_owned_planning_select": "99e1f0e1cb8ac811da9c75f5260689be494f02a0a723009ff45e8b00a3bc95b0"
     },
     "call_interface": {
      "parameters": {
@@ -7296,12 +7296,12 @@
   },
   {
    "model_id": "aidn-standard-selected-entry",
-   "revision": 215,
-   "model_sha256": "34f0020afd85b948d84ec6c36200400de4d04e1286cac24dfae7163900753c0a",
+   "revision": 216,
+   "model_sha256": "9a1a34252bf6d0923bdfcc45286a6c5eccdccd034959ec5c1e282950a1fd1c84",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-selected-entry",
-    "revision": 215,
+    "revision": 216,
     "participants": [
      {
       "id": "project"
@@ -7376,14 +7376,14 @@
      }
     ],
     "operation_pins": {
-     "cycle_entry_choice_decision": "9d213a18b8a0d719ca72581068d10be3b3d30ea79d1262e9808fc3375b104f45",
-     "cycle_entry_choice_record": "e962ae8edc5b0cd25d4aad23729545d4a8ac24dbb3043ec3f6ec4bddd00738f9",
-     "cycle_entry_choice_checkpoint": "952501faa41ab6a4022d01153212107c17598a8f3509e466b11a355e0a0da775",
-     "cycle_entry_choice_activate": "312cfc24dd5556715a84b51a80de6b70c39c3119f61b793cd54f0e36028cc3cf",
-     "cycle_entry_selected_checkpoint": "ef662640a4e72da426e99ebe6cb7792f0982af30bbb172112138e7b8ef3a75e6",
-     "cycle_entry_selected_focus": "e8c08f1e2c8ee21c02e95d554b3debb7482de4f0c51e417d6e9fe5423c03f310",
-     "cycle_entry_focus_checkpoint": "8811c0da25a60877e7de56e8a4f1517a7f76f963a42ce84e09e547daa3d89c7c",
-     "cycle_canonical_resume_admit": "733e6b0b8e893c2eda3de9ea407caaefc871dc5470dd720b329eebc2ce81c584"
+     "cycle_entry_choice_decision": "20379cb06d1d6b9b79198eaadd101e605f2c06f84b45ba7321a02dbb575fbbe3",
+     "cycle_entry_choice_record": "d8b29f9dd966b5094c8df3436b7d9fc43b732d64165685892ee8c4b7d3e98a78",
+     "cycle_entry_choice_checkpoint": "e170e0fd289a1833a08b0288092358eb9884fda85c136832c4e4dfe57fabd4bc",
+     "cycle_entry_choice_activate": "dbcd07a7df9e260fdea7a0ac61287218b0699c9e20236e9cb35b1a8e58cb2c50",
+     "cycle_entry_selected_checkpoint": "1e0d9f989e80715cf31ebcbe351d764b10ae076cdca65750ee26dc7091f674ac",
+     "cycle_entry_selected_focus": "3dbc254a4f0338fcddc1b4f0903882413e2bb8ec8f0492d824d3c41554efa2a7",
+     "cycle_entry_focus_checkpoint": "316f6718dc5bfb9a31c46c410001b663414bd430ce563fb5a00dce319f369b49",
+     "cycle_canonical_resume_admit": "dee033694d6c749c0a1c2081e32d48f6c610a90b1e67ac311a4424b6e364b385"
     },
     "call_interface": {
      "parameters": {
@@ -7504,12 +7504,12 @@
   },
   {
    "model_id": "aidn-standard-cycle-preparation",
-   "revision": 215,
-   "model_sha256": "7cb4dba05ac45d4adda1022b1445a72ab840f78901636ba075a84d084ab83a3e",
+   "revision": 216,
+   "model_sha256": "4d4683d6995d508231a41dce9d42ae1b0eda6edb842e4925c567622ad54ae67a",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-cycle-preparation",
-    "revision": 215,
+    "revision": 216,
     "participants": [
      {
       "id": "project"
@@ -7580,9 +7580,9 @@
      }
     ],
     "operation_pins": {
-     "cycle_plan_select": "4579759efd1ada9f6018b6b95c2f88f854fa7b8f515093f3fb7d5ee6f7a7b2c1",
-     "cycle_readiness_evaluate": "286a1aefab6557ca7f5402f452046be5407cbd925b49905f6794241d89dbc890",
-     "cycle_implementation_enter": "44cbc13f8eb3fc2e63d61b82b2ac767126adc11e27d3eb0dc886f8c813fd9eb4"
+     "cycle_plan_select": "8e93ee3962766deefa5e8527943f4e01ad8442fd93be96574c202097f8391814",
+     "cycle_readiness_evaluate": "b78dcb13708322ae1c99a28c9c63d49098947155d05706150061231014e04e99",
+     "cycle_implementation_enter": "b613f832a4594e36e2c5c774f922e6daa210147aa08a17d9b7740d02d38401ad"
     },
     "call_interface": {
      "parameters": {},
@@ -7633,12 +7633,12 @@
   },
   {
    "model_id": "aidn-standard-canonical-verification",
-   "revision": 215,
-   "model_sha256": "5d3c23b1f671fb96921be03965b808b0559af4b8a5eef356dcf73830d7d7007d",
+   "revision": 216,
+   "model_sha256": "931e41092765721ffdeb177bfad440d4c939336d35151f85aed6e76eba2b403c",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-canonical-verification",
-    "revision": 215,
+    "revision": 216,
     "participants": [
      {
       "id": "project"
@@ -7685,10 +7685,10 @@
      }
     ],
     "operation_pins": {
-     "cycle_validation_evaluate": "5886e1e52e9449f9e0a13a0bacff64d575a0e48b9483bb5e4899054200c7c5af",
-     "cycle_verification_enter": "349bd0af07a6eff42e4df72a5097df26c5a3e0ea3ec322820fb0fb82c78ec63c",
-     "cycle_validation_execute": "b72a665755e19af36893da8c90dd8a38ed4ebde279e57ba8379e4d2cc9c0a5bd",
-     "cycle_canonical_resume_observe": "a3eea24ae772446f7996d79af634579fd9dbf83714716b33eb3ad7951ea563c4"
+     "cycle_validation_evaluate": "4cde0c820f812b7f45647ce01a1c9fb79adda78237d409f8eb4be6bf5672b95a",
+     "cycle_verification_enter": "707fa75041c4780cae5a947940ff5e80f6e3b5d734d7820cadfee2ef52e8485b",
+     "cycle_validation_execute": "a4ef26fecb9d541f05cd2074bf5d5dde8dc22e855496dad7906f3799e036cd13",
+     "cycle_canonical_resume_observe": "aace74a0cf77780e7b01328a48743acbcc89f5a04386e063308d26f22122e212"
     },
     "call_interface": {
      "parameters": {
@@ -7745,12 +7745,12 @@
   },
   {
    "model_id": "aidn-standard-fresh-cycle-entry",
-   "revision": 210,
-   "model_sha256": "83e7285a5a22f7cf76b91bc2214467ba91d652f4ecb33cd94e4def9c7a24c6b6",
+   "revision": 211,
+   "model_sha256": "2dd94de3621aac64dcdd05b1ceb36b42ba795be8e306799f82394fc8b2a13095",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-fresh-cycle-entry",
-    "revision": 210,
+    "revision": 211,
     "participants": [
      {
       "id": "project"
@@ -7804,11 +7804,11 @@
      }
     ],
     "operation_pins": {
-     "cycle_entry_admit": "be347e303abcc3204c989c74e2d11bd960f89290eebe4773b34c61e199f7a569",
-     "session_git_checkpoint": "50fd2864441b920b925c94bbea37db5e63bdf8a6ba709007a13059caa88ac8c0",
-     "cycle_admit": "81e5445585332736c450c24658c62bf1537b914ac399c7db6285fbf3a0cc00f8",
-     "cycle_initialize": "385d021153737f78195fda0ddb4e886b943659cc5831a406a6d4f6aa38508d65",
-     "branch_cycle_audit": "adc7828a8b6ec2383aef38f8fa534dc93eaeb132836ac92922ad0dc022a3e5d3"
+     "cycle_entry_admit": "fa250234d974d267547b435f90c95d32f9d7d85fad5e2cccfb8f211a1493a3c3",
+     "session_git_checkpoint": "d093c5ac7f153af5e448728e37c41fbb463521daeb3177c1fe1d093e73c3e92f",
+     "cycle_admit": "cc7715894485fa67dd360458cc72643ac99521e2c7b29fcfefa1a081033d676e",
+     "cycle_initialize": "4cc6dc27b3887555a8b9a0ca8cb093917fe1015a65cad2cd17a0d6e55650f56d",
+     "branch_cycle_audit": "e4dd1ff39afb2feb34fe3a9552e41aacd944c49ffc9311cc7aa9878ae6637958"
     },
     "call_interface": {
      "parameters": {
@@ -7937,12 +7937,12 @@
   },
   {
    "model_id": "aidn-standard-fresh-cycle-checkpoint",
-   "revision": 211,
-   "model_sha256": "c2e5c06c8f1b69e4602f48de08c64ad1869fef2ff0338e01c237846cb82b9494",
+   "revision": 212,
+   "model_sha256": "a14958aab0f3c302b1b5142e64feb2219b532c18234f4ccc457b2d66e6d11276",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-fresh-cycle-checkpoint",
-    "revision": 211,
+    "revision": 212,
     "participants": [
      {
       "id": "project"
@@ -7975,8 +7975,8 @@
      }
     ],
     "operation_pins": {
-     "cycle_context_refresh": "002c31f205fe2656ef686bdef450b3a62816e02af1d1f91966cbbce9c6f7888c",
-     "cycle_checkpoint_finalize": "c08e3930cb75b76f35d24fb43f3e6fcff71020f56044ea64411531499e584e15"
+     "cycle_context_refresh": "1dd6e9561fc27bcfcde29f484210b788a12696c022e3023dfb067bb6efd701d7",
+     "cycle_checkpoint_finalize": "9bf0eab74eb0cedc5224dbb8197e755b0ce6f8cba792a3120ceb65bfede783d4"
     },
     "call_interface": {
      "parameters": {
@@ -8030,12 +8030,12 @@
   },
   {
    "model_id": "aidn-standard-session-pr-opening",
-   "revision": 64,
-   "model_sha256": "2e17b1752ad0006f2ba91248d7db115d800f859d349cd9b0c43321620e5afd70",
+   "revision": 65,
+   "model_sha256": "2f3bac38574f05f4780230682e47bf39390617ad0ab2dee88077ed8b1b96ad3b",
    "model": {
     "contract_version": "agentic-process-model.v2",
     "model_id": "aidn-standard-session-pr-opening",
-    "revision": 64,
+    "revision": 65,
     "participants": [
      {
       "id": "project"
@@ -8082,10 +8082,10 @@
      }
     ],
     "operation_pins": {
-     "session_pr_open": "c864d56d3a51bf30d8bd8dc02e433410df255ed0cd2cc0d155de176ba5149e3b",
-     "session_push": "3ca3080aef31e98b8b8712703a87c5dfc6e9613e731c9da4a551c306eb69054e",
-     "session_pr_admit": "60f657b515fbf07858bf96bfb54189aaca2c0c9a7beb86fae8a32a0ea748a3dc",
-     "session_branch_integrate": "6e449787397209051a4a47b1bd5572c1a1ee5b90a73ffcdb48081808bfe52444"
+     "session_pr_open": "54de915e1c0f32751828244b456a02c33cd890376542bc551dd82cfa4d5f7840",
+     "session_push": "ee87a7ed5cf8a5570b35ea75f5f5da09ea8a212c04ead863b1f2158932032af8",
+     "session_pr_admit": "5e14367b2d69ca4b062e16957f330f148115f06f27a8c66ef9b4ec9935216dd8",
+     "session_branch_integrate": "aa175b810c8283192332bea451ab26104cd9b3e130af82e949e286aedbe536f5"
     },
     "call_interface": {
      "parameters": {},
