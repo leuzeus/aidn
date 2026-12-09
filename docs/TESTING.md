@@ -8363,6 +8363,17 @@ and current grant, exactly one real Git commit, unchanged original capsule and
 Native allocations, and exact replay/SIM. Source/provider/H/Native doubles remain
 identified; this component does not prove installed or genuine-actor behavior.
 
+## Validation evidence admission
+
+The existing `verify-standard-entry-selection-fixtures.mjs` gate also exercises
+Windows profile layout through the public entry. A protected evidence root is
+accepted without changing the request. Missing protection, an old root, a
+sibling prefix, another drive, relative paths and traversal outside that root
+refuse before authority/provider construction or checkout creation. Case and
+separator variants of the same Windows path remain supported. The same gate
+retains the validator launch-path conflict checks. These are controlled layout
+and public-entry fixtures, not an ACL attestation or a Windows sandbox launch.
+
 ## Historical validation launch recovery
 
 For the bounded Windows startup recovery, run

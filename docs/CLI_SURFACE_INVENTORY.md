@@ -361,6 +361,12 @@ finalization; `--verify` retains its read-only verification behavior.
     below Native denied roots; a conflicting layout returns
     `STANDARD_VALIDATION_NATIVE_READ_CONFLICT` without starting a workflow or
     repairing permissions. This check does not qualify the validator.
+    Its `evidence_root` must also be covered by an explicit
+    `execution.native.protected_roots` entry; otherwise
+    `STANDARD_VALIDATION_EVIDENCE_UNPROTECTED` refuses before host/provider
+    construction or Native allocation. This declaration check does not attest
+    ACLs, repair Windows setup or reconcile an existing UNKNOWN. Historical
+    recovery still requires its original protected witnesses and exact subject.
     A `standard-native-owner-recovery.v1` configuration selects only historical
     retirement of a closed read-only R05 actor whose answer was rejected.
     It names the SQL target, instance/hash, dispatch/generation and pinned
