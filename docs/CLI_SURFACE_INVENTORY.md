@@ -401,7 +401,12 @@ finalization; `--verify` retains its read-only verification behavior.
     the exact abandoned local owner. No authorization/action/decision/control
     file can substitute evidence in this route. It recognizes only the reviewed
     client failure before sandbox command startup, with the outer Job closed
-    and fresh complete child-runner observations. Other cases refuse.
+    and fresh complete child-runner observations. Supported failures are the
+    exact reviewed logon error 267 and setup-helper cancellation 1223. The latter
+    also requires complete, untruncated v2 stderr evidence. Only the first check
+    of a plan with at most 64 checks and a ten-minute maximum can be reconstructed;
+    its exact request and complete launcher hashes must match the sole retained
+    boundary operation. Later checks and other failures refuse.
     The original UNKNOWN receipt and instance remain unchanged. The result
     reports `reconciled_not_started`, never a passing validation or resumed
     workflow. A completed replay returns its retained result without writing;
