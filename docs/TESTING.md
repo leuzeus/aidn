@@ -305,6 +305,19 @@ qualify imported work, R3, real PostgreSQL, genuine actors or an installed archi
 three required canonical-store cases. Successful fixtures may clean their owned
 scratch data; `--retain-always` keeps it for a scoped evidence review.
 
+## Initial Native scope failure owner recovery
+
+`node tools/perf/verify-native-startup-scope-recovery-fixtures.mjs` uses the
+existing common host with controlled worker output, no Native client or model,
+and actual SQLite db-only canonical/owner ports. It reproduces the missing
+checkpoint before any assignment; refuses an active original parent, changed
+subject, absent exact action and changed product; interrupts after disposition
+intent; then recovers and replays the same owner-retirement receipt in a cold
+process. Original instance, failed journal, dispatch and unknown accounting are
+byte-identical. The receipt grants neither resume nor renewal. Live PostgreSQL
+retirement, cross-version continuation and complete STANDARD remain separate
+qualification. Local fixture runs exclude caller Git environment overrides.
+
 ## Supervised Native worker project identity
 
 `node tools/perf/verify-agentic-process-execution-fixtures.mjs --worker-persistence-only`

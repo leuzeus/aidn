@@ -367,14 +367,19 @@ finalization; `--verify` retains its read-only verification behavior.
     construction or Native allocation. This declaration check does not attest
     ACLs, repair Windows setup or reconcile an existing UNKNOWN. Historical
     recovery still requires its original protected witnesses and exact subject.
-    A `standard-native-owner-recovery.v1` configuration selects only historical
-    retirement of a closed read-only R05 actor whose answer was rejected.
+    A `standard-native-owner-recovery.v1` configuration selects historical
+    retirement of a closed read-only R05 actor whose answer was rejected, or
+    the initial scope-lookup failure before any Native assignment. The latter
+    requires one signed failed allocation, an unchanged initial instance and
+    product, a pending read-only R05, returned dispatch, signed tree closure
+    and a terminated original parent.
     It names the SQL target, instance/hash, dispatch/generation and pinned
     resolved `original_configuration`. Preview authenticates the original
-    source, unchanged product, checkpoint delta, closure and terminated creator
+    source, unchanged product, checkpoint delta or initial-failure witness,
+    closure and terminated creator
     and returns `standard-native-owner-recovery-action.v1` without writes.
     Apply requires the saved `--action-file`, `--execute` and exact
-    `--expect-plan`. Its existing owner receipt preserves the failed assignment
+    `--expect-plan`. Its existing owner receipt preserves the failed Native history
     and grants no accounting reconciliation, business completion, resumption
     or Native renewal. FILES, other actors/failures and changed evidence refuse.
     A `standard-session-close-recovery.v1` configuration names `target_root`,

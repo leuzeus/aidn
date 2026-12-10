@@ -86,6 +86,7 @@ const files = [
   "src/application/runtime/standard-native-owner-disposition.mjs",
   "src/application/runtime/native-readonly-storage-interruption.mjs",
   "src/application/runtime/native-readonly-rejected-answer.mjs",
+  "src/application/runtime/native-startup-scope-failure.mjs",
   "src/core/workflow/native-owner-disposition.mjs",
   ...["native-owner-disposition-plan.v1", "native-owner-disposition-record.v1", "native-owner-disposition-receipt.v1", "native-owner-disposition-authorization-request.v1"].map(name => `src/core/contracts/workflow-definition/${name}.schema.json`),
   "src/application/runtime/standard-native-allocation-assessment.mjs",

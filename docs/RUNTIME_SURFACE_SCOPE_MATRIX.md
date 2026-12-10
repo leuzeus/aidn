@@ -529,6 +529,10 @@ operator grant, attempt/fence intention and physical-retirement receipt under
 `workflows/native-owner-dispositions/`. It adds no table, shared coordination
 method, native grant or automatic DB-only export. The physical archive stays
 local; original failed journals, unknown accounting and contributions remain.
+The initial scope-lookup witness is derived from that same signed history and
+the unchanged product/initial instance. It supports physical owner retirement
+before any Native assignment, with no checkpoint creation, accounting repair,
+canonical workflow write, complete resource closure or permission to resume.
 
 Native reconciliation journal v4 has closed private readers within the
 existing native-allocation artifact. Exact legacy origin and failed entries

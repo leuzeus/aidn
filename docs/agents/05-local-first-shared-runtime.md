@@ -105,6 +105,15 @@ context and cycle inventory around H authentication without a host-invented
 question expiry. Historical v1 question bytes and issuer/source permissions
 retain their own boundaries.
 
+A first Native scope-lookup failure may yield a private owner-retirement witness
+without a worker checkpoint. It requires one failed allocation, no Native
+assignment, the unchanged canonical instance and product, a pending read-only
+R05 activity, authenticated prior operation and returned dispatch, signed tree
+closure and a terminated original parent. The ordinary exact-action disposition
+keeps its current permission, fence/CAS, physical lock and cold receipt checks.
+Original failure, instance, dispatch and unknown accounting remain unchanged;
+this receipt supplies no checkpoint, result, resource closure or Native renewal.
+
 The supervised Native worker retains the parent's explicit project ID, project
 root and workspace ID through a closed private environment list. It resolves
 the same canonical scope with the existing backend adapter; unavailable or
