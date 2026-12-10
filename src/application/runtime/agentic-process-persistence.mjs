@@ -46,12 +46,20 @@ export function createAgenticProcessWorkerEnvironment({ targetRoot, expectedBind
     if (typeof home !== "string" || !path.isAbsolute(home) || home.includes("\0")) fail("PROCESS_EXECUTION_HOST_HOME_INVALID");
     worker.AIDN_STANDARD_HOST_HOME = home;
   }
+  // The trusted worker must resolve the same canonical project as its parent.
+  // Keep this closed list out of createCodexHostEnvironment: model transports
+  // and review shells must not inherit runtime identity or credentials.
+  const projectEnvironment = ["AIDN_PROJECT_ID", "AIDN_PROJECT_ROOT", "AIDN_WORKSPACE_ID"];
+  for (const name of projectEnvironment) if (env[name] !== undefined) {
+    if (typeof env[name] !== "string" || env[name].includes("\0")) fail("PROCESS_EXECUTION_PROJECT_ENVIRONMENT_INVALID");
+    worker[name] = env[name];
+  }
   if (globalRuntime) worker.AIDN_HOME = globalRuntime.home; // verified install receipt, not an unrelated environment home
   for (const key of ["AIDN_RUNTIME_PERSISTENCE_BACKEND", "AIDN_RUNTIME_PERSISTENCE_CONNECTION_REF"])
     if (typeof env[key] === "string") worker[key] = env[key];
   if (selected.backend === "postgres") {
     const key = selected.connectionRef.slice(4);
-    const forbidden = new Set([...CODEX_STARTUP_ENVIRONMENT_PROFILES.worker, "NODE_OPTIONS", "NODE_PATH",
+    const forbidden = new Set([...CODEX_STARTUP_ENVIRONMENT_PROFILES.worker, ...projectEnvironment, "NODE_OPTIONS", "NODE_PATH",
       "AIDN_HOME", "AIDN_STANDARD_HOST_HOME", "AIDN_RUNTIME_PERSISTENCE_BACKEND", "AIDN_RUNTIME_PERSISTENCE_CONNECTION_REF"].map(name => name.toUpperCase()));
     if (forbidden.has(key.toUpperCase())) fail("PROCESS_EXECUTION_PERSISTENCE_ENVIRONMENT_UNSAFE");
     if (typeof env[key] !== "string" || !env[key].trim() || env[key].includes("\0")) fail("PROCESS_EXECUTION_PERSISTENCE_CONNECTION_UNAVAILABLE");

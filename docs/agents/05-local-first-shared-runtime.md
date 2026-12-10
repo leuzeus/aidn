@@ -105,6 +105,13 @@ context and cycle inventory around H authentication without a host-invented
 question expiry. Historical v1 question bytes and issuer/source permissions
 retain their own boundaries.
 
+The supervised Native worker retains the parent's explicit project ID, project
+root and workspace ID through a closed private environment list. It resolves
+the same canonical scope with the existing backend adapter; unavailable or
+foreign scopes still refuse. These values and database credentials are stripped
+again from model and independent-review transports. No fallback, adoption or
+canonical write is granted by this transfer.
+
 - PostgreSQL is optional
 - once `runtime.persistence.backend=postgres` is configured, runtime continuity reads use PostgreSQL as the canonical backend and stop on unavailable or ambiguous canonical context
 - the asynchronous DB-first continuity reader defaults to the canonical backend even when an older client omitted `localProjectionPolicy`; a compatibility SQLite projection is never its implicit authority

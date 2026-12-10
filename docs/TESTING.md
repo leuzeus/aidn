@@ -305,6 +305,16 @@ qualify imported work, R3, real PostgreSQL, genuine actors or an installed archi
 three required canonical-store cases. Successful fixtures may clean their owned
 scratch data; `--retain-always` keeps it for a scoped evidence review.
 
+## Supervised Native worker project identity
+
+`node tools/perf/verify-agentic-process-execution-fixtures.mjs --worker-persistence-only`
+checks that the trusted worker retains explicit project/workspace identity and
+project root while model/review environments exclude them. The PostgreSQL case
+uses the actual artifact command and a separate Node process with a controlled
+SQL transport: it writes and reads a canonical fixture artifact, then refuses a
+foreign project or workspace. It does not qualify a real PostgreSQL server,
+Native client, historical failure recovery or the complete STANDARD journey.
+
 ## Native epoch fixture clock sampling
 
 Initial-entry and continuation fixtures build each fresh authorization from one

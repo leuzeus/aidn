@@ -252,6 +252,7 @@ if (process.argv.includes("--standard-composed-preflight-only")) {
   console.log(JSON.stringify(standardPreflight)); process.exit(0);
 }
 const checkFlags = new Set([
+  "--worker-persistence-only",
   "--native-answer-only",
   "--host-resource-activity-only", "--drift-git-readonly-only", "--cycle-plan-select-native-only",
   "--canonical-plan-work-only", "--drift-objective-mismatch-only", "--v2-only",
@@ -333,6 +334,7 @@ async function check(name, callback) { if (process.argv.includes("--host-resourc
   if (process.argv.includes("--owned-only") && !/^(journal |owned )/.test(name)) return;
   if (process.argv.includes("--native-ceiling-only") && !name.startsWith("owned Native response ceiling:")) return;
   if (process.argv.includes("--resume-only") && !name.startsWith("resume ")) return;
+  if (process.argv.includes("--worker-persistence-only") && !name.startsWith("worker persistence:")) return;
   if (process.argv.includes("--worker-only") && !name.startsWith("worker ")) return;
   if (process.argv.includes("--mixed-only") && !name.startsWith("mixed ")) return;
   if (process.argv.includes("--nonmixed-only") && /^(mixed |drift |dataflow |cycle plan |cycle readiness |cycle work |cycle validation |cycle verification |cycle tasks |cycle audit |cycle closure |cycle close record |cycle close finalize )/.test(name)) return;
@@ -4051,12 +4053,41 @@ if (process.argv[2] === "--mixed-continue") {
     const { result, sessions } = await run(f);
     assert.equal(result.first_failure, "WORKFLOW_INSTANCE_LOCK_RECONCILIATION_REQUIRED"); assert.equal(sessions.length, 0);
   });
+  await check("worker persistence: SQLite keeps explicit identity and leaves absent overrides absent", () => {
+    const f = fixture(); persistenceFixture(f, "sqlite", "db-only");
+    for (const identity of [{}, { AIDN_PROJECT_ID: "local-project", AIDN_WORKSPACE_ID: "local-workspace", AIDN_PROJECT_ROOT: f.configuration.target_root }]) {
+      const env = { ...f.environment, ...identity }, pin = agenticProcessPersistence({ targetRoot: f.configuration.target_root, env });
+      const worker = createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256, env });
+      assert.deepEqual(resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env: worker }),
+        resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env }));
+      for (const name of ["AIDN_PROJECT_ID", "AIDN_PROJECT_ROOT", "AIDN_WORKSPACE_ID"]) {
+        assert.equal(worker[name], env[name]);
+        assert.equal(createCodexHostEnvironment(worker)[name], undefined);
+        for (const value of [42, "invalid\0identity"]) assert.throws(() => createAgenticProcessWorkerEnvironment({
+          targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256, env: { ...env, [name]: value } }), /PROJECT_ENVIRONMENT_INVALID/);
+      }
+    }
+  });
   await check("worker persistence: trusted host home and credentials stay outside model shells and reviews", async () => {
     const f = fixture(); persistenceFixture(f, "postgres", "db-only");
     const hostHome = path.join(f.configuration.control_root, "fixture-host-home");
-    const env = { ...f.environment, AIDN_STANDARD_HOST_HOME: hostHome, PGPASSWORD: "fixture-password", PGSSLMODE: "require", NODE_OPTIONS: "--bad-injection" };
+    const env = { ...f.environment, AIDN_STANDARD_HOST_HOME: hostHome, PGPASSWORD: "fixture-password", PGSSLMODE: "require", NODE_OPTIONS: "--bad-injection",
+      AIDN_PROJECT_ID: "fixture-project", AIDN_WORKSPACE_ID: "fixture-workspace", AIDN_PROJECT_ROOT: f.configuration.target_root };
     const pin = agenticProcessPersistence({ targetRoot: f.configuration.target_root, env });
     const workerEnv = createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256, env });
+    const context = resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env });
+    mutatePg(f, { scope: context.runtime_scope_id });
+    const canonical = f.artifactStoreFactory({ targetRoot: f.configuration.target_root, env: workerEnv });
+    const artifact = { path: "workflows/worker-scope.json", content_format: "utf8", content: '{"fixture":"canonical"}', kind: "fixture" };
+    canonical.upsertArtifact(artifact);
+    assert.equal(canonical.getArtifact(artifact.path).content, artifact.content);
+    assert.deepEqual(resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env: workerEnv }), context);
+    for (const name of ["AIDN_PROJECT_ID", "AIDN_WORKSPACE_ID"]) {
+      const changed = f.artifactStoreFactory({ targetRoot: f.configuration.target_root, env: { ...workerEnv, [name]: "foreign" } });
+      assert.throws(() => changed.getArtifact(artifact.path), /ARTIFACT_CANONICAL_SCOPE_MISSING_OR_AMBIGUOUS/);
+    }
+    const modelEnv = createCodexHostEnvironment(workerEnv);
+    for (const name of ["AIDN_PROJECT_ID", "AIDN_PROJECT_ROOT", "AIDN_WORKSPACE_ID"]) assert.equal(modelEnv[name], undefined);
     assert.equal(workerEnv.AIDN_TEST_DB, env.AIDN_TEST_DB); assert.equal(workerEnv.PGPASSWORD, "fixture-password");
     assert.equal(workerEnv.PGSSLMODE, "require"); assert.equal(workerEnv.NODE_OPTIONS, undefined);
     assert.equal(workerEnv.AIDN_STANDARD_HOST_HOME, hostHome);
@@ -4068,6 +4099,12 @@ if (process.argv[2] === "--mixed-continue") {
     assert.throws(() => createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: "a".repeat(64), env }), /PERSISTENCE_CHANGED/);
     assert.throws(() => createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256,
       env: { ...env, AIDN_TEST_DB: "" } }), /CONNECTION_UNAVAILABLE/);
+    for (const name of ["AIDN_PROJECT_ID", "AIDN_PROJECT_ROOT", "AIDN_WORKSPACE_ID"]) {
+      const unsafe = { ...env, AIDN_RUNTIME_PERSISTENCE_BACKEND: "postgres", AIDN_RUNTIME_PERSISTENCE_CONNECTION_REF: "env:" + name };
+      const unsafePin = agenticProcessPersistence({ targetRoot: f.configuration.target_root, env: unsafe });
+      assert.throws(() => createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root,
+        expectedBinding: unsafePin.binding_sha256, env: unsafe }), /PERSISTENCE_ENVIRONMENT_UNSAFE/);
+    }
     const worker = fileURLToPath(new URL("../../src/adapters/agents/agentic-process-worker.mjs", import.meta.url));
     f.configuration.controller = { node_sha256: sha(fs.readFileSync(process.execPath)), worker_sha256: sha(fs.readFileSync(worker)),
       helper_path: "fixture", helper_sha256: "a".repeat(64), helper_source_sha256: "b".repeat(64) };
@@ -4077,6 +4114,9 @@ if (process.argv[2] === "--mixed-continue") {
       async run(request, { onEvent }) {
         captured = request; assert.equal(request.env.AIDN_TEST_DB, env.AIDN_TEST_DB); assert.equal(request.env.NODE_OPTIONS, undefined);
         assert.equal(request.env.AIDN_STANDARD_HOST_HOME, hostHome);
+        assert.equal(request.env.AIDN_PROJECT_ID, env.AIDN_PROJECT_ID);
+        assert.equal(request.env.AIDN_WORKSPACE_ID, env.AIDN_WORKSPACE_ID);
+        assert.equal(request.env.AIDN_PROJECT_ROOT, env.AIDN_PROJECT_ROOT);
         assert.doesNotMatch(request.stdin, /fixture-password|fixture:fixture/);
         const spec = JSON.parse(request.stdin); assert.equal(spec.persistenceBinding, pin.binding_sha256);
         await onEvent({ type: "stdout", bytes: Buffer.from(JSON.stringify({ contract_version: "agentic-process-execution-result.v1", status: "COMPLETED",
