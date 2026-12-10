@@ -413,7 +413,10 @@ function buildPlan(options = {}, { ignoreLock = false } = {}) {
         plan.nextReceipt = codexOnlyRollback
           ? { ...structuredClone(plan.receipt), assets: structuredClone(tx.receipt_before?.assets ?? {}), package: tx.receipt_before?.package ?? plan.receipt.package }
           : structuredClone(tx.receipt_before ?? emptyReceipt);
-        if (tx.receipt_after?.activation) plan.nextReceipt.activation = structuredClone(tx.receipt_after.activation);
+        // Initial installation can stop before its planned authority is published.
+        // Do not retain that claim when rollback observed no actual authority.
+        if (tx.receipt_after?.activation && plan.authorizationBefore !== null)
+          plan.nextReceipt.activation = structuredClone(tx.receipt_after.activation);
       }
     } else if (action === "uninstall") {
       for (const [relative, asset] of Object.entries(plan.receipt?.assets ?? {})) {

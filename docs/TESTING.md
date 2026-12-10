@@ -1,5 +1,15 @@
 # Testing Guide
 
+## Initial installation rollback before authorization publication
+
+`node tools/perf/verify-installation-fault-boundaries-fixtures.mjs` injects an
+external failure before first-install authorization publication, rolls back
+through the installation API, then previews and completes a fresh installation.
+It checks preview immutability and the absence of a fabricated authorization.
+Counterexamples retain the exact bytes of a previously published authorized
+or revoked authority; rollback cannot reactivate a revoked project. These
+SQLite fixtures do not qualify a real PostgreSQL import, Native actor, or P0.
+
 ## Retained ordinary merge consent
 
 `node tools/perf/verify-standard-retained-merge-consent-fixtures.mjs` checks
