@@ -6,6 +6,7 @@ import { readNativeAllocationCheckpoint } from './native-allocation-evidence.mjs
 import { readAgentRunFile } from './agent-run-configuration-service.mjs';
 import { observeNativeInheritedCheckpoint } from './standard-native-post-assignment-assessment.mjs';
 import { observeReadOnlyNativeStorageStop } from './native-readonly-storage-interruption.mjs';
+import { observeNativeStartupScopeFailure } from './native-startup-scope-failure.mjs';
 import { observeReadOnlyNativeRejectedAnswer } from './native-readonly-rejected-answer.mjs';
 
 const fail = code => { throw Object.assign(new Error(code), { code }); };
@@ -95,8 +96,9 @@ export function createStandardNativeAllocationAssessment({ artifacts, configurat
         configuration, signer, artifacts, productSha256: after.context.native.product_sha256, assessment };
       const readOnlyStorageStop = observeReadOnlyNativeStorageStop(diagnostic);
       const readOnlyRejectedAnswer = observeReadOnlyNativeRejectedAnswer(diagnostic);
+      const startupScopeFailure = observeNativeStartupScopeFailure(diagnostic);
       return { inventory: after.inventory, assessment, ...(readOnlyStorageStop ? { readOnlyStorageStop } : {}),
-        ...(readOnlyRejectedAnswer ? { readOnlyRejectedAnswer } : {}) };
+        ...(readOnlyRejectedAnswer ? { readOnlyRejectedAnswer } : {}), ...(startupScopeFailure ? { startupScopeFailure } : {}) };
     },
   });
 }

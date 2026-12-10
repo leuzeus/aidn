@@ -31,6 +31,7 @@ import { retainObjectiveAlignment } from '../../core/workflow/standard-drift-ret
 import { createRetainedPromotionSource } from './standard-retained-promotion-source.mjs';
 import { retainedPromotionContinuation } from '../../core/workflow/standard-retained-promotion.mjs';
 import { observeReadOnlyNativeStorageStop } from './native-readonly-storage-interruption.mjs';
+import { observeNativeStartupScopeFailure } from './native-startup-scope-failure.mjs';
 import { createNativeReconciliationHistoryReader } from "./native-reconciliation-history.mjs";
 import { createRetainedValidationSource } from "./standard-retained-validation-source.mjs";
 import { retainedValidationAdmit, retainedTaskWork, workPhaseSelect, retainedValidationPins, assertRetainedValidationOutput, assertRetainedValidationProof } from "../../core/workflow/standard-retained-validation.mjs";
@@ -192,7 +193,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       || shadowHash(instance.policy_pins) !== shadowHash(authority.policy_pins)) fail(scopeMismatch);
     if (instance.instance_id !== configuration.instance_id || Object.keys(instance.initial_facts).length) fail("STANDARD_PROCESS_AUTHORITY_CHANGED");
     const journal = allocations.read(nativeJournalId(instance)).record;
-    let native = null, covered = 0, readOnlyStorageStop = null;
+    let native = null, covered = 0, readOnlyDiagnosticStop = null;
     if (journal) {
       signer.verify(journal); const latest = journal.allocations.at(-1);
       if (journal.instance_id !== instance.instance_id || journal.scope_id !== instance.scope_id || journal.model_sha256 !== instance.model_sha256)
@@ -204,10 +205,10 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       } else if (reservation) fail("STANDARD_PROCESS_NATIVE_ALLOCATION_CHANGED");
       const entry = reservation || diagnostic && latest?.phase === "reserved" ? journal.allocations.at(-2) : latest;
       if (diagnostic && entry?.checkpoint === null && typeof readProductSnapshot === 'function') {
-        readOnlyStorageStop = observeReadOnlyNativeStorageStop({ instance, journal, configuration, signer, artifacts,
-          productSha256: shadowHash(readProductSnapshot()) });
+        const stopped = { instance, journal, configuration, signer, artifacts, environment, productSha256: shadowHash(readProductSnapshot()) };
+        readOnlyDiagnosticStop = observeReadOnlyNativeStorageStop(stopped) ?? observeNativeStartupScopeFailure(stopped);
       }
-      if (entry && !readOnlyStorageStop) {
+      if (entry && !readOnlyDiagnosticStop) {
         if (!diagnostic && entry.phase !== "closed" && !(entry === latest ? latestResolution : nativeReconciliationHistory.resolution(journal, entry)))
           fail("STANDARD_PROCESS_NATIVE_RECONCILIATION_REQUIRED");
         native = readNativeAllocationCheckpoint(entry, configuration, { scopeId: authority.scope_id, modelSha256: authority.model_sha256 }).state;
@@ -224,7 +225,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       if (["assign", "result", "refusal"].includes(event.kind)) {
         // The signed dispatch authenticates its exact before-prefix. Only its
         // final read-only assignment is admitted for this diagnostic observation.
-        if (!readOnlyStorageStop && (!native || index >= covered || shadowHash(event) !== shadowHash(native.instance.events[index])))
+        if (!readOnlyDiagnosticStop && (!native || index >= covered || shadowHash(event) !== shadowHash(native.instance.events[index])))
           fail("STANDARD_PROCESS_NATIVE_HISTORY_NOT_AUTHENTICATED");
       } else if (["operation_intent", "operation_result"].includes(event.kind)) {
         const id = event.intent?.operation_id ?? event.receipt.operation_id;
