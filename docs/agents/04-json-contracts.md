@@ -1074,6 +1074,13 @@ private Native refusal evidence names their field paths without modifying the
 answer or changing the accepted report shape. A reference alone is no proof of
 a completed judgement.
 
+The hosted Native R05 binds each supplied evidence name and SHA-256 as a closed
+pair in its private answer schema. The provider transport retains these
+const/anyOf pairs even though it omits the generic hash pattern. The full host
+schema, semantic checks and fresh canonical evidence comparison remain
+mandatory. The historical objective-only binding remains readable; no rejected
+answer is corrected, accepted or converted into a retry by this constraint.
+
 Fresh Native plan answers also enforce the host's existing requirement that
 the proposal's own `evidence_refs` include `audit:SPEC.md`. References in the
 two audit judgements do not satisfy that separate requirement. Standalone plan

@@ -58,7 +58,8 @@ import { createGithubPrOpenTransportFixture } from "./github-pr-open-fixture-lib
 import { createLocalWorkflowSessionPush } from "../../src/adapters/runtime/local-workflow-session-push.mjs";
 import { createStandardWorkflowMixedHost } from "../../src/application/runtime/standard-workflow-mixed-composition.mjs";
 import { createStandardProcessAuthority } from "../../src/application/runtime/standard-process-authority.mjs";
-import { assertNativeActivityAnswer, nativeActivityAnswerSchema, nativeActivityAnswerInstructions, nativeActivityOutputInstructions, nativeActivityOutputBindings, assertStandardDriftReport } from "../../src/core/workflow/native-activity-output.mjs";
+import { assertNativeActivityAnswer, nativeActivityAnswerSchema, nativeActivityAnswerInstructions, nativeActivityOutputInstructions, nativeActivityOutputBindings, nativeActivityTransportSchema, assertStandardDriftReport } from "../../src/core/workflow/native-activity-output.mjs";
+import { validateJsonSchema } from "../../src/core/contracts/json-schema-validator.mjs";
 import { evaluateStandardDriftReport, readStandardDriftContext } from "../../src/application/runtime/standard-drift-report.mjs";
 import { runReloadCheckUseCase } from "../../src/application/runtime/reload-check-use-case.mjs";
 import { createStandardDriftFinalization } from "../../src/application/runtime/standard-drift-finalization.mjs";
@@ -3799,13 +3800,56 @@ if (process.argv[2] === "--mixed-continue") {
       assert(sessions.every(session => session.closed));
     }
   });
+  await check("native answer: drift evidence pairs are source-bound before provider projection without repairing rejected output", async () => {
+    const contract = "standard-drift-report.v1", contextHash = "c".repeat(64), context = { original_objective: "Assess the scoped change" };
+    const refs = [{ ref: "audit:brief.md", sha256: "a".repeat(64) }, { ref: "git:diff", sha256: "b".repeat(64) }];
+    const bindings = nativeActivityOutputBindings(contract, context, refs);
+    const schema = { $schema: "http://json-schema.org/draft-07/schema#", $id: "aidn://contracts/workflow-definition/native-activity-answer.v1",
+      ...nativeActivityTransportSchema(contract, contextHash, bindings) };
+    const valid = { outcome: "completed", summary: "Current diagnostic", report: {
+      contract_version: contract, context_sha256: contextHash, original_objective: context.original_objective, current_objective: context.original_objective,
+      drift_level: "none", objective_changed: false, changes: [], keep: [], discard: [],
+      split_recommendation: { new_cycle: false, new_branch: false, change_request_required: false, impact: "none" },
+      recommendation: "continue", rationale: "No deviation observed", evidence_refs: structuredClone(refs) } };
+    assertNativeActivityAnswer(valid, contract, contextHash, bindings);
+    assert.equal(validateJsonSchema(valid, schema, "$", { contractKind: "workflow-definition" }).length, 0);
+    for (const evidence of [
+      [{ ...refs[0], sha256: "a".repeat(82) }], [{ ...refs[0], sha256: "0".repeat(64) }],
+      [{ ...refs[0], sha256: refs[1].sha256 }], [{ ...refs[0], ref: "audit:foreign.md" }]
+    ]) {
+      const rejected = { ...valid, report: { ...valid.report, evidence_refs: evidence } }, before = JSON.stringify(rejected);
+      assert(validateJsonSchema(rejected, schema, "$", { contractKind: "workflow-definition" }).length);
+      assert.throws(() => assertNativeActivityAnswer(rejected, contract, contextHash, bindings), /PROCESS_SESSION_ANSWER_INVALID/);
+      assert.equal(JSON.stringify(rejected), before);
+    }
+    const duplicate = { ...valid, report: { ...valid.report, evidence_refs: [refs[0], refs[0]] } };
+    assert.throws(() => assertNativeActivityAnswer(duplicate, contract, contextHash, bindings), /STANDARD_DRIFT_REPORT_EVIDENCE_INVALID/);
+    assert.throws(() => assertNativeActivityAnswer({ ...valid, report: { ...valid.report, context_sha256: "d".repeat(64) } }, contract, contextHash, bindings), /PROCESS_SESSION_ANSWER_INVALID/);
+    for (const bad of [null, [], [refs[0], refs[0]], [{ ...refs[0], sha256: "a".repeat(82) }], [{ ...refs[0], authority: true }]])
+      assert.throws(() => nativeActivityOutputBindings(contract, context, bad), /PROCESS_ACTIVITY_OUTPUT_BINDINGS_INVALID/);
+    const stale = nativeActivityOutputBindings(contract, context, [{ ...refs[0], sha256: "d".repeat(64) }]);
+    assert.throws(() => assertNativeActivityAnswer(valid, contract, contextHash, stale), /PROCESS_SESSION_ANSWER_INVALID/);
+    refs[0].sha256 = "e".repeat(64);
+    assert.equal(bindings.evidence_refs[0].sha256, "a".repeat(64), "The binding owns its source snapshot");
+    const historical = nativeActivityOutputBindings(contract, context);
+    assert.deepEqual(historical, { original_objective: context.original_objective });
+    assertNativeActivityAnswer(valid, contract, contextHash, historical);
+  });
   await check("native answer: full bound constraints reach the turn with matching prompt evidence", async () => {
     let prompt;
     const f = mixedFixture("db-only", { drift: true, answer({ params }) {
       prompt = params.input[0].text;
       const observed = JSON.parse(prompt.split("\n").at(-1));
-      const contract = "standard-drift-report.v1", bindings = nativeActivityOutputBindings(contract, observed.context);
+      const contract = "standard-drift-report.v1", bindings = nativeActivityOutputBindings(contract, observed.context, observed.evidence_refs);
       assert(prompt.includes(nativeActivityAnswerInstructions(contract, observed.context_sha256, bindings)));
+      const schema = { $schema: "http://json-schema.org/draft-07/schema#", $id: "aidn://contracts/workflow-definition/native-activity-answer.v1", ...params.outputSchema };
+      const variants = schema.properties.report.anyOf[1].properties.evidence_refs.items.anyOf;
+      assert.deepEqual(variants.map(row => ({ ref: row.properties.ref.const, sha256: row.properties.sha256.const })), observed.evidence_refs);
+      const wrongPair = { ...observed.evidence_refs[0], sha256: "0".repeat(64) };
+      const itemSchema = { $schema: schema.$schema, $id: schema.$id, ...schema.properties.report.anyOf[1].properties.evidence_refs.items };
+      assert.equal(validateJsonSchema(observed.evidence_refs[0], itemSchema, "$", { contractKind: "workflow-definition" }).length, 0);
+      assert(validateJsonSchema(wrongPair, itemSchema, "$", { contractKind: "workflow-definition" }).length);
+
       const objective = observed.context.original_objective;
       return { outcome: "completed", summary: "Current diagnostic", report: {
         contract_version: contract, context_sha256: observed.context_sha256, original_objective: objective, current_objective: objective,
