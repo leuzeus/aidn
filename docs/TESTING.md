@@ -8418,8 +8418,14 @@ and public-entry fixtures, not an ACL attestation or a Windows sandbox launch.
 For the bounded Windows startup recovery, run
 `node tools/perf/verify-codex-sandbox-validation-fixtures.mjs` and
 `node tools/perf/verify-standard-validation-recovery-fixtures.mjs`. The first
-recognizes only reviewed pre-command logon failure and refuses twelve contradictory
-witnesses. The second uses controlled persistence/process ports to exercise exact
+recognizes the exact reviewed pre-command logon error 267 and setup-helper
+cancellation 1223. Cancellation additionally requires complete v2 stderr and
+refuses missing, altered or truncated diagnostics, child/membership output and
+contradictory Job, request, binary and incarnation evidence. Reconstruction covers
+the first check of a seven-check plan with an unchanged full launcher hash;
+later checks, changed launchers, unmatched requests and plans outside the profile
+bounds refuse. These are offline evidence checks, not a Windows setup launch.
+The second uses controlled persistence/process ports to exercise exact
 preview, signed evidence, active-owner refusal, subject drift, completed replay
 and nine interruption boundaries, retaining prior attempts and one retirement.
 It is included in the existing agent-run-lifecycle gate.
@@ -8432,6 +8438,14 @@ semantics. It uses fixture history and cannot prove historical Windows launch
 evidence, real Native work or PostgreSQL execution. Public pilot preview, actual
 reconciliation, compatible workflow continuation, installed archive and P0 retain
 separate verdicts. Never count `reconciled_not_started` as a passing product test.
+
+The reviewed external source is Codex commit
+[`0d9c7cbf`](https://github.com/openai/codex/blob/0d9c7cbfa6cf1489f55a8a9542b75ddd2c061807/codex-rs/windows-sandbox-rs/src/setup.rs):
+`run_setup_exe_payload` returns the exact cancellation before elevated setup can
+complete. Only already-reviewed client binaries are eligible. Recovery still
+authenticates the original host journals, request, product and owner, and checks
+fresh runner absence. It creates a separate disposition without renewing Human
+decisions, changing the original UNKNOWN or making Windows setup available.
 
 For the bounded continuation after launch recovery, run
 `node tools/perf/verify-standard-retained-validation-fixtures.mjs`. It checks the
