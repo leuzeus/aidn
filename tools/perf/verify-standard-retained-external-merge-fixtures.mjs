@@ -411,6 +411,7 @@ for(const historical of [false,true]) await test('recorded R09 returns to '+(his
   assert.throws(()=>assertStandardOperationOutput(entryOutput));
   delete entryOutput.facts.retained_promotion_refresh_required;
   delete entryOutput.facts.retained_merge_consent_requested;
+  delete entryOutput.facts.retained_pr_merge_route_requested;
   assertStandardOperationOutput(entryOutput);
  }
  const outputs=[entryOutput,retainedMergeCaptureSelection(false,p.fetch_operation_id,p.recorded_decision_operation_id),
