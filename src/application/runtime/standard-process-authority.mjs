@@ -1110,6 +1110,15 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     if (entry?.kind !== "retained_verification") fail("STANDARD_RETAINED_VERIFICATION_ENTRY_REQUIRED");
     return entry;
   }
+  function readRetainedValidationSessionStart(instance) {
+    authenticate(instance);
+    const ids = instance.events.filter(row => row.kind === 'operation_intent' && row.intent.binding_ref === retainedValidationAdmit);
+    if (ids.length !== 1) fail('STANDARD_RETAINED_VALIDATION_ENTRY_REQUIRED');
+    acceptedRetainedPhase(instance, ids[0].intent.operation_id);
+    const started = retainedSource.readSessionStart(retainedEntry(instance), instance.initial_parameters.session.session_id);
+    if (instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail('STANDARD_PROCESS_AUTHORITY_CHANGED');
+    return started;
+  }
   async function retainedVerificationEntry(instance, parameters, admission) {
     authenticate(instance);
     const { proof } = await retainedVerificationSource.inspect(verificationEntry(instance)), selected = admission.observations.selected_cycle;
@@ -1560,6 +1569,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       return { checkpoint: { historical, instance }, proof: { session_id: historical.proof.session_id, closure_proof_sha256: shadowHash(historical.proof) } };
     };
     const source = await readSource();
+    if (source.checkpoint.cycleHistory) return source.checkpoint.cycleHistory;
     const history = await readSessionCycleHistory({ configuration, environment, createAuthority: createStandardProcessAuthority, source, readValidation });
     if (shadowHash((await readSource()).proof) !== shadowHash(source.proof)) fail('STANDARD_SESSION_INTEGRATION_HISTORY_CHANGED');
     return history;
@@ -1905,6 +1915,6 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     readNativeActivity: readPreworkNativeActivity,
   });
   return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
-    verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,
+    readRetainedValidationSessionStart, verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,
     selectOwnedCyclePlanning, selectCyclePrework, evaluateCyclePrework, evaluateCyclePlan, readCyclePlanEvaluation, observeCyclePlanContext, evaluateCycleReadiness, readCycleReadinessEvaluation, observeCycleReadinessContext, evaluateCycleWork, readCycleWorkEvaluation, inspectRetainedCycleTaskWork, readCycleValidationExecution, readCycleVerificationExecution, inspectRetainedCycleVerification, observeCycleAuditContext, observeCycleCloseContext, readCycleAuditActivity, readCycleCloseValidation, evaluateCycleTaskSelection, selectCycleExecutionSource, evaluateCycleTaskWork: (instance, input) => evaluateCycleWork(instance, input, CYCLE_TASK_WORK_CONTRACT), observeCanonicalResumeProduct, observeCycleVerificationContext, observeDriftContext, modelSource: source });
 }

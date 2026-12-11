@@ -129,8 +129,8 @@ function capturedBoundary() {
  // Frozen predecessor shape: one root entry, then the review wait. This is not
  // a migration of a live model or its receipts.
  const historical=structuredClone(model),target=historical.call_targets.find(t=>t.model_id==='aidn-standard-retained-external-merge');
- historical.call_targets=historical.call_targets.filter(t=>!['aidn-standard-pr-captured-merge-completion','aidn-standard-retained-post-merge','aidn-standard-recorded-post-merge'].includes(t.model_id));
- const added=new Set(['retained_pr_merge_entry','retained_pr_merge_select','retained_pr_merge_kind','retained_pr_captured_completion', 'retained_pr_post_merge', 'retained_pr_recorded_post_merge']);
+ historical.call_targets=historical.call_targets.filter(t=>!['aidn-standard-retained-merge-consent','aidn-standard-pr-captured-merge-completion','aidn-standard-retained-post-merge','aidn-standard-recorded-post-merge'].includes(t.model_id));
+ const added=new Set(['retained_pr_merge_entry','retained_pr_merge_select','retained_pr_merge_kind','retained_pr_approved_merge','retained_pr_captured_completion', 'retained_pr_post_merge', 'retained_pr_recorded_post_merge']);
  target.model.entry='retained_external_merge';target.model.nodes=target.model.nodes.filter(n=>!added.has(n.id));
  delete target.model.operation_pins.session_pr_retained_merge_select;
  target.model.data_bindings.inputs=target.model.data_bindings.inputs.filter(n=>!added.has(n.node_id));
@@ -200,7 +200,17 @@ await test('capture recovery closed schemas reject invented authorization',()=>{
 });
 function postMergeBoundary() {
  const f=capturedBoundary(),p={...proof,capture_id:f.capture.inbox_id,capture_sha256:H(f.capture),reservation_sha256:H(f.reservation)};
- let instance=createAgenticProcess({instanceId:'post-owner',scopeId:'fixture',model,policyPins:agenticPolicyPins(model),parameters:{...parameters,entry_point:f.entry}});
+ // Freeze the pre-checkout v1 predecessor used by this historical boundary.
+ // The current published route retains its separately granted R09 checkout.
+ const historical=structuredClone(model),target=historical.call_targets.find(t=>t.model_id==='aidn-standard-pr-captured-merge-completion');
+ target.model.nodes=target.model.nodes.filter(n=>n.id!=='pr_post_merge_checkout');
+ for(const n of target.model.nodes)if(n.children)n.children=n.children.filter(id=>id!=='pr_post_merge_checkout');
+ delete target.model.operation_pins.session_pr_post_merge_checkout;
+ target.model.data_bindings.inputs=target.model.data_bindings.inputs.filter(n=>n.node_id!=='pr_post_merge_checkout');
+ const targets=new Map(historical.call_targets.map(t=>[t.model_id,t])),done=new Set();
+ function refresh(component){for(const n of component.nodes.filter(n=>n.kind==='call')){const child=targets.get(n.target.model_id);if(!done.has(child.model_id)){refresh(child.model);Object.assign(child,processModelIdentity(child.model));done.add(child.model_id);}n.target=processModelIdentity(child.model);}}
+ refresh(historical);
+ let instance=createAgenticProcess({instanceId:'post-owner',scopeId:'fixture',model:historical,policyPins:agenticPolicyPins(historical),parameters:{...parameters,entry_point:f.entry}});
  const records=[];
  const take=(binding,output,input={})=>{const next=accept(instance,binding,records.length,output);instance=next.instance;next.record.preview.input=input;records.push(next.record);};
  take('workflow_entry_select',selectStandardEntry({...parameters,entry_point:f.entry},null,retainedMergeCaptureContinuation(p)));
@@ -400,6 +410,7 @@ for(const historical of [false,true]) await test('recorded R09 returns to '+(his
   // This is schema-only historical DATA: v16 never carried the later v18 fact.
   assert.throws(()=>assertStandardOperationOutput(entryOutput));
   delete entryOutput.facts.retained_promotion_refresh_required;
+  delete entryOutput.facts.retained_merge_consent_requested;
   assertStandardOperationOutput(entryOutput);
  }
  const outputs=[entryOutput,retainedMergeCaptureSelection(false,p.fetch_operation_id,p.recorded_decision_operation_id),

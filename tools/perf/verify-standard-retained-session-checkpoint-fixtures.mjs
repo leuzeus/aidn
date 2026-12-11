@@ -65,7 +65,7 @@ await check('published reducer reaches the close hook without a new Human questi
   assert.equal(instance.events.length,2+calls);assert(model.nodes.length<=288);
 });
 await check('all new contracts use supported closed schema vocabulary',()=>{
-  for(const name of ['standard-retained-session-checkpoint-entry.v1','standard-retained-session-checkpoint-proof.v1','standard-workflow-entry-selection-output.v9','standard-session-close-hook-input.v2']){
+  for(const name of ['standard-retained-session-checkpoint-entry.v1','standard-retained-session-checkpoint-entry.v2','standard-retained-session-checkpoint-proof.v1','standard-workflow-entry-selection-output.v9','standard-session-close-hook-input.v2']){
     const schema=JSON.parse(fs.readFileSync(new URL('../../src/core/contracts/workflow-definition/'+name+'.schema.json',import.meta.url)));
     assert.deepEqual(validateJsonSchemaDefinition(schema,'#',{contractKind:'workflow-definition'}),[]);
   }

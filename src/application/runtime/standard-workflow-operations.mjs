@@ -353,6 +353,9 @@ new URL("standard-cycle-implementation.mjs", import.meta.url), new URL("../../co
     "../../core/agents/agent-transition-policy.mjs", "../../core/gating/gating-policy.mjs",
   ].map(name => new URL(name, import.meta.url)));
   refs.push(new URL('native-reconciliation-history.mjs', import.meta.url));
+  refs.push(...['standard-accepted-session-start.mjs', 'standard-accepted-session-checkpoint-source.mjs',
+    '../../core/workflow/standard-accepted-session-checkpoint.mjs',
+    '../../core/contracts/workflow-definition/standard-retained-session-checkpoint-entry.v2.schema.json'].map(name => new URL(name, import.meta.url)));
   refs.push(...["../../core/contracts/workflow-definition/native-allocation-reconciliation-request.v2.schema.json","../../core/contracts/workflow-definition/native-allocation-reconciliation-grant.v2.schema.json","../../core/contracts/workflow-definition/native-allocation-reconciliation-receipt.v2.schema.json","../../core/contracts/workflow-definition/native-allocation-journal.v5.schema.json","../../core/contracts/workflow-definition/native-allocation-reconciliation-record.v2.schema.json"].map(name => new URL(name, import.meta.url)));
   refs.push(...["standard-native-post-assignment-assessment.mjs","../../core/workflow/native-post-assignment-assessment.mjs","../../core/contracts/workflow-definition/native-post-assignment-assessment.v1.schema.json"].map(name => new URL(name, import.meta.url)));
   refs.push(...["standard-native-allocation-reconciliation.mjs","../../core/workflow/native-allocation-reconciliation-record.mjs","../../core/contracts/workflow-definition/native-allocation-reconciliation-record.v1.schema.json"].map(name => new URL(name, import.meta.url)));

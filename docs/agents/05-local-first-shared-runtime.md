@@ -1,5 +1,13 @@
 # 05 Local-First Shared Runtime
 
+A session continued after validation recovery closes using its authenticated
+original start receipt. The canonical session identity, original configuration,
+accepted receipt, signature and output must agree. The ordinary close hook still
+checks the physical run and event before consuming them. An accepted checkpoint
+can admit a new technical suffix only before any final-hook intent, with all
+operations settled and Native allocations closed. The old instance, decisions
+and validation UNKNOWN remain unchanged. No cycle or Human choice is replayed.
+
 An acknowledged R09 choice is accepted history. Fast-forward verifies its
 captured source under current permission and reobserves the complete original
 subject before preparing or applying the effect. It does not reuse the question

@@ -1,5 +1,12 @@
 # 04 JSON Contracts
 
+Retained session-checkpoint entry v2 names an accepted checkpoint in a
+`retained_validation` continuation, before any final-hook intent. It pins the
+original configuration and instance, writer, checkpoint and original validation
+recovery. The existing checkpoint proof/continuation vocabulary remains derived
+evidence. It grants neither a Human choice nor an effect. V1 keeps its separate
+UNKNOWN-recovery boundary; no historical receipt is rewritten.
+
 Entry selection v19 adds the closed `retained_merge_consent` entry. Its v1
 entry pins original and successor execution files, the exact original instance
 and the accepted v2 consent operation. Initial admission also requires the

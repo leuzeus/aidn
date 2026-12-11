@@ -6046,6 +6046,16 @@ provider or exact installed archive.
 
 #### R07 report, finite checkpoint and actual final hook — candidate
 
+`verify-standard-accepted-session-checkpoint-fixtures.mjs` checks the original
+signed start and the accepted, not-yet-dispatched final-hook boundary. Re-signed
+foreign identities, changed configuration, altered signatures, unknown effects,
+duplicate/missing acceptance, mismatched writer/checkpoint and later intents
+refuse. It runs with the short agentic-kernel fixtures. These controlled checks
+do not qualify PostgreSQL, a real Native actor or a full installed run. The v2
+historical reader additionally authenticates its pinned original validation
+recovery, all accepted journals, Human capture, Native checkpoint and canonical
+postimages before entry. V1 recovery behavior remains separate.
+
 The candidate now also registers `session_close_record`,
 `session_close_checkpoint` and `session_close_finalize` in the same partial IR.
 The record writes exactly session/snapshot/current through canonical content and

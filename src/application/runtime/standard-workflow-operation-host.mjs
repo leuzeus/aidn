@@ -351,7 +351,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     if (['retained_session_closure', 'retained_session_checkpoint'].includes(instance.initial_parameters?.entry_point?.kind)) {
       const source = instance.initial_parameters.entry_point.kind === 'retained_session_checkpoint'
         ? (await processAuthority.readRetainedSessionCheckpoint(instance)).historical : await processAuthority.readRetainedSessionClosure(instance);
-      return source.records[1].results[0].output;
+      return source.completedClose ?? source.records[1].results[0].output;
     }
     if (['retained_completion', 'retained_promotion'].includes(instance.initial_parameters?.entry_point?.kind)) {
       const source = await retainedCompletion(instance), record = source.closed.record;
@@ -553,8 +553,10 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     const checkpoint = acceptedForPromotion(instance, input.checkpoint_operation_id, "session_close_checkpoint", "STANDARD_SESSION_CLOSE_CHECKPOINT_REQUIRED");
     const cp = checkpoint.record.preview.prepared.plan, source = await readSessionCheckpointSource(instance, input);
     const startId = instance.events.filter(row => row.kind === "operation_intent" && row.intent.binding_ref === "session_start_finalize").at(-1)?.intent.operation_id;
-    if ((!startId && !recorded.historical) || cp.input.record_operation_id !== input.record_operation_id || cp.source_sha256 !== shadowHash(source)) fail("STANDARD_SESSION_CLOSE_CHECKPOINT_REQUIRED");
-    const start = recorded.historical?.started ?? acceptedForPromotion(instance, startId, "session_start_finalize", "STANDARD_SESSION_CLOSE_START_REQUIRED");
+    if (cp.input.record_operation_id !== input.record_operation_id || cp.source_sha256 !== shadowHash(source)) fail("STANDARD_SESSION_CLOSE_CHECKPOINT_REQUIRED");
+    const start = recorded.historical?.started ?? (instance.initial_parameters?.entry_point?.kind === 'retained_validation'
+      ? processAuthority.readRetainedValidationSessionStart(instance)
+      : acceptedForPromotion(instance, startId, "session_start_finalize", "STANDARD_SESSION_CLOSE_START_REQUIRED"));
     if (start.record.preview.input.session_id !== review.session_id) fail("STANDARD_SESSION_CLOSE_START_REQUIRED");
     const historicalFinal = recorded.historical?.records.find(row => row.operation_id === review.drift_finalization_operation_id);
     const finalization = historicalFinal ? { record: historicalFinal, output: historicalFinal.results[0].output }

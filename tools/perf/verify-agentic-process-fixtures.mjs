@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './verify-standard-accepted-session-checkpoint-fixtures.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
