@@ -401,7 +401,9 @@ for(const historical of [false,true]) await test('recorded R09 returns to '+(his
    inherited_proof_sha256:H(f.proof),recorded_decision_operation_id:f.entry.decision_operation_id,recorded_decision_receipt_sha256:H(f.records.at(-1).results[0].receipt),
    recorded_question_sha256:H(q),recorded_decision_material_sha256:digest};
  const params={...parameters,entry_point:f.entry};
- let instance=createAgenticProcess({instanceId:'recorded-terminal',scopeId:'fixture',model,policyPins:agenticPolicyPins(model),parameters:params}),records=[];
+ const predecessor=historical?structuredClone(model):model;
+ if(historical)predecessor.nodes.find(n=>n.id==='cycle_work_route').branches[0].condition='retained_external_merge_requested';
+ let instance=createAgenticProcess({instanceId:'recorded-terminal',scopeId:'fixture',model:predecessor,policyPins:agenticPolicyPins(predecessor),parameters:params}),records=[];
  const entryOutput=selectStandardEntry(params,null,retainedPostMergeDecisionContinuation(p));
  assert.equal(entryOutput.facts.cycle_work_requested,false);assertStandardOperationOutput(entryOutput);
  assert.throws(()=>assertStandardOperationOutput({...entryOutput,facts:{...entryOutput.facts,cycle_work_requested:true}}));
