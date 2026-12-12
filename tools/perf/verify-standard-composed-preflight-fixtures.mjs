@@ -61,7 +61,8 @@ test("owned OPEN entry audits the current plan without creation or replacement",
   assert.equal(result.proof_class, "synthetic-fixture-only"); assert.equal(result.product_qualification, "NOT_ESTABLISHED");
   assert.equal(result.responses_required, 2); assert.equal(result.original_max_responses, 6);
   assert.deepEqual(result.native_occurrences.map(row => row.node_id), ["startup_drift_report", "plan"]);
-  for (const id of ["cycle_entry_observe", "owned_entry", "owned_resume", "prework_select", "plan_evaluate", "plan_select", "readiness", "implementation_enter", "phase_select"]) assert.ok(result.operations.includes(id));
+  for (const id of ["cycle_entry_observe", "owned_entry", "owned_planning_select", "owned_resume", "prework_select", "plan_evaluate", "plan_select", "readiness", "implementation_enter", "phase_select"]) assert.ok(result.operations.includes(id));
+  assert.ok(result.operations.indexOf("owned_planning_select") < result.operations.indexOf("owned_resume"));
   for (const id of ["cycle_admit", "cycle_initialize", "plan_record"]) assert.equal(result.operations.includes(id), false);
   assert.ok(result.operations.indexOf("cycle_refresh_before") < result.operations.indexOf("cycle_entry_observe"));
   assert.equal(result.operations.includes("session_git_checkpoint"), false);
@@ -85,7 +86,7 @@ test("setup uses pinned call data and deterministic/H operations without another
   assert.deepEqual(transitions.map(row => row.kind), ["call_enter", "call_return"]);
   assert.deepEqual(transitions[0].resolution.input, { session_id: "S001", session_branch: "S001-standard", objective: "Synthetic fixture budget planning" });
   assert.deepEqual(transitions[1].resolution.input, {});
-  assert.deepEqual(result.operations.slice(0, 6), ["context_reload", "session_admit", "session_initialize", "mode_decision", "session_mode_apply", "session_admit"]);
+  assert.deepEqual(result.operations.slice(0, 7), ["entry_select", "context_reload", "session_admit", "session_initialize", "mode_decision", "session_mode_apply", "session_admit"]);
   assert.equal(result.responses_required, scenario.max_responses);
   const deferred = plan({ interruption: { node_id: "mode_decision", outcome: "deferred" }, max_responses: 1 });
   assert.deepEqual(deferred.call_transitions.map(row => [row.node_id, row.kind]), [["session_setup", "call_enter"]]);
