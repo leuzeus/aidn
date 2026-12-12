@@ -1,4 +1,4 @@
-# STANDARD — parcours Native source du candidat #286
+# STANDARD — qualification source et installée du candidat #286
 
 Le parcours source COMMITTING atteint son terminal public et la synchronisation post-fusion sur un pilote externe réel, avec PostgreSQL en mode `db-only`. Le SDK produit reste figé pendant ce parcours. Une correction de l’observateur externe de qualification a été nécessaire ; cet essai ne constitue donc pas la référence de performance complète avec outillage inchangé. Le GO P0 reste non prononcé.
 
@@ -85,3 +85,15 @@ Au terme du périmètre source décrit ici, les scénarios dédiés de reprise �
 Le nominal complet et la reprise depuis l’archive restent des obligations distinctes. La lecture terminale d’événements par `--replay` est synthétique ; elle ne prouve pas un nouveau parcours Native. Les rapports ultérieurs doivent publier leurs propres verdicts, sans réécrire les premiers échecs ni agréger des fragments de plusieurs candidats en GO P0.
 
 `complete_standard_workflow` reste `false`. Aucune entrée `remaining_activities` n’est retirée par ce rapport.
+
+## Rejeu installé interrompu le 12 décembre 2026
+
+L'archive conservée est installée dans un client distinct, avec vérification des 2480 fichiers et observation des modules chargés. Le parcours installé emprunte l'entrée publique avec le SDK installé, PostgreSQL et COMMITTING. Son plan et son implémentation sont enregistrés ; les sept contrôles fonctionnels réussissent. Quatre allocations Native disposent de leurs checkpoints et preuves de fermeture. Leurs huit réponses et 57969205 octets restent comptabilisés.
+
+La mise à jour de Codex Desktop interrompt la cinquième allocation pendant la préparation de l'audit indépendant. Son dispatch signé reste en cours et son allocation réservée, sans résultat, checkpoint ni reçu de fermeture. L'instance canonique est identique à celle du début de cette allocation ; le produit est inchangé. La consommation de cette allocation reste inconnue.
+
+Après redémarrage, l'admission retrouve la même session, son cycle et COMMITTING sur PostgreSQL. Le créateur original est terminé et l'observation actuelle ne trouve aucun processus correspondant aux exécutables et chemins contrôlés. Cette observation ne constitue pas la preuve de fermeture Native manquante. L'aperçu public refuse la reprise avec `STANDARD_ENTRY_NATIVE_NO_ASSIGNMENT_REQUIRED`, `written=false`. La configuration locale Codex a également changé ; le lanceur figé refuse ce changement.
+
+L'audit indépendant et le nominal installé restent `UNAVAILABLE`. La livraison et R09 de cette session restent `NOT_RUN`. L'interruption est classée environnementale ; les sept tests du produit restent `PASS`. Aucun checkpoint n'est reconstruit, aucun journal ancien modifié, aucun compteur remis à zéro et aucun nouvel acteur lancé par le diagnostic. Aucun correctif de récupération n'est présenté comme implémenté ou qualifié.
+
+Le bilan local d'interruption porte l'empreinte `c5202ccdc61b3592d4f71c027ba152443915c491f79f8d8f63db547d66a39f38`. Le manifeste installé figé porte `0818f161b8652f5cd31ad351332b5ad838908a23fccc34129a0e238038d7dc27`. La récupération devra traiter la réservation interrompue et sa consommation avant toute nouvelle allocation, puis revalider les prérequis réellement modifiés. L'absence de processus seule ne donne aucun GO technique à cette reprise. Ce résultat conserve le GO P0 ouvert et ne constitue pas une référence complète de performance.
