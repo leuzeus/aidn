@@ -73,6 +73,12 @@ The existing disposition receipt retains false resume, renewal, accounting and
 complete-closure permissions. Historical records and failed assignments are
 not converted or completed by physical-owner retirement.
 
+For an interrupted independent audit the assessment still says `reserved`,
+`unknown` and `not_proven` with a null checkpoint. The private evidence
+contributes to the signed plan's subject hash without changing the public
+assessment, action, receipt or Native journal schema. Only a new, separately
+authorized instance may use the existing `retained_verification` entry.
+
 `standard-windows-operator-authority.v1` is the public enrollment record read
 from the Windows machine registry. `standard-host-source.webauthn.v1` is the
 verified panel source. Its assertion carries the original bytes signed by the

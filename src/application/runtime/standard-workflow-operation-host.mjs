@@ -554,7 +554,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     const cp = checkpoint.record.preview.prepared.plan, source = await readSessionCheckpointSource(instance, input);
     const startId = instance.events.filter(row => row.kind === "operation_intent" && row.intent.binding_ref === "session_start_finalize").at(-1)?.intent.operation_id;
     if (cp.input.record_operation_id !== input.record_operation_id || cp.source_sha256 !== shadowHash(source)) fail("STANDARD_SESSION_CLOSE_CHECKPOINT_REQUIRED");
-    const start = recorded.historical?.started ?? (instance.initial_parameters?.entry_point?.kind === 'retained_validation'
+    const start = recorded.historical?.started ?? (['retained_validation', 'retained_verification'].includes(instance.initial_parameters?.entry_point?.kind)
       ? processAuthority.readRetainedValidationSessionStart(instance)
       : acceptedForPromotion(instance, startId, "session_start_finalize", "STANDARD_SESSION_CLOSE_START_REQUIRED"));
     if (start.record.preview.input.session_id !== review.session_id) fail("STANDARD_SESSION_CLOSE_START_REQUIRED");

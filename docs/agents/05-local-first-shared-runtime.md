@@ -122,6 +122,21 @@ keeps its current permission, fence/CAS, physical lock and cold receipt checks.
 Original failure, instance, dispatch and unknown accounting remain unchanged;
 this receipt supplies no checkpoint, result, resource closure or Native renewal.
 
+An interrupted Windows independent audit can still have a signed running
+dispatch and a last reserved allocation. Retirement requires a terminated
+creator, an unambiguous inactive process observation, the original held lease
+and an unchanged prefix ending with a completed, effect-free audit selection.
+All prior allocations must be closed and accounted. The only generation file
+must describe the byte-identical product publication and the isolated review
+copy must match that selection. Additional output or a later assignment
+precludes this recovery. The observation cannot prove historical tree closure.
+
+The original reservation remains unresolved. A separate technical instance
+may read a verified ordinary session through `retained_verification` after
+checking the signed confirmation and archived lock. It authenticates the
+original validation, contributors, session start and current VERIFYING context.
+The new audit still needs isolated execution and its own Native authorization.
+
 The supervised Native worker retains the parent's explicit project ID, project
 root and workspace ID through a closed private environment list. It resolves
 the same canonical scope with the existing backend adapter; unavailable or

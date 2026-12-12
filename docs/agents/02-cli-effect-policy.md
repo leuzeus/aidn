@@ -146,7 +146,9 @@ confirmation does not supply the separate operation grant for a later business
 step or the finite Native grant for a new allocation.
 
 A `standard-native-owner-recovery.v1` configuration selects the separate
-SQL-only historical recovery of a closed read-only R05 with a rejected answer.
+SQL-only historical owner recovery. In addition to rejected read-only R05
+answers and initial scope failures, Windows may retire a dead owner at an
+interrupted, still-reserved independent audit before any durable assignment.
 Preview writes nothing and supplies a closed prepared action. Applying requires
 that exact saved `--action-file`, `--execute` and `--expect-plan`; JSON output
 alone never retires an owner. The entry exposes only the existing owner writer,

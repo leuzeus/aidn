@@ -7,6 +7,7 @@ import { readAgentRunFile } from './agent-run-configuration-service.mjs';
 import { observeNativeInheritedCheckpoint } from './standard-native-post-assignment-assessment.mjs';
 import { observeReadOnlyNativeStorageStop } from './native-readonly-storage-interruption.mjs';
 import { observeNativeStartupScopeFailure } from './native-startup-scope-failure.mjs';
+import { observeInterruptedAuditReservation } from './native-interrupted-audit.mjs';
 import { observeReadOnlyNativeRejectedAnswer } from './native-readonly-rejected-answer.mjs';
 
 const fail = code => { throw Object.assign(new Error(code), { code }); };
@@ -97,7 +98,9 @@ export function createStandardNativeAllocationAssessment({ artifacts, configurat
       const readOnlyStorageStop = observeReadOnlyNativeStorageStop(diagnostic);
       const readOnlyRejectedAnswer = observeReadOnlyNativeRejectedAnswer(diagnostic);
       const startupScopeFailure = observeNativeStartupScopeFailure(diagnostic);
-      return { inventory: after.inventory, assessment, ...(readOnlyStorageStop ? { readOnlyStorageStop } : {}),
+      const interruptedAudit = observeInterruptedAuditReservation(diagnostic);
+      return { inventory: after.inventory, assessment, ...(interruptedAudit ? { interruptedAudit } : {}),
+        ...(readOnlyStorageStop ? { readOnlyStorageStop } : {}),
         ...(readOnlyRejectedAnswer ? { readOnlyRejectedAnswer } : {}), ...(startupScopeFailure ? { startupScopeFailure } : {}) };
     },
   });

@@ -305,6 +305,16 @@ qualify imported work, R3, real PostgreSQL, genuine actors or an installed archi
 three required canonical-store cases. Successful fixtures may clean their owned
 scratch data; `--retain-always` keeps it for a scoped evidence review.
 
+## Interrupted independent audit owner recovery
+
+`node tools/perf/verify-native-interrupted-audit-fixtures.mjs` checks the
+reservation boundary, settled predecessors, changed selection or product,
+unexpected output and an altered isolated review copy. Windows also exercises
+live and exited identities and the process inventory. Other systems report
+that observation as SKIP. Run the SQL owner recovery fixture below for the
+shared writer and the retained verification fixtures for the continuation.
+These checks do not establish real audit execution or a complete installed run.
+
 ## Initial Native scope failure owner recovery
 
 `node tools/perf/verify-native-startup-scope-recovery-fixtures.mjs` uses the
