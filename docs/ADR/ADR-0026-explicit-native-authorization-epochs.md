@@ -1,5 +1,21 @@
 # ADR-0026 - Explicit native authorization epochs
 
+## Interrupted independent audit before durable assignment
+
+Owner retirement and Native accounting remain separate. For a read-only
+Windows audit interrupted during preparation, the historical SQL entry can
+retire only the matching physical owner after authenticating the unchanged
+selection, closed predecessors, original running dispatch, product publication,
+review copy and current process absence. The plan binds the private evidence.
+Missing or ambiguous observations prevent retirement. No process is killed.
+
+The signed retirement leaves the reservation open in its original journal,
+with unknown usage. It grants no retry, renewal, resource closure or balance
+transfer. A technical continuation can reuse the validated product through
+the retained verification entry only after independently checking the original
+session, confirmed disposition, archived owner, contributor exclusions and
+verification context. It needs a fresh authorization before a new audit.
+
 ## Current Native closure permission without a host age ceiling
 
 Epoch activation no longer rejects an unchanged terminal closure solely because

@@ -74,7 +74,8 @@ export async function runStandardNativeOwnerRecoveryEntry({ request, action = nu
   });
   const input = { expectedSha256: request.instance_sha256, dispatchId: request.dispatch_id, generation: request.generation };
   const observed = host.prepareNativeAllocationAssessment(request.instance_id, input);
-  if (!observed.readOnlyRejectedAnswer && !observed.startupScopeFailure) fail('STANDARD_NATIVE_OWNER_RECOVERY_REJECTED_READONLY_REQUIRED');
+  if (!observed.readOnlyRejectedAnswer && !observed.startupScopeFailure && !observed.interruptedAudit)
+    fail('STANDARD_NATIVE_OWNER_RECOVERY_REJECTED_READONLY_REQUIRED');
   if (!execute) {
     if (action !== null || expectPlan !== null) fail('STANDARD_NATIVE_OWNER_RECOVERY_ARGUMENT_CONFLICT');
     const plan = host.prepareNativeOwnerDisposition(request.instance_id, input);
