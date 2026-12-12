@@ -1608,7 +1608,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
   async function readRetainedSessionCycleHistory(instance, { readValidation } = {}) {
     const readSource = async () => {
       const kind = instance.initial_parameters?.entry_point?.kind;
-      if (kind === 'retained_session_delivery') return readRetainedSessionDelivery(instance);
+      if (kind === 'retained_session_delivery') return readRetainedSessionDelivery(instance, { readValidation });
       if (kind === 'retained_session_checkpoint') {
         const checkpoint = await readRetainedSessionCheckpoint(instance);
         return { checkpoint, proof: { session_id: checkpoint.source.session_id, checkpoint_proof_sha256: shadowHash(checkpoint.proof) } };
@@ -1744,19 +1744,19 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       || instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail('STANDARD_RETAINED_SESSION_INTEGRATION_SOURCE_CHANGED');
     return source;
   }
-  async function retainedSessionDeliveryEntry(instance, parameters) {
+  async function retainedSessionDeliveryEntry(instance, parameters, options) {
     authenticate(instance);
-    const source = await retainedSessionDeliverySource.inspect(parameters.entry_point);
+    const source = await retainedSessionDeliverySource.inspect(parameters.entry_point, options);
     if (source.proof.session_id !== parameters.session?.session_id || instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256)
       fail('STANDARD_RETAINED_SESSION_DELIVERY_FOCUS_CHANGED');
     return retainedSessionDeliveryContinuation(source.proof);
   }
-  async function readRetainedSessionDelivery(instance) {
+  async function readRetainedSessionDelivery(instance, options) {
     authenticate(instance);
     const entries = instance.events.filter(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'workflow_entry_select');
     if (instance.initial_parameters?.entry_point?.kind !== 'retained_session_delivery' || entries.length !== 1) fail('STANDARD_RETAINED_SESSION_DELIVERY_ENTRY_REQUIRED');
     const selected = acceptedOperation(instance, entries[0].intent.operation_id, 'workflow_entry_select');
-    const source = await retainedSessionDeliverySource.readRecorded(instance.initial_parameters.entry_point);
+    const source = await retainedSessionDeliverySource.readRecorded(instance.initial_parameters.entry_point, options);
     if (selected.output.facts.retained_session_delivery_requested !== true || selected.output.observations.entry_point !== 'retained_session_delivery'
       || shadowHash(selected.output.observations.continuation) !== shadowHash(retainedSessionDeliveryContinuation(source.proof))
       || instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail('STANDARD_RETAINED_SESSION_DELIVERY_SOURCE_CHANGED');

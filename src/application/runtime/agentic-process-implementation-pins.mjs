@@ -11,6 +11,8 @@ const files = [
   'src/core/workflow/standard-accepted-session-checkpoint.mjs',
   'src/core/contracts/workflow-definition/standard-retained-session-checkpoint-entry.v2.schema.json',
   'src/application/runtime/standard-pending-session-integration-source.mjs',
+  'src/application/runtime/standard-retained-automatic-delivery.mjs',
+  ...['entry', 'proof'].map(kind => `src/core/contracts/workflow-definition/standard-retained-session-delivery-${kind}.v4.schema.json`),
   'src/core/workflow/standard-pending-session-integration.mjs',
   ...['entry', 'proof'].map(kind => `src/core/contracts/workflow-definition/standard-retained-session-delivery-${kind}.v3.schema.json`),
   'src/application/runtime/standard-session-branch-integration-automatic.mjs',

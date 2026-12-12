@@ -6004,16 +6004,27 @@ and cleanup must both succeed. This is a port-only proof: no standard-model
 binding, canonical lifecycle decision, PR transport, native provider or installed
 archive is exercised. See ADR-0025 for its authority boundary.
 
+Run `node tools/perf/verify-standard-retained-session-delivery-fixtures.mjs`
+to check both delivery contracts, including rejection of a v2 human wait
+relabeled as a v4 automatic integration. On an isolated pilot, compare the
+authenticated original instance and the current delivery review, then verify
+that the old journal is unchanged. A changed product, unanswered decision,
+unsettled allocation, in-flight integration or changed HEAD must prevent
+admission. The synthetic contract test alone cannot establish that result.
+
 For the separate standard integration components, run:
 
 - `node tools/perf/verify-standard-session-branch-integration-human-fixtures.mjs`
 - `node tools/perf/verify-standard-session-branch-integration-authority-fixtures.mjs`
 - `node tools/perf/verify-standard-session-branch-integration-port-fixtures.mjs`
 
-The first uses actual canonical inbox stores in files/dual/DB-only with a fixture
+The first uses canonical inbox stores with a fixture
 human verifier. `--contract-only` covers pure contracts without claiming those
-stores. The authority fixture reads actual canonical files and physical event
-bytes but injects accepted-journal and R07 capabilities. The application fixture
+stores. The authority fixture reads canonical SQLite rows and physical event
+bytes and injects accepted-journal and R07 capabilities. It verifies that an
+inherited retention uses the recorded terminal reader, including changed
+questions, foreign sessions, changed writer output and stale cycle documents.
+The application fixture
 performs the real Git transaction with injected accepted human/closure sources;
 it checks immutable product/documents/index, cold application, refusal and
 post-effect grant loss retaining an unknown owner. Output-contract positives and

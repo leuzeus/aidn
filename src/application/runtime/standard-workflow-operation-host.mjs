@@ -273,6 +273,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
   }
   const closureReview = processAuthority ? createStandardCycleClosureReview({ readAudit: readAcceptedAudit }) : null;
   const retainedClosureOptions = options => ({ ...options, readValidation: source => cycleValidation.readResult(source) });
+  const retainedDeliverySource = instance => processAuthority.readRetainedSessionDelivery(instance, retainedClosureOptions());
   const retainedClosureEntry = (instance, parameters, admission) => processAuthority.retainedClosureEntry(instance, parameters, admission, retainedClosureOptions());
   const retainedCompletionEntry = (instance, parameters) => parameters.entry_point.kind === 'retained_promotion'
     ? processAuthority.retainedPromotionEntry(instance, parameters, retainedClosureOptions())
@@ -348,7 +349,8 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     readRecorded: readAcceptedTerminalRecord, observeContext: () => processAuthority.observeCycleCloseContext(), readCurrent: id => current(id).record }) : null;
   async function selectCompletedClose(instance) {
     if (instance.initial_parameters?.entry_point?.kind === 'retained_session_delivery') {
-      return (await processAuthority.readRetainedSessionDelivery(instance)).checkpoint.historical.records[1].results[0].output;
+      const history = (await retainedDeliverySource(instance)).checkpoint.historical;
+      return history.completedClose ?? history.records[1].results[0].output;
     }
     if (['retained_session_closure', 'retained_session_checkpoint'].includes(instance.initial_parameters?.entry_point?.kind)) {
       const source = instance.initial_parameters.entry_point.kind === 'retained_session_checkpoint'
@@ -586,7 +588,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
   }
   async function readSessionDeliverySource(instance, input) {
     const delivery = instance.initial_parameters?.entry_point?.kind === 'retained_session_delivery'
-      ? await processAuthority.readRetainedSessionDelivery(instance) : null;
+      ? await retainedDeliverySource(instance) : null;
     const closed = delivery?.finalizer ?? acceptedForPromotion(instance, input.finalization_operation_id, "session_close_finalize", "STANDARD_SESSION_DELIVERY_FINALIZATION_REQUIRED");
     const plan = closed.record.preview.prepared.plan, output = closed.output, observed = output.observations;
     if (output.effect_status !== "confirmed" || output.facts.session_close_completed !== true || plan.operation_id !== input.finalization_operation_id
@@ -616,13 +618,13 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     readCurrent: id => current(id).record }) : null;
   async function prepareSessionDeliveryCheckpoint(instance, operationId) {
     const historical = instance.initial_parameters?.entry_point?.kind === 'retained_session_delivery'
-      ? await processAuthority.readRetainedSessionDelivery(instance) : null;
+      ? await retainedDeliverySource(instance) : null;
     const finalizationId = historical?.proof.finalization_operation_id ?? instance.events.findLast(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'session_close_finalize')?.intent.operation_id;
     if (!finalizationId) fail('STANDARD_SESSION_DELIVERY_FINALIZATION_REQUIRED');
     return sessionDeliveryCheckpoint.prepare(instance, { finalization_operation_id: finalizationId }, operationId);
   }
   const ordinaryIntegrationAuthority = processAuthority ? createStandardSessionBranchIntegrationAuthority({ targetRoot,
-    readAcceptedOperation: acceptedForPromotion, readDeliverySource: readSessionDeliverySource,
+    readAcceptedOperation: acceptedForPromotion, readDeliverySource: readSessionDeliverySource, readRecordedTerminal: readAcceptedTerminalRecord,
     readRetainedCycle: instance => ['retained_session_closure', 'retained_session_checkpoint', 'retained_session_delivery'].includes(instance.initial_parameters?.entry_point?.kind)
       ? processAuthority.readRetainedSessionCycleHistory(instance, retainedClosureOptions()) : null }) : null;
   const usesRetainedIntegration = instance => instance.initial_parameters?.entry_point?.kind === 'retained_session_integration'
@@ -659,7 +661,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     const delivery = acceptedForPromotion(instance, input.delivery_operation_id, 'session_delivery_checkpoint');
     const id = delivery.record.preview.prepared.plan.input.finalization_operation_id;
     const retainedDelivery = instance.initial_parameters?.entry_point?.kind === 'retained_session_delivery'
-      ? await processAuthority.readRetainedSessionDelivery(instance) : null;
+      ? await retainedDeliverySource(instance) : null;
     const closed = retainedDelivery?.finalizer ?? acceptedForPromotion(instance, id, 'session_close_finalize');
     const plan = closed.record.preview.prepared.plan;
     if (closed.record.operation_id !== id || closed.output.effect_status !== 'confirmed' || closed.output.facts.session_close_completed !== true

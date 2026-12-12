@@ -9,6 +9,22 @@ writer was refused without effect at that ownership check. Reauthenticate
 the old decision, closed audit allocation, validation and product before
 attempting the new writer. Preserve the original refusal and accounting.
 
+When a retained closure reaches branch integration, the terminal write and
+session delivery belong to the current instance. Authenticate the earlier
+retention through the recorded terminal reader and match its decision,
+audit, product, session and cycle to the accepted write. An ordinary local
+decision still requires the current signer.
+
+After an implementation change, `retained_session_delivery` v4 accepts only
+`completed_delivery_before_automatic_integration`. The original configuration
+and instance digest pin an accepted retention followed by a completed cycle,
+promotion and session closure. The cursor must be ready for the first automatic
+integration with no dispatched integration or unresolved owner. Verify the
+three settled Native allocations, original human responses, physical events,
+current canonical documents, branch and HEAD. The successor repeats the
+delivery checkpoint and selection before preparing integration. It receives
+no new authority to launch Native or merge a pull request from this proof.
+
 A session continued after validation recovery closes using its authenticated
 original start receipt. The canonical session identity, original configuration,
 accepted receipt, signature and output must agree. The ordinary close hook still
