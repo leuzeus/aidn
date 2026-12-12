@@ -5729,10 +5729,10 @@ separation between checkpoint and completed cycle-close skill. The real Git port
 suite also covers trusted terminal scope, literal paths, tracked executable mode,
 oversized or foreign files. The default session scope remains three files.
 
-`node tools/perf/verify-standard-cycle-close-record-fixtures.mjs --mode=files --outcome=retain --final-hook --terminal-checkpoint`
+`node tools/perf/verify-standard-cycle-close-record-fixtures.mjs --mode=db-only --choice=retain --final-hook --terminal-checkpoint`
 executes the actual application checkpoint/reload between the canonical writer
-and final hook. Also run `--mode=dual --outcome=drop` and
-`--mode=db-only --outcome=no_go` with the same two finalization flags for storage
+and final hook. Also run `--mode=dual --choice=drop` and
+`--mode=db-only --choice=no_go` with the same two finalization flags for storage
 intent. These are component proofs with fixture human/audit/R05 preparation.
 `--terminal-checkpoint-fault=grant_after_git` exercises a real confirmed commit
 followed by denied authorization: expect unknown, empty facts and owner retained.
@@ -8522,6 +8522,14 @@ reader separately against retained evidence and negative source/binding cases,
 then exercise the frozen public source and installed entry. Keep original
 blocked receipts and Native accounting unchanged. Reaching human closure review
 does not establish closure, delivery or full P0.
+
+Use `node tools/perf/verify-standard-cycle-closure-review-fixtures.mjs` to
+check the in-process owner assertion during a fresh audit read. A foreign
+owner must still fail. The retained closure suite also checks the exact
+sequence ending in an accepted retention and one effect-free refusal of
+the close writer. Changed decisions, other failures, ambiguous effects and
+extra attempts must fail. Verify the historical reader, physical validation
+evidence and canonical transition separately on an isolated pilot.
 
 Run `node tools/perf/verify-standard-retained-session-closure-fixtures.mjs` for
 the closed retained-session contracts, provider revision fence and published

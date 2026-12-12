@@ -28,6 +28,17 @@ separately from an interrupted reservation. Preserve the assignment, observed
 storage debit, failure and unresolved accounting. The receipt grants no retry,
 new allocation, resource reconciliation, report acceptance or closure.
 
+## Retention after a successful independent audit
+
+A retained verification may have one completed independent audit and one
+accepted retention followed by an effect-free close refusal with
+`STANDARD_RETAINED_VERIFICATION_SOURCE_CHANGED`. Only this ordered, fully
+receipted boundary can use the accepted choice in a retained closure entry.
+Authenticate the closed allocation, contributor exclusions, original question
+and refusal, then recheck live evidence under the current writer's lock.
+Historical evidence authorizes no additional Native work. The original
+allocation, decision and failure remain in their own journals.
+
 ## Current Native closure permission without a host age ceiling
 
 Epoch activation no longer rejects an unchanged terminal closure solely because

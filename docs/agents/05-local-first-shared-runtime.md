@@ -1,5 +1,14 @@
 # 05 Local-First Shared Runtime
 
+The cycle close writer carries its exact lock assertion through the live
+retained verification read. A preview still requires an idle owner. After
+confirmed closure the terminal checkpoint verifies the pinned historical
+validation and the new canonical state. A retained closure can reuse an
+accepted retention following a successful independent audit when its sole
+writer was refused without effect at that ownership check. Reauthenticate
+the old decision, closed audit allocation, validation and product before
+attempting the new writer. Preserve the original refusal and accounting.
+
 A session continued after validation recovery closes using its authenticated
 original start receipt. The canonical session identity, original configuration,
 accepted receipt, signature and output must agree. The ordinary close hook still

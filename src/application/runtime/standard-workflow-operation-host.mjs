@@ -225,8 +225,8 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     const result = evaluateWorkflow("cycle_validation@1", { source, evidence, validationOperationId: input.validation_operation_id });
     return { output: result.details, source, evidence };
   }
-  async function auditSource(instance, input) {
-    const bridge = await processAuthority.readCycleVerificationExecution(instance, input), source = bridge.source;
+  async function auditSource(instance, input, { assertCurrentOwner } = {}) {
+    const bridge = await processAuthority.readCycleVerificationExecution(instance, input, { assertCurrentOwner }), source = bridge.source;
     const evidence = await cycleValidation.readResult(source);
     // Recompute machine coverage against the same signed original subject hash.
     // Its owned VERIFYING metadata transition is authenticated separately above;
@@ -251,8 +251,8 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
         verification_operation_id: bridge.verification.record.operation_id, context_sha256: bridge.context_sha256,
         audit_context_sha256: material.context_sha256, validation }, evidence_refs: material.context.evidence_refs };
   }
-  async function inspectAudit(instance, input) {
-    const native = await processAuthority.readCycleAuditActivity(instance, input), current = await auditSource(instance, native.selection.record.preview.input);
+  async function inspectAudit(instance, input, options) {
+    const native = await processAuthority.readCycleAuditActivity(instance, input), current = await auditSource(instance, native.selection.record.preview.input, options);
     const { audit_operation_id: selectionId, input_resolution: resolution, ...baseContext } = native.context;
     if (shadowHash(baseContext) !== current.material.context_sha256 || current.material.context_sha256 !== native.selection.output.observations.audit_context_sha256
       || current.bridge.verification.record.operation_id !== native.selection.output.observations.verification_operation_id) fail("STANDARD_AUDIT_CONTEXT_STALE");
@@ -261,13 +261,13 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     return { output, native, current };
   }
   const evaluateAudit = async (instance, input) => (await inspectAudit(instance, input)).output;
-  async function readAcceptedAudit(instance, input) {
+  async function readAcceptedAudit(instance, input, options) {
     const record = retained(input.audit_operation_id).record, receipt = record.results.at(-1)?.receipt;
     const latest = instance.events.filter(event => event.kind === "operation_intent" && event.intent.binding_ref === "cycle_audit_evaluate").at(-1);
     if (latest?.intent.operation_id !== record.operation_id || record.intent.binding_ref !== "cycle_audit_evaluate"
       || record.intent.instance_id !== instance.instance_id || record.intent.scope_id !== instance.scope_id || record.phase !== "receipted"
       || receipt?.outcome !== "completed" || !instance.events.some(event => event.kind === "operation_result" && shadowHash(event.receipt) === shadowHash(receipt))) fail("STANDARD_CLOSURE_ACCEPTED_AUDIT_REQUIRED");
-    const verified = await inspectAudit(instance, record.preview.input);
+    const verified = await inspectAudit(instance, record.preview.input, options);
     if (shadowHash(verified.output) !== shadowHash(record.results.at(-1).output)) fail("STANDARD_CLOSURE_AUDIT_CHANGED");
     return { ...verified, record };
   }
@@ -292,7 +292,9 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     // The accepted, signed inbox proof survives provider disappearance. It is
     // neither a fresh effect grant nor a substitute for current audit evidence.
     const decision = human.captured(record).source, question = human.question(record);
-    const verified = await closureReview.readFresh(instance, record.preview.prepared.plan);
+    // The writer rechecks the exact plan's owner during the live evidence read.
+    // This capability never comes from (or becomes part of) the review plan.
+    const verified = await closureReview.readFresh(instance, record.preview.prepared.plan, options);
     return { question, decision, report: verified.native.authenticated.report };
   }
   const cycleCloseRecord = processAuthority ? createStandardCycleCloseRecord({ targetRoot, now,
@@ -554,7 +556,11 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     const cp = checkpoint.record.preview.prepared.plan, source = await readSessionCheckpointSource(instance, input);
     const startId = instance.events.filter(row => row.kind === "operation_intent" && row.intent.binding_ref === "session_start_finalize").at(-1)?.intent.operation_id;
     if (cp.input.record_operation_id !== input.record_operation_id || cp.source_sha256 !== shadowHash(source)) fail("STANDARD_SESSION_CLOSE_CHECKPOINT_REQUIRED");
-    const start = recorded.historical?.started ?? (['retained_validation', 'retained_verification'].includes(instance.initial_parameters?.entry_point?.kind)
+    const origin = instance.initial_parameters?.entry_point;
+    const closureStart = origin?.kind === 'retained_closure' && !startId
+      ? (await processAuthority.readRecordedClosureDecision(instance, { decision_operation_id: origin.decision_operation_id }, retainedClosureOptions())).started
+      : null;
+    const start = recorded.historical?.started ?? closureStart ?? (['retained_validation', 'retained_verification'].includes(origin?.kind)
       ? processAuthority.readRetainedValidationSessionStart(instance)
       : acceptedForPromotion(instance, startId, "session_start_finalize", "STANDARD_SESSION_CLOSE_START_REQUIRED"));
     if (start.record.preview.input.session_id !== review.session_id) fail("STANDARD_SESSION_CLOSE_START_REQUIRED");
