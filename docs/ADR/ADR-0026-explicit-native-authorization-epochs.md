@@ -16,6 +16,18 @@ the retained verification entry only after independently checking the original
 session, confirmed disposition, archived owner, contributor exclusions and
 verification context. It needs a fresh authorization before a new audit.
 
+## Deadline after an independent audit assignment
+
+A retained verification can run out of time after assigning its first auditor.
+The historical SQL recovery entry may retire the exact physical owner when the
+signed failed return matches the checkpoint, the worker and process tree are
+closed, and the original owner has terminated. Only the first generation with
+one unresolved independent read-only audit, zero observed responses, zero results
+and unchanged publication and review copies qualifies. Bind this evidence
+separately from an interrupted reservation. Preserve the assignment, observed
+storage debit, failure and unresolved accounting. The receipt grants no retry,
+new allocation, resource reconciliation, report acceptance or closure.
+
 ## Current Native closure permission without a host age ceiling
 
 Epoch activation no longer rejects an unchanged terminal closure solely because

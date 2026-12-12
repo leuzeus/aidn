@@ -35,7 +35,15 @@ export function interruptedAuditCopies(configuration, generation, productSha256)
   const control = agentRunPhysicalPath(path.join(configuration.control_root, output), { directory: true });
   const name = '00001-broker-product-republish.json';
   if (H(fs.readdirSync(control)) !== H([name])) return null;
-  const { value, sha256 } = readAgentRunFile(path.join(control, name), { maxBytes: 262144 });
+  return auditPublication(configuration, generation, productSha256);
+}
+
+// A returned worker also leaves a checkpoint and transport evidence. Its
+// signed failed return, rather than an empty directory, proves the stop.
+export function auditPublication(configuration, generation, productSha256) {
+  const output = nativeAllocationOutputId(configuration.instance_id, generation);
+  const control = agentRunPhysicalPath(path.join(configuration.control_root, output), { directory: true });
+  const { value, sha256 } = readAgentRunFile(path.join(control, '00001-broker-product-republish.json'), { maxBytes: 262144 });
   const review = agentRunPhysicalPath(path.join(configuration.review_root, output + '-2'), { directory: true });
   const snapshot = readAgenticProductSnapshot(review, configuration.product_files);
   const files = snapshot.filter(row => row.present).map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 }));

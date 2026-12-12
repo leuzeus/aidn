@@ -57,7 +57,7 @@ export function createStandardNativeOwnerDisposition({ targetRoot, stateMode, ar
     const observed = post ? { inventory: post.inventory, assessment: post.assessment.base_assessment } : assess(instanceId, input), a = observed.assessment;
     signer.verify(observed.inventory); signer.verify(a);
     const interrupted = profile === 'no_assignment' && observed.interruptedAudit;
-    const readOnly = profile === 'no_assignment' && (interrupted ?? observed.readOnlyStorageStop ?? observed.readOnlyRejectedAnswer ?? observed.startupScopeFailure);
+    const readOnly = profile === 'no_assignment' && (interrupted ?? observed.auditDeadline ?? observed.readOnlyStorageStop ?? observed.readOnlyRejectedAnswer ?? observed.startupScopeFailure);
     if (readOnly && (readOnly.instance_sha256 !== a.instance_sha256 || readOnly.journal_sha256 !== a.journal_sha256
       || readOnly.dispatch_id !== a.dispatch_id || readOnly.dispatch_sha256 !== a.dispatch_sha256))
       fail('NATIVE_OWNER_DISPOSITION_SUBJECT_CHANGED');
@@ -79,6 +79,7 @@ export function createStandardNativeOwnerDisposition({ targetRoot, stateMode, ar
         ...(observed.readOnlyRejectedAnswer ? { read_only_rejected_answer: observed.readOnlyRejectedAnswer } : {}),
         ...(observed.startupScopeFailure ? { startup_scope_failure: observed.startupScopeFailure } : {}),
         ...(interrupted ? { interrupted_audit: interrupted } : {}),
+        ...(observed.auditDeadline ? { retained_audit_deadline: observed.auditDeadline } : {}),
         ...(post ? { post_assignment: stablePostAssessment(post.assessment) } : {}) }) };
   }
   function assertSubject(plan, observed) {

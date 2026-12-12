@@ -309,7 +309,10 @@ scratch data; `--retain-always` keeps it for a scoped evidence review.
 
 `node tools/perf/verify-native-interrupted-audit-fixtures.mjs` checks the
 reservation boundary, settled predecessors, changed selection or product,
-unexpected output and an altered isolated review copy. Windows also exercises
+unexpected output and an altered isolated review copy. The retained audit
+deadline cases reject a different phase, generation, response count, actor,
+output, policy or selection. They exercise the narrower evidence predicate
+separately from the shared SQL writer. Windows also exercises
 live and exited identities and the process inventory. Other systems report
 that observation as SKIP. Run the SQL owner recovery fixture below for the
 shared writer and the retained verification fixtures for the continuation.

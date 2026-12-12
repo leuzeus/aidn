@@ -8,7 +8,7 @@ import { observeNativeInheritedCheckpoint } from './standard-native-post-assignm
 import { observeReadOnlyNativeStorageStop } from './native-readonly-storage-interruption.mjs';
 import { observeNativeStartupScopeFailure } from './native-startup-scope-failure.mjs';
 import { observeInterruptedAuditReservation } from './native-interrupted-audit.mjs';
-import { observeReadOnlyNativeRejectedAnswer } from './native-readonly-rejected-answer.mjs';
+import { observeReadOnlyNativeRejectedAnswer, observeRetainedAuditDeadline } from './native-readonly-rejected-answer.mjs';
 
 const fail = code => { throw Object.assign(new Error(code), { code }); };
 const stableInventory = ({ authentication, observed_at_ms, ...material }) => shadowHash(material);
@@ -99,7 +99,9 @@ export function createStandardNativeAllocationAssessment({ artifacts, configurat
       const readOnlyRejectedAnswer = observeReadOnlyNativeRejectedAnswer(diagnostic);
       const startupScopeFailure = observeNativeStartupScopeFailure(diagnostic);
       const interruptedAudit = observeInterruptedAuditReservation(diagnostic);
+      const auditDeadline = observeRetainedAuditDeadline(diagnostic);
       return { inventory: after.inventory, assessment, ...(interruptedAudit ? { interruptedAudit } : {}),
+        ...(auditDeadline ? { auditDeadline } : {}),
         ...(readOnlyStorageStop ? { readOnlyStorageStop } : {}),
         ...(readOnlyRejectedAnswer ? { readOnlyRejectedAnswer } : {}), ...(startupScopeFailure ? { startupScopeFailure } : {}) };
     },

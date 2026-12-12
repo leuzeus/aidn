@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { shadowHash as H } from '../../src/core/workflow/shadow-json.mjs';
-import { interruptedAuditCopies, interruptedAuditPrefix } from '../../src/application/runtime/native-interrupted-audit.mjs';
+import { isRetainedAuditDeadline } from '../../src/application/runtime/native-readonly-rejected-answer.mjs';
+import { auditPublication, interruptedAuditCopies, interruptedAuditPrefix } from '../../src/application/runtime/native-interrupted-audit.mjs';
 import { readAgenticProductSnapshot } from '../../src/application/runtime/agentic-process-execution-composition.mjs';
 import { interruptedAuditOwnerInactive } from '../../src/adapters/runtime/interrupted-audit-owner.mjs';
 import { observeLocalProcess } from '../../src/adapters/runtime/local-process-identity.mjs';
@@ -38,6 +39,30 @@ try {
   for (const delta of [{ consumption: null }, { phase: 'reserved' }, { tree_closed: false }, { closure_ref: null }])
     assert.equal(prefix(instance, { ...journal, allocations: [{ ...closed, ...delta }, reservation] }), false);
   console.log('PASS exact selection and unchanged prefix, no later assignment, no result or debit, closed predecessors');
+  const deadline = {
+    instance: { initial_parameters: { entry_point: { kind: 'retained_verification' } }, events: [...instance.events, { kind: 'assign' }] },
+    entry: { first_failure: 'PROCESS_SESSION_DEADLINE', generation: 1, consumption: { responses_observed: 0 } },
+    assessment: { checkpoint: { responses_observed: 0 } },
+    configuration: { activity_outputs: { audit_review: 'standard-cycle-audit-report.v1' } },
+    frame: { node_id: 'audit_review' }, role: { role: 'auditor', action: 'audit' },
+    policy: { mode: 'COMMITTING', independent_review: true, context_isolation_required: true, assurance_profile: 'independent-review.v1' },
+  };
+  assert.equal(isRetainedAuditDeadline(deadline), true);
+  for (const delta of [
+    { instance: { ...deadline.instance, initial_parameters: {} } },
+    { instance: { ...deadline.instance, events: [...deadline.instance.events, { kind: 'result' }] } },
+    { instance: { ...deadline.instance, events: [instance.events[0],
+      { kind: 'operation_result', receipt: { ...instance.events[1].receipt, effect_status: 'unknown' } }, { kind: 'assign' }] } },
+    { entry: { ...deadline.entry, generation: 2 } },
+    { entry: { ...deadline.entry, first_failure: 'PROCESS_SESSION_ANSWER_INVALID' } },
+    { entry: { ...deadline.entry, consumption: { responses_observed: 1 } } },
+    { assessment: { checkpoint: null } }, { assessment: { checkpoint: { responses_observed: 1 } } },
+    { role: { role: 'auditor', action: 'analyze' } }, { role: { role: 'executor', action: 'audit' } },
+    { frame: { node_id: 'work' } }, { configuration: { activity_outputs: {} } },
+    { policy: { ...deadline.policy, independent_review: false } }, { policy: { ...deadline.policy, context_isolation_required: false } },
+    { policy: { ...deadline.policy, mode: 'EXPLORING' } }, { policy: { ...deadline.policy, assurance_profile: null } },
+  ]) assert.equal(isRetainedAuditDeadline({ ...deadline, ...delta }), false);
+  console.log('PASS first retained audit deadline only, zero observed responses, independent policy and exact selection');
   const control = path.join(configuration.control_root, 'review.g2'), review = path.join(configuration.review_root, 'review.g2-2');
   for (const dir of [control, review]) fs.mkdirSync(dir, { recursive: true });
   const file = path.join(review, 'app.mjs'), publication = path.join(control, '00001-broker-product-republish.json');
@@ -52,7 +77,9 @@ try {
   fs.writeFileSync(publication, JSON.stringify(evidence));
   assert.match(copies(), /^[a-f0-9]{64}$/);
   assert.equal(interruptedAuditCopies(configuration, 2, H('changed')), null);
+  assert.equal(auditPublication(configuration, 2, H(snapshot)), copies());
   fs.appendFileSync(file, 'changed');
+  assert.equal(auditPublication(configuration, 2, H(snapshot)), null);
   assert.equal(copies(), null);
   fs.writeFileSync(file, 'export default 7;\n');
   fs.writeFileSync(path.join(control, '00002-native-result.json'), '{}');

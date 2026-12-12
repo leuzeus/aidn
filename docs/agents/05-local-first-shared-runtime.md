@@ -122,6 +122,13 @@ keeps its current permission, fence/CAS, physical lock and cold receipt checks.
 Original failure, instance, dispatch and unknown accounting remain unchanged;
 this receipt supplies no checkpoint, result, resource closure or Native renewal.
 
+After a retained verification assigns its first independent auditor, a
+`PROCESS_SESSION_DEADLINE` with no observed response can leave a signed failed
+return. SQL recovery authenticates the assignment, the completed selection,
+the closed checkpoint and process tree, the unmodified product and the review
+copy. Retirement only archives the exact dead owner's lock. Both the original
+and the failed continuation retain their own histories and accounting.
+
 An interrupted Windows independent audit can still have a signed running
 dispatch and a last reserved allocation. Retirement requires a terminated
 creator, an unambiguous inactive process observation, the original held lease
