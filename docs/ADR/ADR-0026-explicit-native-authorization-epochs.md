@@ -1,5 +1,44 @@
 # ADR-0026 - Explicit native authorization epochs
 
+## Interrupted independent audit before durable assignment
+
+Owner retirement and Native accounting remain separate. For a read-only
+Windows audit interrupted during preparation, the historical SQL entry can
+retire only the matching physical owner after authenticating the unchanged
+selection, closed predecessors, original running dispatch, product publication,
+review copy and current process absence. The plan binds the private evidence.
+Missing or ambiguous observations prevent retirement. No process is killed.
+
+The signed retirement leaves the reservation open in its original journal,
+with unknown usage. It grants no retry, renewal, resource closure or balance
+transfer. A technical continuation can reuse the validated product through
+the retained verification entry only after independently checking the original
+session, confirmed disposition, archived owner, contributor exclusions and
+verification context. It needs a fresh authorization before a new audit.
+
+## Deadline after an independent audit assignment
+
+A retained verification can run out of time after assigning its first auditor.
+The historical SQL recovery entry may retire the exact physical owner when the
+signed failed return matches the checkpoint, the worker and process tree are
+closed, and the original owner has terminated. Only the first generation with
+one unresolved independent read-only audit, zero observed responses, zero results
+and unchanged publication and review copies qualifies. Bind this evidence
+separately from an interrupted reservation. Preserve the assignment, observed
+storage debit, failure and unresolved accounting. The receipt grants no retry,
+new allocation, resource reconciliation, report acceptance or closure.
+
+## Retention after a successful independent audit
+
+A retained verification may have one completed independent audit and one
+accepted retention followed by an effect-free close refusal with
+`STANDARD_RETAINED_VERIFICATION_SOURCE_CHANGED`. Only this ordered, fully
+receipted boundary can use the accepted choice in a retained closure entry.
+Authenticate the closed allocation, contributor exclusions, original question
+and refusal, then recheck live evidence under the current writer's lock.
+Historical evidence authorizes no additional Native work. The original
+allocation, decision and failure remain in their own journals.
+
 ## Current Native closure permission without a host age ceiling
 
 Epoch activation no longer rejects an unchanged terminal closure solely because

@@ -61,8 +61,11 @@ a formal approval. These checks add no Native launch or provider action.
 
 `verify-codex-form-input-fixtures.mjs` checks immutable signed UI input, exact
 business-subject comparison, tamper/key/automatic-review refusal and cold issuer
-decoding with a mocked session; it claims no canonical receipt. It runs inside
-the retained-form gate. Separately run
+decoding with a mocked session. It also interrupts baseline promotion before
+publication and reopens the channel. The same signed input must be bound to
+the unchanged question without a second form. A different baseline must not
+inherit that choice. The fixture makes no claim about a canonical receipt.
+It runs inside the retained-form gate. Separately run
 `node tools/perf/verify-standard-pr-review-reply-fixtures.mjs --case=post-merge-form-wait-live`,
 `--case=post-merge-form-wait-cold` and `--case=post-merge-form-wait-changed`.
 These cases use the actual public R09 action entry, enrolled issuer, canonical
@@ -304,6 +307,19 @@ qualify imported work, R3, real PostgreSQL, genuine actors or an installed archi
 `--contracts-only` isolates the cheap protocol checks; it does not replace the
 three required canonical-store cases. Successful fixtures may clean their owned
 scratch data; `--retain-always` keeps it for a scoped evidence review.
+
+## Interrupted independent audit owner recovery
+
+`node tools/perf/verify-native-interrupted-audit-fixtures.mjs` checks the
+reservation boundary, settled predecessors, changed selection or product,
+unexpected output and an altered isolated review copy. The retained audit
+deadline cases reject a different phase, generation, response count, actor,
+output, policy or selection. They exercise the narrower evidence predicate
+separately from the shared SQL writer. Windows also exercises
+live and exited identities and the process inventory. Other systems report
+that observation as SKIP. Run the SQL owner recovery fixture below for the
+shared writer and the retained verification fixtures for the continuation.
+These checks do not establish real audit execution or a complete installed run.
 
 ## Initial Native scope failure owner recovery
 
@@ -5718,10 +5734,10 @@ separation between checkpoint and completed cycle-close skill. The real Git port
 suite also covers trusted terminal scope, literal paths, tracked executable mode,
 oversized or foreign files. The default session scope remains three files.
 
-`node tools/perf/verify-standard-cycle-close-record-fixtures.mjs --mode=files --outcome=retain --final-hook --terminal-checkpoint`
+`node tools/perf/verify-standard-cycle-close-record-fixtures.mjs --mode=db-only --choice=retain --final-hook --terminal-checkpoint`
 executes the actual application checkpoint/reload between the canonical writer
-and final hook. Also run `--mode=dual --outcome=drop` and
-`--mode=db-only --outcome=no_go` with the same two finalization flags for storage
+and final hook. Also run `--mode=dual --choice=drop` and
+`--mode=db-only --choice=no_go` with the same two finalization flags for storage
 intent. These are component proofs with fixture human/audit/R05 preparation.
 `--terminal-checkpoint-fault=grant_after_git` exercises a real confirmed commit
 followed by denied authorization: expect unknown, empty facts and owner retained.
@@ -5993,16 +6009,27 @@ and cleanup must both succeed. This is a port-only proof: no standard-model
 binding, canonical lifecycle decision, PR transport, native provider or installed
 archive is exercised. See ADR-0025 for its authority boundary.
 
+Run `node tools/perf/verify-standard-retained-session-delivery-fixtures.mjs`
+to check both delivery contracts, including rejection of a v2 human wait
+relabeled as a v4 automatic integration. On an isolated pilot, compare the
+authenticated original instance and the current delivery review, then verify
+that the old journal is unchanged. A changed product, unanswered decision,
+unsettled allocation, in-flight integration or changed HEAD must prevent
+admission. The synthetic contract test alone cannot establish that result.
+
 For the separate standard integration components, run:
 
 - `node tools/perf/verify-standard-session-branch-integration-human-fixtures.mjs`
 - `node tools/perf/verify-standard-session-branch-integration-authority-fixtures.mjs`
 - `node tools/perf/verify-standard-session-branch-integration-port-fixtures.mjs`
 
-The first uses actual canonical inbox stores in files/dual/DB-only with a fixture
+The first uses canonical inbox stores with a fixture
 human verifier. `--contract-only` covers pure contracts without claiming those
-stores. The authority fixture reads actual canonical files and physical event
-bytes but injects accepted-journal and R07 capabilities. The application fixture
+stores. The authority fixture reads canonical SQLite rows and physical event
+bytes and injects accepted-journal and R07 capabilities. It verifies that an
+inherited retention uses the recorded terminal reader, including changed
+questions, foreign sessions, changed writer output and stale cycle documents.
+The application fixture
 performs the real Git transaction with injected accepted human/closure sources;
 it checks immutable product/documents/index, cold application, refusal and
 post-effect grant loss retaining an unknown owner. Output-contract positives and
@@ -8511,6 +8538,14 @@ reader separately against retained evidence and negative source/binding cases,
 then exercise the frozen public source and installed entry. Keep original
 blocked receipts and Native accounting unchanged. Reaching human closure review
 does not establish closure, delivery or full P0.
+
+Use `node tools/perf/verify-standard-cycle-closure-review-fixtures.mjs` to
+check the in-process owner assertion during a fresh audit read. A foreign
+owner must still fail. The retained closure suite also checks the exact
+sequence ending in an accepted retention and one effect-free refusal of
+the close writer. Changed decisions, other failures, ambiguous effects and
+extra attempts must fail. Verify the historical reader, physical validation
+evidence and canonical transition separately on an isolated pilot.
 
 Run `node tools/perf/verify-standard-retained-session-closure-fixtures.mjs` for
 the closed retained-session contracts, provider revision fence and published

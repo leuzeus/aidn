@@ -4,10 +4,21 @@ import os from 'node:os';
 import path from 'node:path';
 import { createStandardSessionBranchIntegrationAuthority } from '../../src/application/runtime/standard-session-branch-integration-authority.mjs';
 import { createStandardWorkflowArtifacts } from '../../src/application/runtime/standard-workflow-artifacts.mjs';
+import { createProjectArtifactStore } from '../../src/application/runtime/project-artifact-store-service.mjs';
 import { shadowHash } from '../../src/core/workflow/shadow-json.mjs';
 const temporary = fs.realpathSync(os.tmpdir()), root = fs.mkdtempSync(path.join(temporary, 'aidn-integration-authority-'));
 const H = 'a'.repeat(64), O = 'b'.repeat(40), op = x => 'op_' + x.repeat(40);
-const put = (name, content) => { const file = path.join(root, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content); };
+function put(name, content) {
+  if (name.startsWith('docs/audit/')) {
+    const store = createProjectArtifactStore({ targetRoot: root });
+    try { store.upsertArtifact({ path: name.slice('docs/audit/'.length), kind: 'other', family: 'normative', content_format: 'utf8', content }); }
+    finally { store.close(); }
+    return;
+  }
+  const file = path.join(root, name);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
 const sourceBranch = 'C001-feature-example', sessionPath = 'sessions/S001.md', cyclePath = 'cycles/C001-feature-example/status.md';
 put('.aidn/config.json', JSON.stringify({ version: 1, runtime: { stateMode: 'dual' } }));
 const sessionText = 'session_id: S001\nstate: CLOSED\nsession_closure_status: completed\nmode: COMMITTING\nsession_branch: S001-example\n';
@@ -31,7 +42,8 @@ const initial = structuredClone([...records]);
 const initialEvents = structuredClone(instance.events), siblingPath = 'cycles/C002-feature-other/status.md';
 const service = createStandardSessionBranchIntegrationAuthority({ targetRoot: root, readAcceptedOperation: (_, id) => records.get(id), readDeliverySource: async () => structuredClone(final) });
 const reset = () => { records.clear(); for (const [id, row] of structuredClone(initial)) records.set(id, row); instance.events = structuredClone(initialEvents);
-  fs.rmSync(path.join(root, 'docs/audit/cycles/C002-feature-other'), { recursive: true, force: true });
+  // The second cycle belongs to another session unless a case attaches it.
+  put('docs/audit/' + siblingPath, cycleText.replace('S001', 'S002').replace(sourceBranch, 'C002-feature-other'));
   put(eventPath, eventBytes); put('docs/audit/' + sessionPath, sessionText); put('docs/audit/' + cyclePath, cycleText); };
 function sibling(state = 'DONE') {
   put('docs/audit/' + siblingPath, cycleText.replace('state: DONE', 'state: ' + state).replace(sourceBranch, 'C002-feature-other'));
@@ -96,6 +108,39 @@ try {
       reset(); sibling(); edit(); await assert.rejects(service.readSource(instance, input));
     }
   });
+  await test('a retained decision stays with its signer while the terminal record and delivery stay local', async () => {
+    const current = { ...instance, initial_parameters: { entry_point: { kind: 'retained_closure', decision_operation_id: op('d') } } };
+    const writer = records.get(op('c'));
+    writer.record.preview.prepared.plan.decision_material_sha256 = H;
+    const verified = { record_operation_id: op('c'), plan: writer.record.preview.prepared.plan, output: writer.output,
+      closure_question: { operation_id: op('d'), session_id: 'S001', review: { cycle_id: 'C001' } } };
+    const local = (_, id) => {
+      if (id === op('d')) throw Error('PROCESS_JOURNAL_NOT_AUTHENTICATED');
+      return records.get(id);
+    };
+    const make = readRecordedTerminal => createStandardSessionBranchIntegrationAuthority({ targetRoot: root, readAcceptedOperation: local,
+      readDeliverySource: async () => structuredClone(final), readRecordedTerminal });
+    const original = structuredClone(current);
+    const fresh = make(async (owner, request) => {
+      assert.equal(owner, current);
+      assert.equal(request.closure_operation_id, op('c'));
+      return structuredClone(verified);
+    });
+    assert.equal((await fresh.readSource(current, input)).target_branch, 'S001-example');
+    assert.deepEqual(current, original);
+    await assert.rejects(fresh.readSource(instance, input), /PROCESS_JOURNAL_NOT_AUTHENTICATED/);
+    await assert.rejects(make().readSource(current, input));
+    await assert.rejects(make(async () => { throw Error('STANDARD_RETAINED_CLOSURE_SOURCE_CHANGED'); }).readSource(current, input),
+      /STANDARD_RETAINED_CLOSURE_SOURCE_CHANGED/);
+    for (const edit of [v => v.record_operation_id = op('e'), v => v.plan.decision_material_sha256 = 'f'.repeat(64),
+      v => v.output.effect_status = 'unknown', v => v.closure_question.operation_id = op('f'),
+      v => v.closure_question.review.cycle_id = 'C002', v => v.closure_question.session_id = 'S002']) {
+      const changed = structuredClone(verified); edit(changed);
+      await assert.rejects(make(async () => changed).readSource(current, input), /STANDARD_SESSION_INTEGRATION_RETAINED_CLOSURE_REQUIRED/);
+    }
+    put('docs/audit/' + cyclePath, cycleText + 'foreign: changed\n');
+    await assert.rejects(fresh.readSource(current, input), /STANDARD_SESSION_INTEGRATION_POSTIMAGE_CHANGED/);
+  });
   await test('retained cycle capability authenticates historical closure without importing current-instance events', async () => {
     const originalEvents=structuredClone(instance.events);instance.events=[];
     const terminal={record_operation_id:op('c'),plan:records.get(op('c')).record.preview.prepared.plan,output:records.get(op('c')).output,
@@ -112,5 +157,5 @@ try {
     }
     instance.events=originalEvents;
   });
-  console.log(JSON.stringify({ status: 'PASS', checks, canonical_files: 'ACTUAL', accepted_journal_and_R07_capabilities: 'FIXTURE', actual_hook_or_git_integration: 'NOT_RUN', native: 'NOT_RUN', installed_archive: 'NOT_RUN' }));
+  console.log(JSON.stringify({ status: 'PASS', checks, canonical_sqlite: 'ACTUAL', accepted_journal_and_R07_capabilities: 'FIXTURE', actual_hook_or_git_integration: 'NOT_RUN', native: 'NOT_RUN', installed_archive: 'NOT_RUN' }));
 } finally { const real = fs.realpathSync(root); assert.equal(path.dirname(real), temporary); assert.ok(path.basename(real).startsWith('aidn-integration-authority-')); fs.rmSync(real, { recursive: true, force: true }); }

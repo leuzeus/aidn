@@ -28,6 +28,20 @@ const prepared = await port.prepare(instance, input, op("d")); await port.assert
 assert.equal(prepared.plan.review.audit_output_sha256, shadowHash(current.output)); assert.equal(prepared.plan.review.report_sha256, shadowHash(report));
 assert.ok(prepared.plan.choices.includes("retain")); assert.equal(prepared.plan.writes, undefined); assert.equal(prepared.plan.permissions, undefined);
 pass("fresh verified audit becomes a stable review, without writes, permission or a model call");
+let observedOwner;
+const ownedReview = createStandardCycleClosureReview({ readAudit: async (_instance, _input, { assertCurrentOwner } = {}) => {
+  observedOwner = assertCurrentOwner;
+  assertCurrentOwner?.();
+  return structuredClone(current);
+} });
+const owner = () => {};
+await ownedReview.readFresh(instance, prepared.plan, { assertCurrentOwner: owner });
+assert.equal(observedOwner, owner);
+await assert.rejects(ownedReview.readFresh(instance, prepared.plan, { assertCurrentOwner() { throw Error("foreign owner"); } }), /foreign owner/);
+await ownedReview.readFresh(instance, prepared.plan);
+assert.equal(observedOwner, undefined);
+assert.deepEqual(await ownedReview.prepare(instance, input, op("d")), prepared);
+pass("the closure writer passes its owner check only to the fresh audit read and rejects a foreign owner");
 const prior = calls; await assert.rejects(port.prepare(instance, { ...input, terminal_state: "DONE" }, op("d")), { code: "STANDARD_CLOSURE_INPUT_INVALID" });
 assert.equal(calls, prior); assert.throws(() => createStandardCycleClosureReview({}), { code: "STANDARD_CLOSURE_AUDIT_AUTHORITY_REQUIRED" });
 pass("only an audit identity is accepted; authored fields cannot replace the host source capability");

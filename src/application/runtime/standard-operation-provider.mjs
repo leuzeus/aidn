@@ -94,7 +94,10 @@ export function createStandardOperationProvider({
       return selectStandardEntry(parameters, null, continuation);
     }
     if (point === 'retained_session_delivery') {
-      const continuation = await processAuthority.retainedSessionDeliveryEntry(instance, parameters); assertCurrent();
+      const continuation = await processAuthority.retainedSessionDeliveryEntry(instance, parameters, {
+        readValidation: source => cycleValidation.readResult(source)
+      });
+      assertCurrent();
       return selectStandardEntry(parameters, null, continuation);
     }
     if (point === 'retained_session_checkpoint') {

@@ -1,5 +1,30 @@
 # 05 Local-First Shared Runtime
 
+The cycle close writer carries its exact lock assertion through the live
+retained verification read. A preview still requires an idle owner. After
+confirmed closure the terminal checkpoint verifies the pinned historical
+validation and the new canonical state. A retained closure can reuse an
+accepted retention following a successful independent audit when its sole
+writer was refused without effect at that ownership check. Reauthenticate
+the old decision, closed audit allocation, validation and product before
+attempting the new writer. Preserve the original refusal and accounting.
+
+When a retained closure reaches branch integration, the terminal write and
+session delivery belong to the current instance. Authenticate the earlier
+retention through the recorded terminal reader and match its decision,
+audit, product, session and cycle to the accepted write. An ordinary local
+decision still requires the current signer.
+
+After an implementation change, `retained_session_delivery` v4 accepts only
+`completed_delivery_before_automatic_integration`. The original configuration
+and instance digest pin an accepted retention followed by a completed cycle,
+promotion and session closure. The cursor must be ready for the first automatic
+integration with no dispatched integration or unresolved owner. Verify the
+three settled Native allocations, original human responses, physical events,
+current canonical documents, branch and HEAD. The successor repeats the
+delivery checkpoint and selection before preparing integration. It receives
+no new authority to launch Native or merge a pull request from this proof.
+
 A session continued after validation recovery closes using its authenticated
 original start receipt. The canonical session identity, original configuration,
 accepted receipt, signature and output must agree. The ordinary close hook still
@@ -14,6 +39,13 @@ subject before preparing or applying the effect. It does not reuse the question
 age as an authorization expiry. The exact current operation grant, Git
 preimages, ownership and postimage checks remain required at the writes.
 Unconsumed questions and Native execution grants retain their own deadlines.
+
+The enrolled Codex channel preserves the signed baseline promotion input
+before submission. A fresh channel can recover it only for the identical
+question, including the cycle, product, closure, baseline and history.
+The issuer verifies the original form and current permission, then submits
+through the ordinary public decision path. The input grants no effect on its
+own and cannot renew a promotion question or a Native authorization.
 
 Recorded-choice entry v2 admits an ordinary instance only after its accepted
 fast-forward choice and before any fast-forward intent. Every operation must
@@ -121,6 +153,28 @@ closure and a terminated original parent. The ordinary exact-action disposition
 keeps its current permission, fence/CAS, physical lock and cold receipt checks.
 Original failure, instance, dispatch and unknown accounting remain unchanged;
 this receipt supplies no checkpoint, result, resource closure or Native renewal.
+
+After a retained verification assigns its first independent auditor, a
+`PROCESS_SESSION_DEADLINE` with no observed response can leave a signed failed
+return. SQL recovery authenticates the assignment, the completed selection,
+the closed checkpoint and process tree, the unmodified product and the review
+copy. Retirement only archives the exact dead owner's lock. Both the original
+and the failed continuation retain their own histories and accounting.
+
+An interrupted Windows independent audit can still have a signed running
+dispatch and a last reserved allocation. Retirement requires a terminated
+creator, an unambiguous inactive process observation, the original held lease
+and an unchanged prefix ending with a completed, effect-free audit selection.
+All prior allocations must be closed and accounted. The only generation file
+must describe the byte-identical product publication and the isolated review
+copy must match that selection. Additional output or a later assignment
+precludes this recovery. The observation cannot prove historical tree closure.
+
+The original reservation remains unresolved. A separate technical instance
+may read a verified ordinary session through `retained_verification` after
+checking the signed confirmation and archived lock. It authenticates the
+original validation, contributors, session start and current VERIFYING context.
+The new audit still needs isolated execution and its own Native authorization.
 
 The supervised Native worker retains the parent's explicit project ID, project
 root and workspace ID through a closed private environment list. It resolves

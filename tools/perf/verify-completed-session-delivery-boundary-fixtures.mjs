@@ -61,7 +61,20 @@ assert.throws(() => selectStandardEntry(parameters, null, { ...continuation, sou
 for (const field of ['closure_proof_sha256', 'delivery_operation_id', 'post_close_events_sha256']) {
   const x = structuredClone(proof);delete x[field];assert.throws(() => assertRetainedSessionDeliveryProof(x));checks++;
 }
-for (const kind of ['entry', 'proof']) {const schema = JSON.parse(fs.readFileSync(new URL('../../src/core/contracts/workflow-definition/standard-retained-session-delivery-' + kind + '.v2.schema.json', import.meta.url)));
+const automatic = { version: 4, boundary: 'completed_delivery_before_automatic_integration' };
+const automaticEntry = { ...entry, ...automatic }, automaticProof = { ...proof, ...automatic };
+assertRetainedSessionDeliveryEntry(automaticEntry);
+const automaticContinuation = retainedSessionDeliveryContinuation(automaticProof);
+assert.equal(selectStandardEntry({ ...parameters, entry_point: automaticEntry }, null, automaticContinuation).facts.mode_committing, true);
+assert.notEqual(automaticContinuation.proof_sha256, continuation.proof_sha256);
+// A v2 origin waiting for a human integration decision cannot self-upgrade.
+assert.throws(() => assertCompletedSessionDeliveryBoundary(automaticEntry, instance, records));
+assert.throws(() => assertRetainedSessionDeliveryEntry({ ...entry, boundary: automatic.boundary }));
+assert.throws(() => assertRetainedSessionDeliveryEntry({ ...automaticEntry, boundary: entry.boundary }));
+assert.throws(() => assertRetainedSessionDeliveryProof({ ...automaticProof, version: 2 }));
+checks += 7;
+for (const version of [2, 4]) for (const kind of ['entry', 'proof']) {
+  const schema = JSON.parse(fs.readFileSync(new URL('../../src/core/contracts/workflow-definition/standard-retained-session-delivery-' + kind + '.v' + version + '.schema.json', import.meta.url)));
   assert.deepEqual(validateJsonSchemaDefinition(schema, '#', { contractKind: 'workflow-definition' }), []);checks++;}
 assert.equal(H({ entry, instance, records }), before);
 console.log(JSON.stringify({ status: 'PASS', checks, scope: 'completed-delivery-boundary-with-real-reducer-and-synthetic-receipts', historical_authentication: 'NOT_RUN', native_calls: 0 }));

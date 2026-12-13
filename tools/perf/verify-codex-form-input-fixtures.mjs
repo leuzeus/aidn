@@ -102,6 +102,41 @@ try {
   await assert.rejects(revoked.decide({ threadId }), /STANDARD_AUTHORIZATION_DECISION_REFUSED/);
   await assert.rejects(channel.decide({ threadId: requestId }), /CODEX_DECISION_CHAT_CHANGED/);
   assert.equal(deliveries, 1);
+  // A transient activation failure can happen after the answer, before
+  // publication. A new channel must revalidate the exact promotion once.
+  const promotion = { contract_version: "standard-baseline-promotion-question.v1", operation_id: id("a"),
+    instance_id: "fixture", scope_id: "b".repeat(64), occurrence_id: "root/2", intent_sha256: "c".repeat(64), session_id: "S001",
+    review: { session_id: "S001", cycle_id: "C001", cycle_path: "cycles/C001-feature-fixture", current_version: "v0.2",
+      closure_operation_id: id("e"), closure_output_sha256: "f".repeat(64), context_sha256: "1".repeat(64),
+      product_sha256: "2".repeat(64), baseline_sha256: "3".repeat(64), history_sha256: "4".repeat(64),
+      evidence_refs: [{ ref: "fixture:completed-cycle", sha256: "d".repeat(64) }] },
+    choices: ["promote", "not_requested", "refused", "deferred", "cancelled"] };
+  const promotionPrincipal = { ...principal, decisions: [{ question_contract: promotion.contract_version, choices: promotion.choices }] };
+  let attempts = 0, prompts = 0;
+  const connect = (subject, live) => createCodexDecisionChannel({
+    formIssuer: issuer, formSupported: () => live,
+    elicit: async () => {
+      assert.equal(++prompts, 1);
+      return { action: "accept", request_id: "20000000-0000-4000-8000-000000000004", content: { choice: codexChoiceLabel("promote") } };
+    },
+    session: { session: () => ({ instance: subject.instance_id, principals: [promotionPrincipal] }),
+      createFormInputStore: who => createCodexFormInputStore({ home, issuer: who }),
+      prepareFormOffer: async () => ({ status: "question", offer: offerFor(subject), prior_questions: [promotion] }),
+      submit: async (answer, origin, proof) => {
+        if (++attempts === 1) throw Error("WORKFLOW_INSTANCE_ACTIVATION_REQUIRED");
+        assert.equal(origin, undefined);
+        assertCodexFormInputBinding(proof, answer, promotion, promotionPrincipal);
+        assert.equal(answer.payload.choice, "promote");
+        assert.deepEqual(answer.payload.promotion, codexDecisionForm(offerFor(promotion)).read(proof.input_record.reply.content).fields.promotion);
+        return { status: "received" };
+      } },
+  });
+  await assert.rejects(connect(promotion, true).decide({ threadId }), /WORKFLOW_INSTANCE_ACTIVATION_REQUIRED/);
+  const changed = structuredClone(promotion); changed.review.baseline_sha256 = "9".repeat(64);
+  await assert.rejects(connect(changed, false).decide({ threadId }), /CODEX_FORM_UNAVAILABLE/);
+  assert.equal((await connect(promotion, false).decide({ threadId })).status, "received");
+  assert.equal(attempts, 2); assert.equal(prompts, 1);
+  console.log("PASS retained promotion after activation failure, exact question only, one prompt");
   const secondId = "20000000-0000-4000-8000-000000000003";
   store.capture({ question, request: form.request, reply: { ...reply, request_id: secondId } });
   assert.throws(() => store.find([question]), /CODEX_FORM_INPUT_AMBIGUOUS/);
