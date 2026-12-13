@@ -61,8 +61,11 @@ a formal approval. These checks add no Native launch or provider action.
 
 `verify-codex-form-input-fixtures.mjs` checks immutable signed UI input, exact
 business-subject comparison, tamper/key/automatic-review refusal and cold issuer
-decoding with a mocked session; it claims no canonical receipt. It runs inside
-the retained-form gate. Separately run
+decoding with a mocked session. It also interrupts baseline promotion before
+publication and reopens the channel. The same signed input must be bound to
+the unchanged question without a second form. A different baseline must not
+inherit that choice. The fixture makes no claim about a canonical receipt.
+It runs inside the retained-form gate. Separately run
 `node tools/perf/verify-standard-pr-review-reply-fixtures.mjs --case=post-merge-form-wait-live`,
 `--case=post-merge-form-wait-cold` and `--case=post-merge-form-wait-changed`.
 These cases use the actual public R09 action entry, enrolled issuer, canonical

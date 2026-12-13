@@ -40,6 +40,13 @@ age as an authorization expiry. The exact current operation grant, Git
 preimages, ownership and postimage checks remain required at the writes.
 Unconsumed questions and Native execution grants retain their own deadlines.
 
+The enrolled Codex channel preserves the signed baseline promotion input
+before submission. A fresh channel can recover it only for the identical
+question, including the cycle, product, closure, baseline and history.
+The issuer verifies the original form and current permission, then submits
+through the ordinary public decision path. The input grants no effect on its
+own and cannot renew a promotion question or a Native authorization.
+
 Recorded-choice entry v2 admits an ordinary instance only after its accepted
 fast-forward choice and before any fast-forward intent. Every operation must
 be settled and accepted; the sole permitted two-result history is an observed
