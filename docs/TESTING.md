@@ -1490,6 +1490,16 @@ crosslink checks. The 16 MiB retained-content bound, path count, worker output
 bound and absence of effect permission are unchanged. Missing capability does
 not fall back to full-body enumeration.
 
+If that projection exceeds 16 MiB, the reconciliation reader can share the
+host's pinned model source across operations of this instance. Only a complete
+byte-for-byte round trip of a canonical journal permits sharing. The first
+source stays charged. Every journal still goes through the same signature,
+intent, prefix and receipt checks. Unscoped observations and writes retain
+their original bounds. A different source, a noncanonical encoding or any
+other content remains fully charged. The test covers excess distinct bytes,
+tampering and reconstruction. This changes neither the stored records nor
+the PostgreSQL transport limit.
+
 `node tools/perf/verify-standard-reconciliation-inventory-fixtures.mjs files`
 (or `dual` / `db-only`) exercises the actual internal operation-host inventory
 port, canonical files or SQLite, signed orphan journals absent from instance

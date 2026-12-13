@@ -214,10 +214,31 @@ export function createStandardWorkflowArtifacts({ targetRoot, env = process.env 
     if (new Set(names.map(name => process.platform === "win32" ? name.toLowerCase() : name)).size !== names.length) fail("STANDARD_ARTIFACT_INVENTORY_AMBIGUOUS");
     return { complete: true, source: selected.backend, paths: names, sha256: shadowHash(names) };
   }
+  // The scoped reader has already checked every content digest and journal.
+  // For a large inventory retain the host's pinned source object once. Only
+  // the exact encoding written by the journal store may share those bytes.
+  // Keep the first copy charged and leave all other content fully charged.
+  function shareJournalSource(rows, instanceId, modelSource, bytes) {
+    const encoded = JSON.stringify(modelSource), size = Buffer.byteLength(encoded);
+    if (bytes - size * (rows.length - 1) > STANDARD_ARTIFACT_INVENTORY_MAX_BYTES) return bytes;
+    let retained = false;
+    for (const row of rows) {
+      if (row.content === null || !row.path.startsWith("workflows/operation-records/")
+        || Buffer.byteLength(row.content) > STANDARD_ARTIFACT_MAX_BYTES) continue;
+      const record = JSON.parse(row.content);
+      if (record.intent.instance_id !== instanceId || JSON.stringify(record.preview.snapshot?.model_source) !== encoded) continue;
+      record.preview.snapshot.model_source = modelSource;
+      if (JSON.stringify(record) + "\n" !== row.content) continue;
+      row.content = record;
+      if (retained) bytes -= size;
+      retained = true;
+    }
+    return bytes;
+  }
   // A single canonical list statement supplies DB content and metadata together.
   // Do not enumerate a projection and then import it as a recovery authority.
   // This is an observation, not a transaction fence or an effect disposition.
-  function observeInventory({ instanceId = null } = {}) {
+  function observeInventory({ instanceId = null, modelSource = null } = {}) {
     const selected = describe(); let rows;
     {
       const store = open(true);
@@ -241,8 +262,10 @@ export function createStandardWorkflowArtifacts({ targetRoot, env = process.env 
     for (const row of rows) {
       relative(row.path);
       bytes += Buffer.byteLength(row.content ?? '');
-      if (bytes > STANDARD_ARTIFACT_INVENTORY_MAX_BYTES) fail("STANDARD_ARTIFACT_INVENTORY_TRUNCATED");
     }
+    if (bytes > STANDARD_ARTIFACT_INVENTORY_MAX_BYTES && instanceId !== null && modelSource !== null)
+      bytes = shareJournalSource(rows, instanceId, modelSource, bytes);
+    if (bytes > STANDARD_ARTIFACT_INVENTORY_MAX_BYTES) fail("STANDARD_ARTIFACT_INVENTORY_TRUNCATED");
     rows.sort((a, b) => a.path.localeCompare(b.path, "en"));
     if (new Set(rows.map(row => process.platform === "win32" ? row.path.toLowerCase() : row.path)).size !== rows.length)
       fail("STANDARD_ARTIFACT_INVENTORY_AMBIGUOUS");
