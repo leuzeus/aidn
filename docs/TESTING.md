@@ -5602,9 +5602,11 @@ distributed calls require separate evidence.
 
 `node tools/perf/verify-standard-composed-preflight-fixtures.mjs --final-verification`
 uses the common reducer and call-data resolver with the distributed assets.
-The current positive route plans 74 operations and 9 response slots, with 178 events.
-The current correction route through the pre-merge wait plans 137 operations and
-17 response slots, with 333 events. Both routes check entry and return of
+The positive route plans 78 operations and 9 response slots, with 202 events.
+The correction route through the pre-merge wait plans 137 operations and
+17 response slots, with 351 events. Both routes check the initial entry,
+cycle entry, work phase and session completion selectors and the single
+automatic integration of the ordinary branch. Both check entry and return of
 the shared review-capture call with empty parameters and no result witnesses.
 The suite also checks the per-iteration input IDs, the scoped evaluation ID,
 the empty return, exact replay, and a blocked evaluation that cannot return.
