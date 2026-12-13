@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { createStandardWorkflowFixture } from './standard-workflow-fixture-lib.mjs';
+import { createStandardReconciliationInventory } from '../../src/application/runtime/standard-reconciliation-inventory.mjs';
 import { createStandardWorkflowOperationHost } from '../../src/application/runtime/standard-workflow-operation-host.mjs';
 import { standardWorkflowOperationBindings } from '../../src/application/runtime/standard-workflow-operations.mjs';
 import { createStandardWorkflowArtifacts, STANDARD_ARTIFACT_INVENTORY_MAX_BYTES } from '../../src/application/runtime/standard-workflow-artifacts.mjs';
@@ -105,7 +106,56 @@ try {
   }
   assert.throws(() => artifacts.observeInventory({ instanceId: 'oversized' }), /STANDARD_ARTIFACT_INVENTORY_TRUNCATED/);
 
+
+  // These synthetic orphans exercise storage and signature checks, not dispatch.
+  // Reuse the same rows so the fixture does not require another large database.
+  const signer = createOperationJournalSigner(() => key);
+  const catalog = { fixture_padding: 'p'.repeat(740000) };
+  const modelSource = { contract_version: 'standard-workflow-model-source.v1',
+    model_sha256: H(model), catalog_sha256: H(catalog), catalog };
+  const scope = { instanceId: 'inventory', modelSource };
+  assert.throws(() => artifacts.observeInventory({ ...scope, instanceId: 'oversized' }),
+    /STANDARD_ARTIFACT_INVENTORY_TRUNCATED/);
+  const addSource = (name, canonical) => {
+    const row = store.getArtifact(name), record = JSON.parse(row.content);
+    record.intent.instance_id = 'inventory';
+    record.preview.prepared = {};
+    record.preview.snapshot.model_source = modelSource;
+    record.preview = signer.seal(record.preview);
+    const bytes = JSON.stringify(signer.seal(record)) + (canonical ? '\n' : '  \n');
+    store.upsertArtifact({ ...row, content: bytes, sha256: undefined });
+  };
+  for (const name of foreignPaths) addSource(name, false);
+  assert.throws(() => artifacts.observeInventory(scope), /STANDARD_ARTIFACT_INVENTORY_TRUNCATED/);
+  for (const name of foreignPaths) addSource(name, true);
+  assert.throws(() => artifacts.observeInventory({ instanceId: 'inventory' }), /STANDARD_ARTIFACT_INVENTORY_TRUNCATED/);
+  assert.throws(() => artifacts.observeInventory({ ...scope, modelSource: { ...modelSource, catalog: {} } }),
+    /STANDARD_ARTIFACT_INVENTORY_TRUNCATED/);
+  const shared = artifacts.observeInventory(scope);
+  for (const name of foreignPaths) {
+    const original = store.getArtifact(name);
+    const copy = shared.rows.find(row => row.path === name);
+    assert.equal(copy.content.preview.snapshot.model_source, modelSource);
+    assert.equal(JSON.stringify(copy.content) + '\n', original.content);
+    assert.equal(copy.sha256, original.sha256);
+    assert.equal(copy.metadata_sha256, artifactMetadataHash(original));
+    signer.verify(copy.content);
+    signer.verify(copy.content.preview);
+  }
+  // Even when storage hashes are current, a substituted signature must fail
+  // in the actual reconciliation reader before any permission is granted.
+  const first = store.getArtifact(foreignPaths[0]), forged = JSON.parse(first.content);
+  forged.authentication = '0'.repeat(64);
+  store.upsertArtifact({ ...first, content: JSON.stringify(forged) + '\n', sha256: undefined });
+  const reader = createStandardReconciliationInventory({ targetRoot: root, signer, modelSource,
+    readSubject: () => ({ instance: before.record, authority: {}, context: {} }) });
+  assert.throws(() => reader.prepare('inventory', { expectedSha256: before.record.instance_sha256 }),
+    /PROCESS_JOURNAL_NOT_AUTHENTICATED/);
+  assert.equal(authorizations, 0);
+  assert.equal(instances.read('inventory').content_sha256, before.content_sha256);
+
   console.log(JSON.stringify({ status: 'PASS', sqlite_large_foreign_history: true, all_digests_preserved: true,
+    shared_source_round_trip: true, substituted_signature_refused: true, noncanonical_bytes_charged: true,
     signed_orphan_discovered: true, foreign_corruption_refused: true, postgres_atomic_projection_double: true,
     authority_unchanged: true, relevant_content_bound_preserved: true, native_calls: 0, live_postgres: 'SKIP' }));
 } finally {

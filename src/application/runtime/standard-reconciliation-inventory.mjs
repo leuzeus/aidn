@@ -39,7 +39,7 @@ export function createStandardReconciliationInventory({ targetRoot, signer, read
   const readObservationSubject = readDiagnosticSubject ?? readRetainedSubject;
   function observe(instance) {
     assertAgenticProcessInstance(instance);
-    const observed = artifacts.observeInventory({ instanceId: instance.instance_id }), resources = [], operations = [], records = new Map(), prefixes = new Map(), dispatches = [], nativeDispositions = [];
+    const observed = artifacts.observeInventory({ instanceId: instance.instance_id, modelSource }), resources = [], operations = [], records = new Map(), prefixes = new Map(), dispatches = [], nativeDispositions = [];
     const accounting = { native_known: true, responses_observed_minimum: 0, storage_debit_bytes_minimum: 0,
       unresolved_native_allocations: 0, operation_attempts: 0, unknown_operations: 0 };
     const add = (ref, kind, sha256, details) => {
@@ -80,7 +80,9 @@ export function createStandardReconciliationInventory({ targetRoot, signer, read
       // Unknown record namespaces are retained as artifacts, never treated as
       // an understood or closed resource. The external-discovery gaps stay open.
       if (!/^workflows\/(operation-records|decision-inbox|control-inbox|native-allocations|dispatch-records|native-dispatches|native-owner-dispositions|native-allocation-reconciliations)\//.test(row.path)) continue;
-      const record = JSON.parse(row.content);
+      // An oversized observation may already have decoded an operation with
+      // the shared model source. Both forms follow the same authentication.
+      const record = typeof row.content === "string" ? JSON.parse(row.content) : row.content;
       if (row.path.startsWith('workflows/native-allocation-reconciliations/')) {
         const retained = nativeReconciliations.get(row.path);
         if (!retained) continue;
