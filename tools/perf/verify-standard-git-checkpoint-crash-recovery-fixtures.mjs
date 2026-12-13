@@ -19,10 +19,10 @@ const cut = process.argv.find(arg => arg.startsWith('--cut='))?.slice(6) ?? 'eff
 const mode = process.argv.find(arg => arg.startsWith('--mode='))?.slice(7) ?? 'dual';
 const workerBoundMs = Number(process.argv.find(arg => arg.startsWith('--checkpoint-worker-bound-ms='))?.split('=')[1] ?? 120000);
 const publicEntryService = process.argv.includes('--public-entry-service');
-assert(!publicEntryService || mode === 'files', 'PUBLIC_GIT_ENTRY_FIXTURE_SCOPE_INVALID');
+// This recovery needs a Git witness from projected documents. DB-only has none.
+assert(mode === 'dual', publicEntryService ? 'PUBLIC_GIT_ENTRY_FIXTURE_SCOPE_INVALID' : 'GIT_RECOVERY_MODE_INVALID');
 assert(['dispatch_reserved', 'effect_returned', 'receipted', 'accepted'].includes(cut), 'GIT_RECOVERY_CUT_INVALID');
-assert(cut !== 'dispatch_reserved' || publicEntryService && mode === 'files', 'BEFORE_EFFECT_PUBLIC_FILES_REQUIRED');
-assert(["dual"].includes(mode), 'GIT_RECOVERY_MODE_INVALID');
+assert(cut !== 'dispatch_reserved' || publicEntryService, 'BEFORE_EFFECT_PUBLIC_ENTRY_REQUIRED');
 assert([120000, 300000].includes(workerBoundMs), 'GIT_CHECKPOINT_WORKER_BOUND_INVALID');
 const wiring = await verifyCommonGitCheckpointBoundaryWiring();
 console.error(JSON.stringify(wiring));
@@ -72,13 +72,14 @@ try {
   });
   assert.equal(observeLocalProcessOwner(message.identity), 'active');
   bound = openCommonGitCheckpointPrefix(packet);
+  assert.equal(bound.artifacts.describe().state_mode, mode, 'GIT_RECOVERY_PREFIX_MODE_CHANGED');
   original = bound.host.readOperation(message.operation_id);
   bound.signer.verify(original);
   assert.equal(H(original), message.journal_sha256);
   capsuleBefore = bound.artifacts.readMany(['workflows/dispatch-records/' + message.operation_id + '.json'], { includeMetadata: true });
   stateBefore = bound.host.inspect();
   if (['dispatch_reserved', 'effect_returned'].includes(cut)) {
-    const inventory = H(bound.artifacts.observeInventory());
+    const inventory = bound.inventoryDigest();
     if (publicEntryService) {
       assert(bound.publicFixture && packet.fixture.r09Request, 'RETAINED_PUBLIC_HOST_CONFIGURATION_REQUIRED');
       const live = await runStandardWorkflowEntry({ request: packet.fixture.r09Request,
@@ -92,7 +93,7 @@ try {
         { expectedSha256: stateBefore.record.instance_sha256 });
       assert.equal(live.assessment, 'unknown', 'LIVE_ORIGINAL_MUST_NOT_BECOME_A_CONFIRMED_RETURN');
     }
-    assert.equal(H(bound.artifacts.observeInventory()), inventory);
+    assert.equal(bound.inventoryDigest(), inventory);
   }
   assert(Date.now() < producerDeadlineMs, 'GIT_CHECKPOINT_WORKER_BOUND_EXPIRED');
   assert.equal(observeLocalProcessOwner(message.identity), 'active');
@@ -137,10 +138,10 @@ if (cut === 'effect_returned') {
     assert(bound.publicFixture && packet.fixture.r09Request, 'RETAINED_PUBLIC_HOST_CONFIGURATION_REQUIRED');
     const entryOptions = { request: packet.fixture.r09Request, environment: bound.publicFixture.environment };
     const entryPorts = { providerTransport: bound.publicFixture.providerTransport };
-    const inventoryBefore = H(bound.artifacts.observeInventory());
+    const inventoryBefore = bound.inventoryDigest();
     const prepared = await runStandardWorkflowEntry(entryOptions, entryPorts);
     fs.writeFileSync(path.join(base, 'public-entry-preview.json'), JSON.stringify(prepared) + '\n', { flag: 'wx' });
-    assert.equal(prepared.written, false); assert.equal(H(bound.artifacts.observeInventory()), inventoryBefore);
+    assert.equal(prepared.written, false); assert.equal(bound.inventoryDigest(), inventoryBefore);
     assert.equal(prepared.preview.kind, 'dispatch'); assert.equal(prepared.can_apply, true);
     assert.equal(prepared.preview.payload.operation_id, id);
     const actionFile = path.join(base, 'public-entry-prepared-action.json');
@@ -181,10 +182,10 @@ if (cut === 'effect_returned') {
     const denied = openCommonGitCheckpointPrefix(packet, { authorize() {
       throw Object.assign(Error('FIXTURE_GIT_CURRENT_GRANT_REQUIRED'), { code: 'FIXTURE_GIT_CURRENT_GRANT_REQUIRED' });
     } });
-    const inventory = H(bound.artifacts.observeInventory());
+    const inventory = bound.inventoryDigest();
     await assert.rejects(denied.host.reconcileCorrectionCheckpoint(id, { write: true }),
       { code: 'FIXTURE_GIT_CURRENT_GRANT_REQUIRED' });
-    assert.equal(H(bound.artifacts.observeInventory()), inventory);
+    assert.equal(bound.inventoryDigest(), inventory);
     const contender = openCommonGitCheckpointPrefix(packet);
     const competitors = await Promise.allSettled([
       bound.host.reconcileCorrectionCheckpoint(id, { write: true }),

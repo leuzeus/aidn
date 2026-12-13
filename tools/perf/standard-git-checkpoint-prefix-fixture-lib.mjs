@@ -5,6 +5,18 @@ import { createStandardWorkflowArtifacts } from '../../src/application/runtime/s
 import { createOperationJournalSigner } from '../../src/core/workflow/process-operation-journal.mjs';
 import { shadowHash as H } from '../../src/core/workflow/shadow-json.mjs';
 
+import { loadStandardWorkflowAssets } from '../../src/application/runtime/standard-workflow-composition.mjs';
+
+// The scoped reader checks every stored body before projecting the instance.
+// Retain every path and both digests, including those of unrelated artifacts.
+// A preview must preserve the same set even when an operation shares its source.
+export function checkpointInventoryDigest(artifacts, instanceId) {
+  assert.ok(instanceId);
+  const modelSource = loadStandardWorkflowAssets().source;
+  const { source, binding_sha256, rows } = artifacts.observeInventory({ instanceId, modelSource });
+  return H({ source, binding_sha256, rows: rows.map(({ path, sha256, metadata_sha256 }) => ({ path, sha256, metadata_sha256 })) });
+}
+
 // Fixture-only capture of an actual common-host prefix. Earlier accepted
 // operations are read from the real host; no operation record is synthesized.
 // The separate checkpoint producer will consume this exact signed preview.
@@ -32,14 +44,14 @@ export async function retainStandardGitCheckpointPrefix({ host, resumeFile, auth
     assert.equal(H(record.intent), H(event.intent));
     return { operation_id: record.operation_id, record_sha256: H(record) };
   });
-  const inventoryBefore = H(artifacts.observeInventory());
+  const inventoryBefore = checkpointInventoryDigest(artifacts, before.record.instance_id);
   const proposed = await host.step({ write: false });
   assert.equal(proposed.kind, 'operation_preview');
   assert.equal(proposed.preview.binding.id, 'session_pr_correction_checkpoint');
   assert.equal(proposed.preview.prepared.can_apply, true);
   assert(proposed.preview.prepared.plan.git.files.length > 0, 'ACTUAL_GIT_COMMIT_PLAN_REQUIRED');
   signer.verify(proposed.preview);
-  assert.equal(H(artifacts.observeInventory()), inventoryBefore);
+  assert.equal(checkpointInventoryDigest(artifacts, before.record.instance_id), inventoryBefore);
   assert.equal(host.inspect().record.instance_sha256, before.record.instance_sha256);
   assert.equal(H(host.inspectAllocations()), nativeBefore);
 

@@ -11,6 +11,7 @@ import { createLocalWorkflowSessionPush } from '../../src/adapters/runtime/local
 import { createGithubPrOpenTransportFixture } from './github-pr-open-fixture-lib.mjs';
 import { createComposedGithubReviewFixture } from './github-review-evidence-fixture-lib.mjs';
 import { createStandardReviewEventFixture } from './standard-pr-review-event-fixture-lib.mjs';
+import { checkpointInventoryDigest } from './standard-git-checkpoint-prefix-fixture-lib.mjs';
 import { closureHumanSource } from './cycle-closure-fixture-lib.mjs';
 import { attachComposedR09Provider } from './standard-composed-r09-provider-fixture-lib.mjs';
 import { resolveStandardWorkflowConfiguration, runStandardWorkflowEntry } from '../../src/application/runtime/standard-workflow-entry.mjs';
@@ -54,7 +55,8 @@ export function openCommonCheckpointFixtureHost(f, { authorize = null, dispatchC
       model: assets.model, modelSource: assets.source, processAuthority,
       reconciliationConfiguration: configuration }, { dispatchCheckpoint });
   }
-  return { host, operationActor, artifacts: createStandardWorkflowArtifacts({ targetRoot: configuration.target_root }),
+  const artifacts = createStandardWorkflowArtifacts({ targetRoot: configuration.target_root });
+  return { host, operationActor, artifacts, inventoryDigest: () => checkpointInventoryDigest(artifacts, configuration.instance_id),
     signer: createOperationJournalSigner(fixtureKey), publicFixture: r09 };
 }
 
@@ -144,12 +146,12 @@ async function runProducer(prefixFile, cut, deadlineMs) {
   if (cut === 'receipted') await pause(staged.operation_id);
   if (cut === 'accepted') {
     if (bound.publicFixture) {
-      const inventoryBefore = H(bound.artifacts.observeInventory());
+      const inventoryBefore = bound.inventoryDigest();
       const prepared = await runStandardWorkflowEntry({ request: packet.fixture.r09Request,
         environment: bound.publicFixture.environment }, { providerTransport: bound.publicFixture.providerTransport });
       assert.equal(prepared.written, false); assert.equal(prepared.preview.kind, 'dispatch');
       assert.equal(prepared.preview.payload.operation_id, staged.operation_id);
-      assert.equal(H(bound.artifacts.observeInventory()), inventoryBefore);
+      assert.equal(bound.inventoryDigest(), inventoryBefore);
       priorPublicActionFile = path.join(packet.fixture.configuration.control_root,
         'git-checkpoint-preacceptance-action-' + process.pid + '.json');
       fs.writeFileSync(priorPublicActionFile, JSON.stringify(prepared.preview) + '\n', { flag: 'wx' });

@@ -221,7 +221,8 @@ if (standardCheckpointOwnerAckLoss && (standardCheckpointAckLoss || !["dual"].in
 if (standardCheckpointRecoveryPrefix && (standardCheckpointAckLoss || standardCheckpointOwnerAckLoss || !retainAlways
   || !["dual"].includes(selectedStandardComposedMode) || standardScenarioName !== 'correction'
   || standardComposedStop !== 'session_pr_correction_decide')) throw Error('STANDARD_FIXTURE_CHECKPOINT_PREFIX_SCOPE_INVALID');
-if (standardPublicCheckpointPrefix && (!standardCheckpointRecoveryPrefix || selectedStandardComposedMode !== 'files'))
+// The recovery prefix above already requires dual and the correction scenario.
+if (standardPublicCheckpointPrefix && !standardCheckpointRecoveryPrefix)
   throw Error('STANDARD_FIXTURE_PUBLIC_CHECKPOINT_PREFIX_SCOPE_INVALID');
 const standardScenario = selectedStandardComposedMode ? JSON.parse(fs.readFileSync(new URL("../../tests/fixtures/standard-workflow/composed-" +
   (fullCorrection ? "correction.v3" : standardScenarioName === "correction" ? "correction.v2" : "positive.v1") + ".json", import.meta.url), "utf8")) : null;

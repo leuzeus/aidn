@@ -276,7 +276,7 @@ try {
     assert.equal(git(reserved.root, 'rev-parse', 'HEAD'), head);
     assert.equal(git(reserved.root, 'status', '--porcelain'), status);
   });
-  if (mode === 'files') await test('a running capsule with an invoked callback is not a pre-dispatch reservation', async () => {
+  if (mode === 'dual') await test('a running capsule with an invoked callback is not a pre-dispatch reservation', async () => {
     const running = await fixture(mode), prepared = await running.checkpoint.prepare(running.instance, input, op(2));
     retainDispatch(running, prepared);
     await verifyPrCorrectionReservedDispatch(running, prepared, owned, { boundary: 'effect_returned' });

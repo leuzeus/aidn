@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { processFrameModel, resolveProcessCallTarget } from "../../src/core/workflow/process-call-model.mjs";
 
 export const standardDataCallTargets = new Map([
   ["fresh_entry", "aidn-standard-fresh-cycle-entry"], ["fresh_checkpoint", "aidn-standard-fresh-cycle-checkpoint"],
   ["closure_drift_recovery_execution", "aidn-standard-drift-recovery"],
   ["owned_cycle", "aidn-standard-owned-entry"], ["selected_cycle", "aidn-standard-selected-entry"],
+  ["ordinary_work_preparation", "aidn-standard-work-preparation"], ["closure_review", "aidn-standard-cycle-closure-review"],
+  ["session_integration_prepare", "aidn-standard-delivery-preparation"], ["session_close_prepare", "aidn-standard-session-close-preparation"],
+  ["session_delivery_prepare", "aidn-standard-integration-preparation"], ["session_pr_open_prepare", "aidn-standard-session-pr-opening"],
   ["work_prepare", "aidn-standard-cycle-preparation"], ["canonical_verification", "aidn-standard-canonical-verification"],
   ["thinking_session_closure", "aidn-standard-mode-session-closure"], ["exploring_session_closure", "aidn-standard-mode-session-closure"],
 ]);
@@ -12,11 +16,13 @@ export const standardDataCallTargets = new Map([
 // operation, actor or effect authority and never author a receipt.
 export function verifyStandardDataCallFixture({ call, model, parameters, cursor, event, entering, accepted, readOperation }) {
 
-  const site = model.nodes.find(row => row.id === call.node_id);
+  // A nested call resolves its inputs in its declaring model. The root pins every target.
+  const owner = processFrameModel(model, call);
+  const site = owner.nodes.find(row => row.id === call.node_id);
   const targetId = standardDataCallTargets.get(call.node_id);
   assert.equal(site?.target?.model_id, targetId, "fixture call target must match the published interface");
-  const target = model.call_targets.find(row => row.model_id === targetId)?.model;
-  assert.ok(target); assert.ok(target.nodes.every(row => row.kind !== "activity"));
+  const target = resolveProcessCallTarget(model, site.target);
+  assert.ok(target.nodes.every(row => row.kind !== "activity"));
   const at = (value, parts) => (parts ?? []).reduce((row, key) => row?.[key], value);
 
   const witnessIds = new Set();
@@ -31,7 +37,7 @@ export function verifyStandardDataCallFixture({ call, model, parameters, cursor,
   };
   if (entering) {
     assert.deepEqual(Object.keys(event.resolution.input).sort(), Object.keys(target.call_interface.parameters).sort());
-    const fields = model.data_bindings.inputs.find(row => row.node_id === call.node_id).fields;
+    const fields = owner.data_bindings.inputs.find(row => row.node_id === call.node_id).fields;
     for (const [field, source] of Object.entries(fields)) {
       const resolved = event.resolution.sources.find(row => row.field === field);
       assert.ok(resolved, "fixture must retain each declared call input source");
@@ -41,7 +47,7 @@ export function verifyStandardDataCallFixture({ call, model, parameters, cursor,
       } else {
         assert.ok(["operation_id", "operation_input", "operation_output"].includes(source.source), "unsupported fixture call input source");
         assert.ok(resolved.operation_id, "call input must name an actual accepted journal");
-        const parent = model.nodes.find(row => row.id === source.node_id);
+        const parent = owner.nodes.find(row => row.id === source.node_id);
         const journal = accepted(resolved.operation_id, parent.binding_ref);
         if (source.source !== "operation_id") verifyWitness(journal);
         assert.equal(journal.intent.occurrence_id, resolved.occurrence_id);
@@ -51,7 +57,12 @@ export function verifyStandardDataCallFixture({ call, model, parameters, cursor,
     }
     assert.equal(event.witnesses.length, witnessIds.size);
   } else {
-    const executed = cursor.occurrences.filter(row => row.call_scope_id === call.occurrence_id && row.operation?.intent);
+    const scoped = cursor.occurrences.filter(row => row.call_scope_id === call.occurrence_id);
+    for (const node of target.nodes.filter(row => row.kind === "call")) {
+      const nested = scoped.filter(row => row.node_id === node.id);
+      assert.deepEqual(nested.map(row => row.status), ["COMPLETED"], "nested fixture call must complete exactly once");
+    }
+    const executed = scoped.filter(row => row.operation?.intent);
     const children = new Map();
     for (const row of executed) {
       const leaf = target.nodes.find(node => node.id === row.node_id && node.kind === "operation");
