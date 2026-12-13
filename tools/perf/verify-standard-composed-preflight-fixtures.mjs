@@ -380,6 +380,8 @@ for (const mode of ["THINKING", "EXPLORING"]) {
 for (const outcome of ["blocked", "deferred", "rejected", "failed", "cancelled"]) test(outcome + " never becomes a positive closure", () => {
   const result = plan({ interruption: { node_id: "closure_decide", outcome }, max_responses: 5 });
   assert.equal(result.responses_required, 5); assert.equal(result.interrupted, true);
+  assert.deepEqual(result.call_transitions.filter(row => row.node_id === "closure_review").map(row => row.kind), ["call_enter"]);
+  assert.equal(result.replay_exact, true); assert.equal(result.write_authorization, false);
   assert.equal(result.planned_status, ["blocked", "deferred"].includes(outcome) ? "WAITING" : outcome === "cancelled" ? "CANCELLED" : "FAILED");
 });
 test("negative cycle admission selects just startup and no planning/implementation", () => {

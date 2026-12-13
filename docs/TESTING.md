@@ -2461,6 +2461,8 @@ The simulation step limit accounts for repeated tasks in each cycle and for
 additional diagnoses. With two tasks per cycle the corrective scenario reaches
 the pre-merge observation, reproduces its history and refuses the 19 required
 responses against the original allowance of 17 before any write.
+A blocked, deferred, rejected, failed or cancelled closure decision stops
+inside the published closure review call with the five responses already used.
 Task-loop occurrences, skipped promotion, non-retained closure,
 admission refusal, native failure and human non-success are checked separately;
 the catalog's activity count is not a consumption estimate. THINKING and EXPLORING each

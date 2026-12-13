@@ -28,6 +28,7 @@ const callSites = new Map([
   ["exploring_session_closure", { model_id: "aidn-standard-mode-session-closure", prefix: "exploring_" }],
   ["session_pr_review_capture", { model_id: reviewCaptureTargetId, prefix: "session_" }],
   ["correction_pr_review_capture", { model_id: reviewCaptureTargetId, prefix: "correction_" }],
+  ["closure_review", { model_id: "aidn-standard-cycle-closure-review", prefix: "" }],
   ["final_verification", { model_id: verificationTargetId, prefix: "" }],
   ["correction_final_verification", { model_id: verificationTargetId, prefix: "correction_" }],
   ["session_pr_effects_pending", { model_id: reviewTargetId, prefix: "session_" }],
