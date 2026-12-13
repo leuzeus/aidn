@@ -7,7 +7,8 @@ const fail = code => { throw Object.assign(Error(code), { code }); };
 const fields = row => analyzeStructuredArtifact(row.content).key_values;
 // These capabilities authenticate the retained host journals and final R07
 // physical event; no caller-supplied CLOSED/DONE/synced marker is accepted.
-export function createStandardSessionBranchIntegrationAuthority({ targetRoot, readAcceptedOperation, readDeliverySource, readRetainedCycle = null }) {
+export function createStandardSessionBranchIntegrationAuthority({ targetRoot, readAcceptedOperation, readDeliverySource,
+  readRetainedCycle = null, readRecordedTerminal = null }) {
   if (![readAcceptedOperation, readDeliverySource].every(fn => typeof fn === 'function')) fail('STANDARD_SESSION_INTEGRATION_AUTHORITY_REQUIRED');
   const artifacts = createStandardWorkflowArtifacts({ targetRoot });
   return Object.freeze({ async readSource(instance, input) {
@@ -30,14 +31,35 @@ export function createStandardSessionBranchIntegrationAuthority({ targetRoot, re
     const terminal = historical ? { output: historical.terminal.output }
       : readAcceptedOperation(instance, closePlan.input.closure_operation_id, 'cycle_close_record');
     const terminalPlan = historical?.terminal.plan ?? terminal.record.preview.prepared.plan;
-    const decision = historical ? null : readAcceptedOperation(instance, terminalPlan.input.decision_operation_id, 'cycle_closure_decision');
+    const origin = instance.initial_parameters?.entry_point;
+    const decisionId = terminalPlan.input.decision_operation_id;
+    let decisionMaterial;
+    if (historical) {
+      if (historical.terminal.record_operation_id !== closePlan.input.closure_operation_id
+        || historical.terminal.closure_question.operation_id !== decisionId
+        || historical.terminal.closure_question.review.cycle_id !== closePlan.scope.cycle_id
+        || !/^[a-f0-9]{64}$/.test(historical.material_sha256 ?? ''))
+        fail('STANDARD_SESSION_INTEGRATION_RETAINED_CLOSURE_REQUIRED');
+      decisionMaterial = { retained_material_sha256: historical.material_sha256, question: historical.terminal.closure_question };
+    } else if (origin?.kind === 'retained_closure' && origin.decision_operation_id === decisionId) {
+      // This instance signed the terminal write. The recorded terminal reader
+      // verifies the earlier signer's choice, audit and product against that write.
+      if (typeof readRecordedTerminal !== 'function' || instance.events.some(e => e.kind === 'operation_intent' && e.intent.operation_id === decisionId))
+        fail('STANDARD_SESSION_INTEGRATION_RETAINED_CLOSURE_REQUIRED');
+      const verified = await readRecordedTerminal(instance, { closure_operation_id: closePlan.input.closure_operation_id });
+      const question = verified?.closure_question;
+      if (verified?.record_operation_id !== closePlan.input.closure_operation_id || question?.operation_id !== decisionId
+        || question.session_id !== final.session_id || question.review?.cycle_id !== closePlan.scope.cycle_id
+        || shadowHash(verified.plan) !== shadowHash(terminalPlan) || shadowHash(verified.output) !== shadowHash(terminal.output)
+        || !/^[a-f0-9]{64}$/.test(terminalPlan.decision_material_sha256))
+        fail('STANDARD_SESSION_INTEGRATION_RETAINED_CLOSURE_REQUIRED');
+      decisionMaterial = { retained_material_sha256: terminalPlan.decision_material_sha256, question };
+    } else {
+      decisionMaterial = readAcceptedOperation(instance, decisionId, 'cycle_closure_decision').output;
+      if (decisionMaterial.observations.choice !== 'retain') fail('STANDARD_SESSION_INTEGRATION_RETAINED_CLOSURE_REQUIRED');
+    }
     if (terminal.output.effect_status !== 'confirmed' || terminal.output.facts.cycle_terminal_recorded !== true
-      || terminalPlan.target_state !== 'DONE' || (historical
-        ? historical.terminal.record_operation_id !== closePlan.input.closure_operation_id
-          || historical.terminal.closure_question.operation_id !== terminalPlan.input.decision_operation_id
-          || historical.terminal.closure_question.review.cycle_id !== closePlan.scope.cycle_id
-          || !/^[a-f0-9]{64}$/.test(historical.material_sha256 ?? '')
-        : decision.output.observations.choice !== 'retain'))
+      || terminalPlan.target_state !== 'DONE')
       fail('STANDARD_SESSION_INTEGRATION_RETAINED_CLOSURE_REQUIRED');
     const observed = closeOutput.observations;
     if (observed.event_file !== '.aidn/runtime/perf/workflow-events.ndjson') fail('STANDARD_SESSION_INTEGRATION_CLOSURE_EVENT_CHANGED');
@@ -102,7 +124,7 @@ export function createStandardSessionBranchIntegrationAuthority({ targetRoot, re
       source_branch: final.branch, target_branch: sessionBranch, delivery_head: deliveryHead,
       delivery_operation_id: input.delivery_operation_id, delivery_output_sha256: shadowHash(deliveryOutput),
       closure_operation_id: input.closure_operation_id, closure_output_sha256: shadowHash(closeOutput),
-      material_sha256: shadowHash({ delivery: final, closure: closeOutput, terminal: terminal.output, decision: historical ? { retained_material_sha256: historical.material_sha256, question: historical.terminal.closure_question } : decision.output }),
+      material_sha256: shadowHash({ delivery: final, closure: closeOutput, terminal: terminal.output, decision: decisionMaterial }),
       documents: names.map(name => ({ ref: 'audit:' + name, sha256: artifacts.read(name, { required: true }).sha256, metadata_sha256: artifacts.metadataHash(name) })) };
   } });
 }

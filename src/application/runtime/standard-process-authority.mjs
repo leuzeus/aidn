@@ -24,7 +24,7 @@ import { retainedAuditContinuation } from "../../core/workflow/standard-retained
 import auditInputV1 from "../../core/contracts/workflow-definition/standard-cycle-audit-evaluate-input.v1.schema.json" with { type: "json" };
 import { createRetainedAuditSource } from "./standard-retained-audit-source.mjs";
 import { createRetainedClosureSource } from "./standard-retained-closure-source.mjs";
-import { retainedClosureContinuation } from "../../core/workflow/standard-retained-closure.mjs";
+import { refusedClosureAudit, retainedClosureContinuation } from "../../core/workflow/standard-retained-closure.mjs";
 import { createRetainedCompletionSource } from './standard-retained-completion-source.mjs';
 import { retainedCompletionContinuation } from '../../core/workflow/standard-retained-completion.mjs';
 import { retainObjectiveAlignment } from '../../core/workflow/standard-drift-retained-objective.mjs';
@@ -57,6 +57,7 @@ import { createAgenticProcessStore } from "../../adapters/runtime/agentic-proces
 import { postMergeRecoveryResult } from "../../core/workflow/standard-pr-post-merge-decision.mjs";
 import { createStandardHumanDecisions } from "./standard-workflow-human-decisions.mjs";
 import { nativeJournalId } from "../../core/workflow/native-allocation-journal.mjs";
+import { confirmedInterruptedAudit } from "./native-interrupted-audit.mjs";
 import { readNativeAllocationCheckpoint, nativeEvidenceFile, nativeAllocationOutputId } from "./native-allocation-evidence.mjs";
 import { readAgentRunFile } from "./agent-run-configuration-service.mjs";
 import { readStandardDriftContext, evaluateStandardDriftReport, captureStandardDriftContextFence } from "./standard-drift-report.mjs";
@@ -1112,6 +1113,15 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
   }
   function readRetainedValidationSessionStart(instance) {
     authenticate(instance);
+    if (instance.initial_parameters?.entry_point?.kind === 'retained_verification') {
+      const ids = instance.events.filter(row => row.kind === 'operation_intent' && row.intent.binding_ref === retainedVerificationAdmit);
+      if (ids.length !== 1) fail('STANDARD_RETAINED_VERIFICATION_ENTRY_REQUIRED');
+      const phase = acceptedRetainedVerification(instance, ids[0].intent.operation_id);
+      const started = retainedVerificationSource.readSessionStart(verificationEntry(instance), phase.output.observations.proof,
+        instance.initial_parameters.session.session_id);
+      if (instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail('STANDARD_PROCESS_AUTHORITY_CHANGED');
+      return started;
+    }
     const ids = instance.events.filter(row => row.kind === 'operation_intent' && row.intent.binding_ref === retainedValidationAdmit);
     if (ids.length !== 1) fail('STANDARD_RETAINED_VALIDATION_ENTRY_REQUIRED');
     acceptedRetainedPhase(instance, ids[0].intent.operation_id);
@@ -1389,15 +1399,21 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     }
     if (instance.initial_parameters?.entry_point?.kind === "retained_verification") {
       assertStandardOperationInput("cycle_audit_select", input);
-      return retainedVerificationBridge(instance, input.implementation_operation_id, auth, productSha256);
+      return retainedVerificationBridge(instance, input.implementation_operation_id, auth, productSha256, null, auth.assertCurrentOwner);
     }
     return readCycleVerificationHistory(instance, input, auth, productSha256);
   }
+  function interruptedVerificationOrigin(instance, history, product) {
+    if (instance.initial_parameters?.entry_point?.kind === "retained_validation") return false;
+    if (!confirmedInterruptedAudit({ instance, journal: history.journal, configuration, signer, artifacts,
+      environment, productSha256: shadowHash(product) })) fail("STANDARD_RETAINED_VERIFICATION_ORIGIN_UNSUPPORTED");
+    return true;
+  }
   async function inspectRetainedCycleVerification(instance, selectionId, { assertCurrentOwner = null } = {}) {
-    // Bounded to the existing single-task retained-validation origin. Only this
-    // private reader chooses historical authentication; execution never does.
-    if (instance.initial_parameters?.entry_point?.kind !== "retained_validation") fail("STANDARD_RETAINED_VERIFICATION_ORIGIN_UNSUPPORTED");
+    // Only this historical bridge can read the prefix preceding a confirmed
+    // owner retirement. It cannot execute or renew the original reservation.
     const history = authenticateHistory(instance, {}, true), product = currentProductSnapshot();
+    const interrupted = interruptedVerificationOrigin(instance, history, product);
     const stable = () => {
       if (assertCurrentOwner !== null) {
         if (typeof assertCurrentOwner !== "function" || assertCurrentOwner() !== undefined) fail("STANDARD_PROCESS_AUDIT_OWNER_CHANGED");
@@ -1407,7 +1423,8 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     };
     stable();
     const journal = allocations.read(nativeJournalId(instance)).record;
-    if (!journal || journal.allocations.some(row => row.tree_closed !== true
+    if (!journal || shadowHash(journal) !== shadowHash(history.journal)
+      || !interrupted && journal.allocations.some(row => row.tree_closed !== true
       || row.phase !== "closed" && !nativeReconciliationHistory.resolution(journal, row))) fail("STANDARD_RETAINED_VERIFICATION_CLOSURE_REQUIRED");
     const cursor = inspectAgenticProcess(instance);
     if (cursor.occurrences.some(frame => frame.status === "RUNNING" && processFrameNode(instance.model, frame)?.kind === "activity"))
@@ -1424,18 +1441,21 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     const material = observeCycleAuditContext(bridge, selection.output.observations.validation);
     if (material.context_sha256 !== selection.output.observations.audit_context_sha256
       || bridge.verification.record.operation_id !== selection.output.observations.verification_operation_id) fail("STANDARD_RETAINED_VERIFICATION_SELECTION_CHANGED");
-    const phase = acceptedRetainedPhase(instance, selection.record.preview.input.implementation_operation_id, {}, history);
+    const contributors = interrupted
+      ? history.native.resources.map(row => row.executor).filter(row => row.contributions.some(c => c.scope_id === instance.scope_id))
+        .map(({ agent_id, lineage_id }) => ({ agent_id, lineage_id }))
+      : acceptedRetainedPhase(instance, selection.record.preview.input.implementation_operation_id, {}, history).output.observations.proof.contributors;
     stable();
     if (shadowHash(allocations.read(nativeJournalId(instance)).record) !== shadowHash(journal)) fail("STANDARD_RETAINED_VERIFICATION_SOURCE_CHANGED");
-    return { bridge, selection, material, contributors: phase.output.observations.proof.contributors,
+    return { bridge, selection, material, contributors,
       product_sha256: shadowHash(product), native_journal_sha256: shadowHash(journal) };
   }
 
   function readRecordedCycleValidation(instance, proof) {
-    if (instance.initial_parameters?.entry_point?.kind !== "retained_validation"
-      || proof.original_instance_id !== instance.instance_id || proof.original_instance_sha256 !== instance.instance_sha256)
+    if (proof.original_instance_id !== instance.instance_id || proof.original_instance_sha256 !== instance.instance_sha256)
       fail("STANDARD_RETAINED_VERIFICATION_ORIGIN_UNSUPPORTED");
     const history = authenticateHistory(instance, {}, true), product = currentProductSnapshot();
+    interruptedVerificationOrigin(instance, history, product);
     const selection = acceptedOperation(instance, proof.audit_operation_id, "cycle_audit_select", {}, history);
     const verification = acceptedOperation(instance, proof.verification_operation_id, "cycle_verification_enter", {}, history);
     const evaluation = acceptedOperation(instance, proof.evaluation_operation_id, "cycle_validation_evaluate", {}, history);
@@ -1452,9 +1472,26 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       fail("STANDARD_CYCLE_CLOSE_VALIDATION_REQUIRED");
     return { ...validation, work, evaluation, verification };
   }
+  // Only consumers of a confirmed terminal record can use the historical
+  // validation. Its original VERIFYING context is no longer the live cycle.
+  function recordedAuditValidation(instance, native, proof, productSha256) {
+    const source = retainedVerificationSource.readRecordedValidation(verificationEntry(instance), proof);
+    const { audit_operation_id, input_resolution, ...baseContext } = native.context;
+    const machine = native.context.validation;
+    if (shadowHash(baseContext) !== proof.audit_context_sha256
+      || native.selection.output.observations.audit_context_sha256 !== proof.audit_context_sha256
+      || native.context.source_context_sha256 !== proof.context_sha256
+      || machine.validation_operation_id !== source.record.operation_id || machine.evaluation_operation_id !== source.evaluation.record.operation_id
+      || machine.work_complete !== true || machine.product_sha256 !== productSha256
+      || native.selection.output.observations.verification_operation_id !== source.verification.record.operation_id)
+      fail("STANDARD_CYCLE_CLOSE_VALIDATION_REQUIRED");
+    return source;
+  }
   const inspectRetainedCycleAudit = (instance, failedId, options) => inspectRetainedCycleAuditSource(instance, failedId, options, false);
   const readRecordedCycleAudit = (instance, failedId) => inspectRetainedCycleAuditSource(instance, failedId, {}, true);
-  async function inspectRetainedCycleAuditSource(instance, failedId, { assertCurrentOwner = null } = {}, recorded = false) {
+  const inspectRefusedClosureAudit = (instance, decisionId, options, recorded) =>
+    inspectRetainedCycleAuditSource(instance, null, options, recorded, decisionId);
+  async function inspectRetainedCycleAuditSource(instance, failedId, { assertCurrentOwner = null } = {}, recorded = false, decisionId = null) {
     if (instance.initial_parameters?.entry_point?.kind !== "retained_verification") fail("STANDARD_RETAINED_AUDIT_ORIGIN_UNSUPPORTED");
     const history = authenticateHistory(instance, {}, true), product = currentProductSnapshot();
     const stable = () => {
@@ -1471,20 +1508,36 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     if (history.cursor.occurrences.some(frame => frame.status === "RUNNING" && processFrameNode(instance.model, frame)?.kind === "activity"))
       fail("STANDARD_RETAINED_AUDIT_SOURCE_ACTIVE");
     const intents = instance.events.filter(row => row.kind === "operation_intent");
-    if (intents.at(-1)?.intent.operation_id !== failedId) fail("STANDARD_RETAINED_AUDIT_BOUNDARY_CHANGED");
+    if (decisionId === null && intents.at(-1)?.intent.operation_id !== failedId) fail("STANDARD_RETAINED_AUDIT_BOUNDARY_CHANGED");
     for (const event of intents) {
       const record = history.records.get(event.intent.operation_id), receipt = record?.results.at(-1)?.receipt;
       if (record?.phase !== "receipted" || !receipt || receipt.effect_status === "unknown") fail("STANDARD_RETAINED_AUDIT_EFFECT_UNSETTLED");
     }
-    const failed = history.records.get(failedId), result = failed?.results.at(-1);
-    if (failed?.intent.binding_ref !== "cycle_audit_evaluate" || result?.receipt.outcome !== "blocked" || result.receipt.effect_status !== "no_effect"
-      || result.output.observations.reason_code !== "NATIVE_OWNER_RETIRED_WITNESS_CHANGED"
-      || !instance.events.some(row => row.kind === "operation_result" && shadowHash(row.receipt) === shadowHash(result.receipt)))
-      fail("STANDARD_RETAINED_AUDIT_BOUNDARY_CHANGED");
-    const native = readCycleAuditActivityAuthenticated(instance, failed.preview.input, history);
+    let evaluation;
+    if (decisionId !== null) {
+      evaluation = refusedClosureAudit(instance, history.records, decisionId);
+      if (journal.allocations.length !== 1 || journal.allocations[0].configuration_sha256 !== shadowHash(configuration))
+        fail("STANDARD_RETAINED_AUDIT_CLOSURE_REQUIRED");
+    } else {
+      evaluation = history.records.get(failedId);
+      const result = evaluation?.results.at(-1);
+      if (evaluation?.intent.binding_ref !== "cycle_audit_evaluate" || result?.receipt.outcome !== "blocked" || result.receipt.effect_status !== "no_effect"
+        || result.output.observations.reason_code !== "NATIVE_OWNER_RETIRED_WITNESS_CHANGED"
+        || !instance.events.some(row => row.kind === "operation_result" && shadowHash(row.receipt) === shadowHash(result.receipt)))
+        fail("STANDARD_RETAINED_AUDIT_BOUNDARY_CHANGED");
+    }
+    let auditInput = evaluation.preview.input;
+    if (decisionId !== null && Object.keys(auditInput).length === 0) {
+      // The selection-based evaluator records {}. Resolve only the sole
+      // completed auditor in the authenticated prefix, never a later result.
+      const reports = completedAuditReports(instance, history.cursor);
+      if (reports.length !== 1) fail("STANDARD_RETAINED_AUDIT_BOUNDARY_CHANGED");
+      auditInput = { report_occurrence_id: reports[0].occurrence_id };
+    }
+    const native = readCycleAuditActivityAuthenticated(instance, auditInput, history);
     const phaseId = native.selection.record.preview.input.implementation_operation_id;
     const phase = acceptedRetainedVerification(instance, phaseId, {}, history), verificationProof = phase.output.observations.proof;
-    const frame = history.cursor.occurrences.find(row => row.occurrence_id === failed.preview.input.report_occurrence_id), assigned = frame?.assignment;
+    const frame = history.cursor.occurrences.find(row => row.occurrence_id === auditInput.report_occurrence_id), assigned = frame?.assignment;
     if (frame?.status !== "COMPLETED" || assigned?.request.independent_review !== true || assigned.request.context_isolation_required !== true
       || assigned.request.role !== "auditor" || assigned.request.action !== "audit" || assigned.decision.write_authorization !== false
       || assigned.request.allowed_permissions.some(permission => permission !== "read:product")
@@ -1492,17 +1545,12 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
         || !assigned.request.reviewed_contributors.some(excluded => shadowHash(excluded) === shadowHash(row))))
       fail("STANDARD_RETAINED_AUDIT_INDEPENDENCE_REQUIRED");
     if (recorded) {
-      const source = retainedVerificationSource.readRecordedValidation(verificationEntry(instance), verificationProof), machine = native.context.validation;
-      const { audit_operation_id, input_resolution, ...baseContext } = native.context;
-      if (shadowHash(baseContext) !== verificationProof.audit_context_sha256
-        || native.selection.output.observations.audit_context_sha256 !== verificationProof.audit_context_sha256
-        || native.context.source_context_sha256 !== verificationProof.context_sha256
-        || machine.validation_operation_id !== source.record.operation_id || machine.evaluation_operation_id !== source.evaluation.record.operation_id
-        || machine.work_complete !== true || machine.product_sha256 !== shadowHash(product)
-        || native.selection.output.observations.verification_operation_id !== source.verification.record.operation_id)
-        fail("STANDARD_CYCLE_CLOSE_VALIDATION_REQUIRED");
+      const source = recordedAuditValidation(instance, native, verificationProof, shadowHash(product));
+      const started = decisionId === null ? undefined : retainedVerificationSource.readSessionStart(
+        verificationEntry(instance), verificationProof, instance.initial_parameters.session.session_id);
       stable(); if (shadowHash(allocations.read(nativeJournalId(instance)).record) !== shadowHash(journal)) fail("STANDARD_RETAINED_AUDIT_SOURCE_CHANGED");
-      return { native, source, context: verificationProof.context, verification_proof: verificationProof };
+      return { native, source, context: verificationProof.context, verification_proof: verificationProof,
+        ...(decisionId === null ? {} : { started, native_journal_sha256: shadowHash(journal) }) };
     }
     const bridge = await retainedVerificationBridge(instance, phaseId, {}, shadowHash(product), history, assertCurrentOwner);
     const material = observeCycleAuditContext(bridge, native.context.validation);
@@ -1511,7 +1559,8 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       || bridge.verification.record.operation_id !== native.selection.output.observations.verification_operation_id)
       fail("STANDARD_RETAINED_AUDIT_CONTEXT_CHANGED");
     stable(); if (shadowHash(allocations.read(nativeJournalId(instance)).record) !== shadowHash(journal)) fail("STANDARD_RETAINED_AUDIT_SOURCE_CHANGED");
-    return { native, bridge, verification_proof: verificationProof };
+    return { native, bridge, verification_proof: verificationProof,
+      ...(decisionId === null ? {} : { native_journal_sha256: shadowHash(journal) }) };
   }
   async function retainedAuditEntry(instance, parameters, admission) {
     authenticate(instance);
@@ -1559,7 +1608,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
   async function readRetainedSessionCycleHistory(instance, { readValidation } = {}) {
     const readSource = async () => {
       const kind = instance.initial_parameters?.entry_point?.kind;
-      if (kind === 'retained_session_delivery') return readRetainedSessionDelivery(instance);
+      if (kind === 'retained_session_delivery') return readRetainedSessionDelivery(instance, { readValidation });
       if (kind === 'retained_session_checkpoint') {
         const checkpoint = await readRetainedSessionCheckpoint(instance);
         return { checkpoint, proof: { session_id: checkpoint.source.session_id, checkpoint_proof_sha256: shadowHash(checkpoint.proof) } };
@@ -1695,19 +1744,19 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       || instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail('STANDARD_RETAINED_SESSION_INTEGRATION_SOURCE_CHANGED');
     return source;
   }
-  async function retainedSessionDeliveryEntry(instance, parameters) {
+  async function retainedSessionDeliveryEntry(instance, parameters, options) {
     authenticate(instance);
-    const source = await retainedSessionDeliverySource.inspect(parameters.entry_point);
+    const source = await retainedSessionDeliverySource.inspect(parameters.entry_point, options);
     if (source.proof.session_id !== parameters.session?.session_id || instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256)
       fail('STANDARD_RETAINED_SESSION_DELIVERY_FOCUS_CHANGED');
     return retainedSessionDeliveryContinuation(source.proof);
   }
-  async function readRetainedSessionDelivery(instance) {
+  async function readRetainedSessionDelivery(instance, options) {
     authenticate(instance);
     const entries = instance.events.filter(row => row.kind === 'operation_intent' && row.intent.binding_ref === 'workflow_entry_select');
     if (instance.initial_parameters?.entry_point?.kind !== 'retained_session_delivery' || entries.length !== 1) fail('STANDARD_RETAINED_SESSION_DELIVERY_ENTRY_REQUIRED');
     const selected = acceptedOperation(instance, entries[0].intent.operation_id, 'workflow_entry_select');
-    const source = await retainedSessionDeliverySource.readRecorded(instance.initial_parameters.entry_point);
+    const source = await retainedSessionDeliverySource.readRecorded(instance.initial_parameters.entry_point, options);
     if (selected.output.facts.retained_session_delivery_requested !== true || selected.output.observations.entry_point !== 'retained_session_delivery'
       || shadowHash(selected.output.observations.continuation) !== shadowHash(retainedSessionDeliveryContinuation(source.proof))
       || instances.read(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail('STANDARD_RETAINED_SESSION_DELIVERY_SOURCE_CHANGED');
@@ -1793,11 +1842,13 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       fail("STANDARD_RETAINED_AUDIT_SOURCE_CHANGED");
     return retained;
   }
+  function completedAuditReports(instance, cursor) {
+    return instance.events.filter(row => row.kind === "result" && row.result.outcome === "completed"
+      && configuration.activity_outputs?.[cursor.occurrences.find(frame => frame.occurrence_id === row.occurrence_id)?.node_id] === CYCLE_AUDIT_CONTRACT);
+  }
   async function selectCycleAuditReport(instance) {
     authenticate(instance);
-    const cursor = inspectAgenticProcess(instance), candidates = instance.events.filter(row => row.kind === "result" && row.result.outcome === "completed"
-      && configuration.activity_outputs?.[cursor.occurrences.find(frame => frame.occurrence_id === row.occurrence_id)?.node_id] === CYCLE_AUDIT_CONTRACT);
-    const latest = candidates.at(-1);
+    const latest = completedAuditReports(instance, inspectAgenticProcess(instance)).at(-1);
     let native;
     if (latest) native = readCycleAuditActivityAuthenticated(instance, { report_occurrence_id: latest.occurrence_id });
     else native = (await retainedAuditForCurrent(instance)).native;
@@ -1855,10 +1906,9 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       return { ...bridge.source, native, machine, evaluation: bridge.evaluation };
     }
     if (instance.initial_parameters?.entry_point?.kind === "retained_verification") {
-      const bridge = await retainedVerificationBridge(instance, native.selection.record.preview.input.implementation_operation_id);
-      if (bridge.source.record.operation_id !== machine.validation_operation_id || bridge.evaluation.record.operation_id !== machine.evaluation_operation_id
-        || machine.work_complete !== true || machine.product_sha256 !== native.context.product_sha256) fail("STANDARD_CYCLE_CLOSE_VALIDATION_REQUIRED");
-      return { ...bridge.source, native, machine, evaluation: bridge.evaluation };
+      const phase = acceptedRetainedVerification(instance, native.selection.record.preview.input.implementation_operation_id);
+      const source = recordedAuditValidation(instance, native, phase.output.observations.proof, native.context.product_sha256);
+      return { ...source, native, machine };
     }
     const validation = acceptedOperation(instance, machine.validation_operation_id, "cycle_validation_execute");
     const work = acceptedWorkSnapshot(instance, validation.record.preview.input.work_operation_id);
@@ -1915,6 +1965,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     readNativeActivity: readPreworkNativeActivity,
   });
   return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
+    inspectRefusedClosureAudit,
     readRetainedValidationSessionStart, verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,
     selectOwnedCyclePlanning, selectCyclePrework, evaluateCyclePrework, evaluateCyclePlan, readCyclePlanEvaluation, observeCyclePlanContext, evaluateCycleReadiness, readCycleReadinessEvaluation, observeCycleReadinessContext, evaluateCycleWork, readCycleWorkEvaluation, inspectRetainedCycleTaskWork, readCycleValidationExecution, readCycleVerificationExecution, inspectRetainedCycleVerification, observeCycleAuditContext, observeCycleCloseContext, readCycleAuditActivity, readCycleCloseValidation, evaluateCycleTaskSelection, selectCycleExecutionSource, evaluateCycleTaskWork: (instance, input) => evaluateCycleWork(instance, input, CYCLE_TASK_WORK_CONTRACT), observeCanonicalResumeProduct, observeCycleVerificationContext, observeDriftContext, modelSource: source });
 }

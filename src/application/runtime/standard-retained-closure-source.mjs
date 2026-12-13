@@ -36,16 +36,19 @@ export function createRetainedClosureSource({ configuration, environment, create
       const relative = path.relative(root, file); return !relative || !path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep);
     })), 'STANDARD_RETAINED_CLOSURE_EVIDENCE_UNPROTECTED');
     const instance = instances.read(execution.instance_id).record;
-    require(instance?.initial_parameters?.entry_point?.kind === 'retained_audit', 'STANDARD_RETAINED_CLOSURE_ORIGIN_UNSUPPORTED');
+    const origin = instance?.initial_parameters?.entry_point?.kind, refused = origin === 'retained_verification';
+    require(refused || origin === 'retained_audit', 'STANDARD_RETAINED_CLOSURE_ORIGIN_UNSUPPORTED');
     const intents = instance.events.filter(row => row.kind === 'operation_intent');
-    require(intents.length > 0 && intents.length <= 16 && intents.at(-1).intent.operation_id === entry.decision_operation_id, 'STANDARD_RETAINED_CLOSURE_BOUNDARY_CHANGED');
-    const records = intents.map(row => journals.read(row.intent.operation_id).record), record = records.at(-1);
+    const index = refused ? -2 : -1;
+    require(intents.length <= 16 && intents.at(index)?.intent.operation_id === entry.decision_operation_id, 'STANDARD_RETAINED_CLOSURE_BOUNDARY_CHANGED');
+    const records = intents.map(row => journals.read(row.intent.operation_id).record), record = records.at(index);
     require(record?.intent.binding_ref === 'cycle_closure_decision' && record.results.length === 1
       && record.results[0].receipt.outcome === 'completed' && record.results[0].receipt.effect_status === 'no_effect', 'STANDARD_RETAINED_CLOSURE_DECISION_REQUIRED');
     for (const row of records) {
       require(row?.phase === 'receipted' && row.results.length === 1 && row.results[0].receipt.effect_status === 'no_effect', 'STANDARD_RETAINED_CLOSURE_EFFECT_UNSETTLED');
       const accepted = instance.events.some(event => event.kind === 'operation_result' && H(event.receipt) === H(row.results[0].receipt));
-      require(row.operation_id === record.operation_id ? !accepted : accepted && row.results[0].receipt.outcome === 'completed', 'STANDARD_RETAINED_CLOSURE_BOUNDARY_CHANGED');
+      if (refused) require(accepted, 'STANDARD_RETAINED_CLOSURE_BOUNDARY_CHANGED');
+      else require(row.operation_id === record.operation_id ? !accepted : accepted && row.results[0].receipt.outcome === 'completed', 'STANDARD_RETAINED_CLOSURE_BOUNDARY_CHANGED');
     }
     const host = createStandardHostAuthority({ configuration: execution, environment }, { useProvider: false }), signer = createOperationJournalSigner(host.readKey);
     const human = createStandardHumanDecisions({ inbox, signer, source: host.humanSource, projectionRequired: false });
@@ -56,7 +59,7 @@ export function createRetainedClosureSource({ configuration, environment, create
     const captured = human.captured(record);
     require(captured.phase === 'receipted' && captured.source.choice === 'retain', 'STANDARD_RETAINED_CLOSURE_DECISION_REQUIRED');
     require(H(human.output(record, captured)) === H(record.results[0].output));
-    return { instance, execution, record, records, host, human, captured,
+    return { instance, execution, record, records, host, human, captured, refused,
       pins: { instance: instance.instance_sha256, execution: H(execution), journals: records.map(row => H(row)), inbox: H(captured) } };
   }
   async function inspectSource(entry, { readValidation, signal, assertCurrentOwner = null } = {}, recorded = false) {
@@ -71,14 +74,23 @@ export function createRetainedClosureSource({ configuration, environment, create
     const product = () => readAgenticProductSnapshot(execution.product_root, execution.product_files), initialProduct = H(product());
     const authority = createAuthority({ configuration: execution, model: instance.model, modelSource: record.preview.snapshot.model_source,
       readSigningKey: host.readKey, humanSource: host.humanSource, readProductSnapshot: product, readProductSha256: () => H(product()), environment });
-    const diagnostic = authority.inspectDiagnostic(instance);
-    require(!diagnostic.journal?.allocations.length, 'STANDARD_RETAINED_CLOSURE_ORIGIN_UNSUPPORTED');
+    if (!before.refused) require(!authority.inspectDiagnostic(instance).journal?.allocations.length, 'STANDARD_RETAINED_CLOSURE_ORIGIN_UNSUPPORTED');
     await human.verifyCaptured(record, signal, { historical: true, acknowledged: true });
     const audit = before.records.find(row => row.operation_id === record.preview.prepared.plan.audit_operation_id);
     require(audit?.intent.binding_ref === 'cycle_audit_evaluate', 'STANDARD_RETAINED_CLOSURE_AUDIT_REQUIRED');
-    const auditSource = createRetainedAuditSource({ configuration: execution, environment, createAuthority });
-    const retained = recorded ? await auditSource.readRecorded(instance.initial_parameters.entry_point)
-      : await auditSource.inspect(instance.initial_parameters.entry_point, { assertCurrentOwner });
+    let retained;
+    if (before.refused) {
+      retained = await authority.inspectRefusedClosureAudit(instance, record.operation_id, { assertCurrentOwner }, recorded);
+      // Bind the successful audit and the refused, effect-free writer. This
+      // boundary has no failed evaluation and cannot supply one by inference.
+      retained.proof = { context: retained.verification_proof.context, verification_sha256: H(retained.verification_proof),
+        native_journal_sha256: retained.native_journal_sha256, selection_sha256: H(retained.native.selection.record),
+        refused_writer_sha256: H(before.records.at(-1)) };
+    } else {
+      const auditSource = createRetainedAuditSource({ configuration: execution, environment, createAuthority });
+      retained = recorded ? await auditSource.readRecorded(instance.initial_parameters.entry_point)
+        : await auditSource.inspect(instance.initial_parameters.entry_point, { assertCurrentOwner });
+    }
     const source = recorded ? retained.source : retained.bridge.source;
     const validation = await readValidation(source), machine = retained.native.context.validation;
     require(validation.plan.product_sha256 === machine.product_sha256 && validation.plan.profile_sha256 === machine.profile_sha256
@@ -94,13 +106,20 @@ export function createRetainedClosureSource({ configuration, environment, create
       await review.assertFresh(instance, record.preview.prepared.plan);
     }
     const question = human.question(record), decision = captured.source;
+    if (before.refused) {
+      const writer = before.records.at(-1).preview.prepared.plan;
+      require(writer.cycle_path === retained.proof.context.cycle_path
+        && writer.decision_material_sha256 === H({ question, decision, report: native.authenticated.report }),
+      'STANDARD_RETAINED_CLOSURE_SOURCE_CHANGED');
+    }
     checkOwner(); require(H(capture(entry).pins) === H(before.pins) && H(product()) === initialProduct);
     const proof = assertRetainedClosureProof({ original_instance_id: instance.instance_id, original_instance_sha256: instance.instance_sha256,
       original_configuration_sha256: H(execution), decision_operation_id: record.operation_id, decision_journal_sha256: H(record),
       question_sha256: H(question), source_sha256: H(decision), inbox_sha256: H(captured), audit_operation_id: audit.operation_id,
       audit_journal_sha256: H(audit), retained_audit_proof_sha256: H(retained.proof), context: retained.proof.context,
       product_sha256: initialProduct, report_sha256: H(native.authenticated.report), choice: decision.choice });
-    return { proof, question, decision, report: native.authenticated.report, native, source, audit_output: output };
+    return { proof, question, decision, report: native.authenticated.report, native, source, audit_output: output,
+      ...(retained.started ? { started: retained.started } : {}) };
   }
   return Object.freeze({ inspect: (entry, options) => inspectSource(entry, options, false),
     // This never admits a fresh closure. Its consumer must authenticate the
