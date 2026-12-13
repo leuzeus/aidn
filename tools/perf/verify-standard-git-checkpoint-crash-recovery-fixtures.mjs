@@ -79,7 +79,7 @@ try {
   capsuleBefore = bound.artifacts.readMany(['workflows/dispatch-records/' + message.operation_id + '.json'], { includeMetadata: true });
   stateBefore = bound.host.inspect();
   if (['dispatch_reserved', 'effect_returned'].includes(cut)) {
-    const inventory = H(bound.artifacts.observeInventory());
+    const inventory = bound.inventoryDigest();
     if (publicEntryService) {
       assert(bound.publicFixture && packet.fixture.r09Request, 'RETAINED_PUBLIC_HOST_CONFIGURATION_REQUIRED');
       const live = await runStandardWorkflowEntry({ request: packet.fixture.r09Request,
@@ -93,7 +93,7 @@ try {
         { expectedSha256: stateBefore.record.instance_sha256 });
       assert.equal(live.assessment, 'unknown', 'LIVE_ORIGINAL_MUST_NOT_BECOME_A_CONFIRMED_RETURN');
     }
-    assert.equal(H(bound.artifacts.observeInventory()), inventory);
+    assert.equal(bound.inventoryDigest(), inventory);
   }
   assert(Date.now() < producerDeadlineMs, 'GIT_CHECKPOINT_WORKER_BOUND_EXPIRED');
   assert.equal(observeLocalProcessOwner(message.identity), 'active');
@@ -138,10 +138,10 @@ if (cut === 'effect_returned') {
     assert(bound.publicFixture && packet.fixture.r09Request, 'RETAINED_PUBLIC_HOST_CONFIGURATION_REQUIRED');
     const entryOptions = { request: packet.fixture.r09Request, environment: bound.publicFixture.environment };
     const entryPorts = { providerTransport: bound.publicFixture.providerTransport };
-    const inventoryBefore = H(bound.artifacts.observeInventory());
+    const inventoryBefore = bound.inventoryDigest();
     const prepared = await runStandardWorkflowEntry(entryOptions, entryPorts);
     fs.writeFileSync(path.join(base, 'public-entry-preview.json'), JSON.stringify(prepared) + '\n', { flag: 'wx' });
-    assert.equal(prepared.written, false); assert.equal(H(bound.artifacts.observeInventory()), inventoryBefore);
+    assert.equal(prepared.written, false); assert.equal(bound.inventoryDigest(), inventoryBefore);
     assert.equal(prepared.preview.kind, 'dispatch'); assert.equal(prepared.can_apply, true);
     assert.equal(prepared.preview.payload.operation_id, id);
     const actionFile = path.join(base, 'public-entry-prepared-action.json');
@@ -182,10 +182,10 @@ if (cut === 'effect_returned') {
     const denied = openCommonGitCheckpointPrefix(packet, { authorize() {
       throw Object.assign(Error('FIXTURE_GIT_CURRENT_GRANT_REQUIRED'), { code: 'FIXTURE_GIT_CURRENT_GRANT_REQUIRED' });
     } });
-    const inventory = H(bound.artifacts.observeInventory());
+    const inventory = bound.inventoryDigest();
     await assert.rejects(denied.host.reconcileCorrectionCheckpoint(id, { write: true }),
       { code: 'FIXTURE_GIT_CURRENT_GRANT_REQUIRED' });
-    assert.equal(H(bound.artifacts.observeInventory()), inventory);
+    assert.equal(bound.inventoryDigest(), inventory);
     const contender = openCommonGitCheckpointPrefix(packet);
     const competitors = await Promise.allSettled([
       bound.host.reconcileCorrectionCheckpoint(id, { write: true }),

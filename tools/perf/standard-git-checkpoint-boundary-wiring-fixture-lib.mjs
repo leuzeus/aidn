@@ -43,8 +43,9 @@ export async function verifyCommonGitCheckpointBoundaryWiring() {
     } });
   const proposed = bound.host.initialize({ parameters });
   bound.host.initialize({ parameters, write: true, expectedResultSha256: proposed.record.instance_sha256 });
-  let preview;
+  let preview, initialized;
   for (let step = 0; step < 3; step++) {
+    initialized = bound.inventoryDigest();
     const next = await bound.host.step({ write: false });
     if (next.kind === 'operation_preview') { preview = next.preview; break; }
     assert.equal(next.kind, 'call');
@@ -56,8 +57,10 @@ export async function verifyCommonGitCheckpointBoundaryWiring() {
   assertStandardEntrySelection(preview.prepared);
   assert.deepEqual(preview.prepared, selectStandardEntry(parameters));
   assert.equal(preview.prepared.effect_status, 'no_effect');
+  assert.equal(bound.inventoryDigest(), initialized);
   const allocationBefore = H(bound.host.inspectAllocations());
   const staged = await bound.operationActor.stage(preview, { write: true, expectedPreviewSha256: H(preview) });
+  assert.notEqual(bound.inventoryDigest(), initialized);
   await assert.rejects(bound.operationActor.dispatch(staged.operation_id, { write: true }),
     { code: 'FIXTURE_BOUNDARY_WIRING_INTERRUPTED' });
   assert.deepEqual(boundaries.map(row => row.point), ['dispatch_reserved', 'effect_returned']);

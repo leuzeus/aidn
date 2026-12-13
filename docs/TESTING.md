@@ -8454,6 +8454,13 @@ pre-fix observation on `2be2e93b` remains a two-controller refusal, not a recove
 PASS. The ordered mandatory command manifest remains unchanged.
 
 
+The checkpoint fixture compares canonical artifact paths, content hashes
+and metadata hashes before and after each read-only observation. It passes
+the fixture instance and the published model source to the reconciliation
+reader. This covers the whole set of artifact identities even when a large
+history requires sharing identical catalogs. The wiring test checks that an
+ordinary preview preserves this digest and that staging changes it.
+
 The actual public before-effect Git recovery case is selected by
 `verify-standard-git-checkpoint-crash-recovery-fixtures.mjs --mode=dual --cut=dispatch_reserved --checkpoint-worker-bound-ms=300000 --public-entry-service`.
 This case was originally appended as command 385. It remains the last command

@@ -22,11 +22,11 @@ export async function verifyPublicCheckpointBeforeEffectBoundary({ packet, bound
   assert.equal(head, original.preview.prepared.plan.git.observed.head);
   const options = { request: packet.fixture.r09Request, environment: bound.publicFixture.environment };
   const ports = { providerTransport: bound.publicFixture.providerTransport };
-  const inventory = H(bound.artifacts.observeInventory());
+  const inventory = bound.inventoryDigest();
   const prepared = await runStandardWorkflowEntry(options, ports);
   assert.equal(prepared.written, false); assert.equal(prepared.can_apply, true);
   assert.equal(prepared.preview.kind, 'dispatch'); assert.equal(prepared.preview.payload.operation_id, operationId);
-  assert.equal(H(bound.artifacts.observeInventory()), inventory);
+  assert.equal(bound.inventoryDigest(), inventory);
   const actionFile = path.join(evidenceRoot, 'before-effect-public-action.json');
   fs.writeFileSync(actionFile, JSON.stringify(prepared.preview) + '\n', { flag: 'wx' });
   const controllers = await runPublicCheckpointEntryControllers({ producerFile, prefixFile, actionFile,
@@ -56,10 +56,10 @@ export async function verifyPublicCheckpointBeforeEffectBoundary({ packet, bound
   assert.deepEqual(observeCommonCheckpointGit(root, original, { commitWitness: false }), before);
   assert.equal(git('ls-files', '--stage', '-z'), index);
   assert.equal(git('rev-parse', 'HEAD'), head); assert.equal(Number(git('rev-list', '--count', 'HEAD')), count);
-  const afterObservationInventory = H(bound.artifacts.observeInventory());
+  const afterObservationInventory = bound.inventoryDigest();
   await assert.rejects(runStandardWorkflowEntry({ ...options, preparedAction: prepared.preview,
     execute: true, expectPlan: H(prepared.preview) }, ports), { code: 'STANDARD_ENTRY_PRECONDITIONS_CHANGED' });
-  assert.equal(H(bound.artifacts.observeInventory()), afterObservationInventory);
+  assert.equal(bound.inventoryDigest(), afterObservationInventory);
 
   // The accepted blocked result supplies no checkpoint completion. The next
   // exact ordinary action must stage a new identity and acquire its own grant.

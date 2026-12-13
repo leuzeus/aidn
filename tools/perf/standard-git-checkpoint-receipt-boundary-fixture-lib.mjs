@@ -20,13 +20,13 @@ export async function verifyPublicCheckpointReceiptBoundary({ packet, bound, pro
   const acceptedCount = record => record.events.filter(event => event.kind === 'operation_result'
     && event.receipt.operation_id === operationId).length;
   assert.equal(acceptedCount(instanceBefore), cut === 'accepted' ? 1 : 0);
-  const inventoryBefore = H(bound.artifacts.observeInventory());
+  const inventoryBefore = bound.inventoryDigest();
   const input = { request: packet.fixture.r09Request, environment: bound.publicFixture.environment };
   const ports = { providerTransport: bound.publicFixture.providerTransport };
   const prepared = await runStandardWorkflowEntry(input, ports);
   fs.writeFileSync(path.join(evidenceRoot, 'public-entry-preview.json'), JSON.stringify(prepared) + '\n', { flag: 'wx' });
   assert.equal(prepared.written, false);
-  assert.equal(H(bound.artifacts.observeInventory()), inventoryBefore);
+  assert.equal(bound.inventoryDigest(), inventoryBefore);
   let actionFile;
   if (cut === 'receipted') {
     assert.equal(prepared.preview.kind, 'dispatch'); assert.equal(prepared.can_apply, true);
@@ -61,7 +61,7 @@ export async function verifyPublicCheckpointReceiptBoundary({ packet, bound, pro
   } else {
     assert.equal(completed.length, 0, 'ACCEPTED_CHECKPOINT_STALE_ACTION_MUST_REFUSE');
     for (const row of controllers) assert.equal(row.error.code, 'STANDARD_ENTRY_PRECONDITIONS_CHANGED');
-    assert.equal(H(bound.artifacts.observeInventory()), inventoryBefore);
+    assert.equal(bound.inventoryDigest(), inventoryBefore);
     assert.deepEqual(bound.host.inspect().record, instanceBefore);
   }
   assert.deepEqual(bound.host.readOperation(operationId), before, 'PUBLIC_ACCEPTANCE_MUST_RETAIN_ORIGINAL_RECEIPT');
