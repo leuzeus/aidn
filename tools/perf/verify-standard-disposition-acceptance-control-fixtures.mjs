@@ -13,6 +13,8 @@ import { observeLocalProcess, observeLocalProcessOwner } from "../../src/adapter
 import { runStandardWorkflowAction } from "../../src/application/runtime/standard-workflow-entry.mjs";
 import { createOperationJournalSigner } from "../../src/core/workflow/process-operation-journal.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
+import { createProjectArtifactStore } from "../../src/application/runtime/project-artifact-store-service.mjs";
+import { operationJournalPath } from "../../src/core/workflow/process-operation-journal.mjs";
 
 const here = fileURLToPath(import.meta.url), H = "a".repeat(64);
 const read = file => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -150,6 +152,18 @@ if (process.argv[2] === "--worker") {
     assert.equal((await duplicate.accept(config.operation_id, { write: true })).written, false);
     assert.equal(calls.length, 0); assert.equal(witness(), done);
     await assert.rejects(entry({ preparedAction: action.preview, execute: true, expectPlan: action.action_sha256 }), { code: "STANDARD_ENTRY_ACTION_CHANGED" });
+    assert.equal(witness(), done);
+    // The fast null recovery probe must not turn entry inspection into an
+    // authentication bypass, even after the resource fence was released.
+    const rawStore = createProjectArtifactStore({ targetRoot: config.root });
+    const originalRow = rawStore.getArtifact(operationJournalPath(config.operation_id));
+    try {
+      const forged = JSON.parse(originalRow.content); forged.authentication = "0".repeat(64);
+      rawStore.upsertArtifact({ ...originalRow, content: JSON.stringify(forged) + "\n" });
+      const altered = rawStore.getArtifact(originalRow.path);
+      await assert.rejects(entry({}), { code: "PROCESS_JOURNAL_NOT_AUTHENTICATED" });
+      assert.deepEqual(rawStore.getArtifact(originalRow.path), altered);
+    } finally { rawStore.upsertArtifact(originalRow); rawStore.close(); }
     assert.equal(witness(), done);
     console.log(JSON.stringify({ status: "PASS", mode, scope: "one-operation actual host/entry/protected authority and real child cuts",
       live_owner_retained: true, current_denial_and_abort_no_writes: true, retirement_reservation_and_admission_crashes_recovered: true,

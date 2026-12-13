@@ -806,6 +806,10 @@ export function createStandardOperationDisposition({ targetRoot, stateMode, sign
     return { before, record, control, fence };
   }
   function previewAcceptedControl(instanceId, { expectedSha256 } = {}) {
+    // No held fence means there is no accepted owner to retire. This null
+    // probe grants nothing; ordinary entry inspection still authenticates
+    // history. A candidate keeps its full authentication and fresh fence read.
+    if (artifacts.resourceFence().read().record?.state !== "held") return null;
     const instance = readInstance(instanceId), fence = artifacts.resourceFence().read();
     if (instance.instance_sha256 !== expectedSha256) fail("PROCESS_REVISION_CONFLICT");
     if (fence.record?.state !== "held" || observeLocalProcessOwner(fence.record.process_identity) !== "terminated") return null;
