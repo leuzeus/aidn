@@ -54,15 +54,79 @@ No cache crosses calls or effect boundaries. No CLI flag, JSON contract,
 permission, store, dependency or architecture decision is added. Generated
 STANDARD bindings are refreshed because their implementation digest changes.
 
+## Full command on the current development base
+
+The paired Windows test compared `d6040882` with `768199e3`. It used the
+public `aidn runtime workflow-run` entry in two offline test clients with
+the same Git seed. A PostgreSQL template supplied 35 artifacts and 269
+database rows to each. Both clients refused the copied activation. Each
+fresh clone then acquired its own project authorization through the
+fixture installer. Their initial database digests and Git commits matched.
+The test ended at the first human mode question, before
+any Native allocation.
+
+Both versions reached that question in 17 calls. The comparison checked
+operation names, cursor state, authorization requirements, receipt outcomes
+and effect status. Each version authenticated its own history. Revisions
+556 and 557 have distinct model and implementation pins. Signed records
+from one run were never substituted into the other.
+
+The table reports four pairs of whole CLI preview times, in milliseconds.
+Each sample starts a fresh Node process. The versions alternated order within
+pairs. Filesystem and database caches were left in place. Other work on the
+host could affect elapsed time. These small samples describe one checkpoint.
+
+| Pair | First version | Development | With probe change |
+| --- | --- | ---: | ---: |
+| 1 | Development | 7799 | 7197 |
+| 2 | With probe change | 7630 | 7142 |
+| 3 | Development | 7797 | 7343 |
+| 4 | With probe change | 8694 | 7978 |
+| Median | | 7798 | 7270 |
+
+The median fell by 528 ms (6.8%). In a separate API measurement, the first
+call took 6764 and 5389 ms respectively. Three subsequent calls per process
+had medians of 5459 and 4731 ms. A separate instrumented preview counted
+11 single reads and three batches on the development base, then nine single
+reads and two batches with the change. The returned worker payloads fell
+from 4,831,374 to 3,442,912 bytes (28.7%). These byte counts include transport
+JSON. They measure database access and say nothing about model token savings.
+
+Each version kept the same preview across four fresh processes. Both refused a
+wrong plan hash with `STANDARD_ENTRY_EXACT_ACTION_REQUIRED`. The snapshots
+of the 294 database rows, checkout, authority and control files were unchanged
+across previews and the rejected requests. No Native files were allocated.
+
+A second comparison used the original authenticator for the completed
+249-artifact PostgreSQL copy described above. The two versions of the
+isolated recovery probe took medians of 3033 and 16 ms and returned no
+candidate. The instance digest and fence remained unchanged. This later
+checkpoint measures the probe only. It grants no cross-version admission.
+
+## Regression coverage on the updated base
+
+The same seven fixture runs passed on each version. The comparison used
+the updated acceptance-control fixture against both code trees, changing
+only its import paths. It covered both active SQLite profiles, an active
+owner, permission refusal, interrupted recovery, altered history and a
+duplicate attempt without a second write. The remaining runs covered the
+decision channel, branch checkout, fetch, fast-forward and accepted
+post-merge decisions. A partial checkout retained UNKNOWN and its original
+branch tip. The fixtures used controlled principals and temporary Git
+repositories.
+
+The updated branch passed the agentic kernel (61 checks), startup model
+(62), cycle component (32 per active profile), offline composition (69),
+CLI output contracts, implicit-write checks and surface inventory.
+
 ## Remaining qualification
 
-Whole-entry paired timing, equivalent early checkpoints, the final frozen
-nominal, dedicated restart/refusal/UNKNOWN scenarios and installed-archive
-replay retain separate unexecuted verdicts. Preserve the original timings,
-refusals and receipts. A successor candidate needs its own frozen evidence;
-this component result grants no P0 GO and removes no remaining activity.
+No complete Native journey ran on the optimization branch. A full nominal
+on a frozen candidate, dedicated restart, refusal and UNKNOWN scenarios,
+and installed-archive replay still have separate verdicts. No overall
+workflow speedup, model cost reduction or P0 GO follows from these samples.
 
-## Local validation outcomes
+## Original validation outcomes
 
 - PASS: the seven focused probe cases and the 61-check short agentic kernel.
 - PASS: actual acceptance-control host/entry/crash cases in DUAL and db-only,
