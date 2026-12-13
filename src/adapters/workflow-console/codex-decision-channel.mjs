@@ -69,7 +69,11 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
         }
       }
       const renewable = q.contract_version === "standard-pr-post-merge-decision-question.v1";
-      let captured = renewable && inputStore ? inputStore.find([q, ...(state.prior_questions ?? [])]) : null;
+      // A promotion may lose its submission after the UI has answered. It
+      // can reuse only the exact signed input, never an earlier challenge.
+      const retainInput = renewable || q.contract_version === "standard-baseline-promotion-question.v1";
+      let captured = retainInput && inputStore
+        ? inputStore.find(renewable ? [q, ...(state.prior_questions ?? [])] : [q]) : null;
       let decoded, requestId;
       if (captured) {
         if (!sameFormDecisionSubject(captured.question, q)) fail("OPERATOR_QUESTION_CHANGED");
@@ -91,7 +95,7 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
         if (reply.action !== "accept" || reviewer === "auto_review" || reviewer === "guardian_subagent")
           return { status: "unanswered" };
         const input = structuredClone({ question: q, request: form.request, reply });
-        if (renewable && inputStore) captured = inputStore.capture(input);
+        if (retainInput && inputStore) captured = inputStore.capture(input);
         if (observeReply) await observeReply(input);
         decoded = form.read(reply.content); requestId = reply.request_id;
         if (renewable && captured && Date.now() >= q.expires_at_ms) {
