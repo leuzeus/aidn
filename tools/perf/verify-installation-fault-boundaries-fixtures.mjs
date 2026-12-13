@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 import { planInstallation, executeInstallation } from "../../src/application/install/installation-service.mjs";
 import { planCodexAssets, executeCodexAssets } from "../../src/application/install/codex-assets-service.mjs";
+import { readActivation, planAuthorization, applyAuthorization } from "../../src/application/install/project-activation-service.mjs";
 import { removePathWithRetry } from "./test-git-fixture-lib.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -15,7 +16,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), "aidn-installation-fault-boun
 const version = fs.readFileSync(path.join(repoRoot, "VERSION"), "utf8").trim();
 const installArgs = {
   pack: "core", initDefaults: true, projectName: "neutral-fault-boundary",
-  sourceBranch: "dev", skipArtifactImport: true, artifactImportStore: "file", verifyAfterInstall: true,
+  sourceBranch: "dev", skipArtifactImport: true, artifactImportStore: "sqlite", verifyAfterInstall: true,
 };
 const checks = [];
 const failures = [];
@@ -73,6 +74,37 @@ function workerOutput(result) {
 }
 let cleanup = { ok: false };
 try {
+  for (const state of ["unpublished", "authorized", "revoked"]) {
+    await check(`initial_failure_rollback_preserves_${state}_authority${state === "revoked" ? "_without_reactivation" : "_and_reinstallation"}`, async () => {
+      const root = target(`initial-${state}`);
+      if (state !== "unpublished") applyAuthorization(planAuthorization({ targetRoot: root, action: "authorize" }));
+      const authorityPath = planAuthorization({ targetRoot: root, action: "authorize" }).identity.authority_path;
+      const failed = await install(root, { failExternal: true });
+      assert.equal(failed.ok, false);
+      assert(failed.errors.some((error) => error.includes("INJECTED_INSTALLATION_EXTERNAL_FAILURE")));
+      assert.equal(fs.existsSync(authorityPath), state !== "unpublished", "failed installation must not publish planned authority");
+      if (state === "revoked") applyAuthorization(planAuthorization({ targetRoot: root, action: "revoke" }));
+      const authorityBefore = state === "unpublished" ? null : fs.readFileSync(authorityPath, "utf8");
+      const before = snapshot(root);
+      const preview = await planInstallation({ repoRoot, targetRoot: root, args: installArgs, action: "rollback" });
+      assert(preview.ok, preview.errors?.join("; "));
+      assert.deepEqual(snapshot(root), before, "rollback preview must remain read-only");
+      const rolled = await executeInstallation({ repoRoot, targetRoot: root, args: installArgs, action: "rollback", dryRun: false, expectedPlanId: preview.plan_id });
+      assert(rolled.ok, rolled.errors?.join("; "));
+      assert.equal(fs.existsSync(authorityPath), state !== "unpublished");
+      if (authorityBefore !== null) assert.equal(fs.readFileSync(authorityPath, "utf8"), authorityBefore, "rollback must preserve published authority bytes");
+      if (state === "revoked") assert.equal(readActivation({ targetRoot: root }).state, "revoked");
+      else {
+        const beforeReinstall = snapshot(root);
+        const next = await planInstallation({ repoRoot, targetRoot: root, args: installArgs });
+        assert(next.ok, next.errors?.join("; "));
+        assert.deepEqual(snapshot(root), beforeReinstall, "reinstallation preview must remain read-only");
+        const installed = await executeInstallation({ repoRoot, targetRoot: root, args: installArgs, dryRun: false, expectedPlanId: next.plan_id });
+        assert(installed.ok, installed.errors?.join("; "));
+        assert.equal(readActivation({ targetRoot: root }).active, true);
+      }
+    });
+  }
   await check("default_codex_rollback_keeps_local_ownership_and_explicit_recovery", async () => {
     const root = target("default-scope");
     const originalInstructions = "# Neutral client instructions\nPreserve this project policy.\n";

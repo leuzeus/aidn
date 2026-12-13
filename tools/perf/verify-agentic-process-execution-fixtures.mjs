@@ -58,7 +58,8 @@ import { createGithubPrOpenTransportFixture } from "./github-pr-open-fixture-lib
 import { createLocalWorkflowSessionPush } from "../../src/adapters/runtime/local-workflow-session-push.mjs";
 import { createStandardWorkflowMixedHost } from "../../src/application/runtime/standard-workflow-mixed-composition.mjs";
 import { createStandardProcessAuthority } from "../../src/application/runtime/standard-process-authority.mjs";
-import { assertNativeActivityAnswer, nativeActivityAnswerSchema, nativeActivityAnswerInstructions, nativeActivityOutputInstructions, nativeActivityOutputBindings, assertStandardDriftReport } from "../../src/core/workflow/native-activity-output.mjs";
+import { assertNativeActivityAnswer, nativeActivityAnswerSchema, nativeActivityAnswerInstructions, nativeActivityOutputInstructions, nativeActivityOutputBindings, nativeActivityTransportSchema, assertStandardDriftReport } from "../../src/core/workflow/native-activity-output.mjs";
+import { validateJsonSchema } from "../../src/core/contracts/json-schema-validator.mjs";
 import { evaluateStandardDriftReport, readStandardDriftContext } from "../../src/application/runtime/standard-drift-report.mjs";
 import { runReloadCheckUseCase } from "../../src/application/runtime/reload-check-use-case.mjs";
 import { createStandardDriftFinalization } from "../../src/application/runtime/standard-drift-finalization.mjs";
@@ -252,6 +253,7 @@ if (process.argv.includes("--standard-composed-preflight-only")) {
   console.log(JSON.stringify(standardPreflight)); process.exit(0);
 }
 const checkFlags = new Set([
+  "--worker-persistence-only",
   "--native-answer-only",
   "--host-resource-activity-only", "--drift-git-readonly-only", "--cycle-plan-select-native-only",
   "--canonical-plan-work-only", "--drift-objective-mismatch-only", "--v2-only",
@@ -279,7 +281,8 @@ const checkPrefixes = [
 const allocationResumeChild = process.argv[2] === "--resume-allocation" && process.argv.length === 4;
 const readOnlyStorageChild = process.argv[2]?.startsWith("--native-readonly-storage-create=") && process.argv.length >= 4;
 const readOnlyRejectedChild = process.argv[2] === '--native-readonly-rejected-create=db-only' && process.argv.length === 4;
-if (!allocationResumeChild && !readOnlyStorageChild && !readOnlyRejectedChild && !process.argv.slice(2).some(argument => checkFlags.has(argument)
+const startupScopeChild = process.argv[2] === '--native-startup-scope-create=db-only' && process.argv.length === 4;
+if (!allocationResumeChild && !readOnlyStorageChild && !readOnlyRejectedChild && !startupScopeChild && !process.argv.slice(2).some(argument => checkFlags.has(argument)
   || checkPrefixes.some(prefix => argument.startsWith(prefix) && argument.length > prefix.length))) {
   throw Error("Select a focused execution fixture, for example --checkpoint-only or --standard-composed-mode=files");
 }
@@ -333,6 +336,7 @@ async function check(name, callback) { if (process.argv.includes("--host-resourc
   if (process.argv.includes("--owned-only") && !/^(journal |owned )/.test(name)) return;
   if (process.argv.includes("--native-ceiling-only") && !name.startsWith("owned Native response ceiling:")) return;
   if (process.argv.includes("--resume-only") && !name.startsWith("resume ")) return;
+  if (process.argv.includes("--worker-persistence-only") && !name.startsWith("worker persistence:")) return;
   if (process.argv.includes("--worker-only") && !name.startsWith("worker ")) return;
   if (process.argv.includes("--mixed-only") && !name.startsWith("mixed ")) return;
   if (process.argv.includes("--nonmixed-only") && /^(mixed |drift |dataflow |cycle plan |cycle readiness |cycle work |cycle validation |cycle verification |cycle tasks |cycle audit |cycle closure |cycle close record |cycle close finalize )/.test(name)) return;
@@ -484,6 +488,14 @@ function journalController(f, t, options = {}) {
       if (options.controllerFailure) throw Object.assign(new Error("FIXTURE_CONTROLLER_INTERRUPTED"), { code: "FIXTURE_CONTROLLER_INTERRUPTED" });
       const sent = JSON.parse(request.stdin);
       options.mutateAdmission?.(sent.allocation, f);
+      if (options.startupScopeFailure) {
+        // Controlled pre-assignment worker failure; no Native RPC is opened.
+        await onEvent({ type: "stdout", bytes: Buffer.from(JSON.stringify({ contract_version: "agentic-process-execution-result.v1",
+          status: "FAILED", first_failure: "ARTIFACT_CANONICAL_SCOPE_MISSING_OR_AMBIGUOUS", global_deadline_ms: sent.authorization.global_deadline_ms,
+          responses_observed: null, consumption: "UNKNOWN_AFTER_UNHANDLED_WORKER_ERROR", native_parent_closure: null,
+          process_tree_closure: "OUTER_CONTROLLER_REQUIRED", retry: false })) });
+        return { outcome: "failed", reason_code: "FIXTURE_STARTUP_SCOPE_FAILURE", termination_state: "confirmed", termination_proof: { active_processes: 0 } };
+      }
       if (options.independentDriftWorker && f.launches >= 2) {
         return runIndependentDriftWorker({ request, sent, f, options, onEvent });
       }
@@ -999,6 +1011,16 @@ if (process.argv[2] === "--mixed-continue") {
     const owned = fs.realpathSync(root);
     assert.equal(path.dirname(owned), fs.realpathSync(os.tmpdir())); assert.ok(path.basename(owned).startsWith("aidn-agentic-execution-"));
     fs.rmSync(owned, { recursive: true, force: true });
+  }
+} else if (startupScopeChild) {
+  const { createNativeStartupScopeFailureFixture } = await import('./native-startup-scope-fixture-lib.mjs');
+  const output = process.argv[3];
+  assert(path.isAbsolute(output) && !fs.existsSync(output));
+  const data = await createNativeStartupScopeFailureFixture({ operatorHome: fs.realpathSync(path.dirname(output)), mixedFixture, bootstrapMixed });
+  fs.writeFileSync(output, JSON.stringify(data), { flag: 'wx' });
+  if (process.send) {
+    process.send({ ready: 'startup_scope_owner_active' });
+    await new Promise(resolve => process.once('message', resolve));
   }
 } else if (readOnlyRejectedChild) {
   const { createReadOnlyRejectedAnswerFixture } = await import('./native-readonly-rejected-fixture-lib.mjs');
@@ -3778,13 +3800,56 @@ if (process.argv[2] === "--mixed-continue") {
       assert(sessions.every(session => session.closed));
     }
   });
+  await check("native answer: drift evidence pairs are source-bound before provider projection without repairing rejected output", async () => {
+    const contract = "standard-drift-report.v1", contextHash = "c".repeat(64), context = { original_objective: "Assess the scoped change" };
+    const refs = [{ ref: "audit:brief.md", sha256: "a".repeat(64) }, { ref: "git:diff", sha256: "b".repeat(64) }];
+    const bindings = nativeActivityOutputBindings(contract, context, refs);
+    const schema = { $schema: "http://json-schema.org/draft-07/schema#", $id: "aidn://contracts/workflow-definition/native-activity-answer.v1",
+      ...nativeActivityTransportSchema(contract, contextHash, bindings) };
+    const valid = { outcome: "completed", summary: "Current diagnostic", report: {
+      contract_version: contract, context_sha256: contextHash, original_objective: context.original_objective, current_objective: context.original_objective,
+      drift_level: "none", objective_changed: false, changes: [], keep: [], discard: [],
+      split_recommendation: { new_cycle: false, new_branch: false, change_request_required: false, impact: "none" },
+      recommendation: "continue", rationale: "No deviation observed", evidence_refs: structuredClone(refs) } };
+    assertNativeActivityAnswer(valid, contract, contextHash, bindings);
+    assert.equal(validateJsonSchema(valid, schema, "$", { contractKind: "workflow-definition" }).length, 0);
+    for (const evidence of [
+      [{ ...refs[0], sha256: "a".repeat(82) }], [{ ...refs[0], sha256: "0".repeat(64) }],
+      [{ ...refs[0], sha256: refs[1].sha256 }], [{ ...refs[0], ref: "audit:foreign.md" }]
+    ]) {
+      const rejected = { ...valid, report: { ...valid.report, evidence_refs: evidence } }, before = JSON.stringify(rejected);
+      assert(validateJsonSchema(rejected, schema, "$", { contractKind: "workflow-definition" }).length);
+      assert.throws(() => assertNativeActivityAnswer(rejected, contract, contextHash, bindings), /PROCESS_SESSION_ANSWER_INVALID/);
+      assert.equal(JSON.stringify(rejected), before);
+    }
+    const duplicate = { ...valid, report: { ...valid.report, evidence_refs: [refs[0], refs[0]] } };
+    assert.throws(() => assertNativeActivityAnswer(duplicate, contract, contextHash, bindings), /STANDARD_DRIFT_REPORT_EVIDENCE_INVALID/);
+    assert.throws(() => assertNativeActivityAnswer({ ...valid, report: { ...valid.report, context_sha256: "d".repeat(64) } }, contract, contextHash, bindings), /PROCESS_SESSION_ANSWER_INVALID/);
+    for (const bad of [null, [], [refs[0], refs[0]], [{ ...refs[0], sha256: "a".repeat(82) }], [{ ...refs[0], authority: true }]])
+      assert.throws(() => nativeActivityOutputBindings(contract, context, bad), /PROCESS_ACTIVITY_OUTPUT_BINDINGS_INVALID/);
+    const stale = nativeActivityOutputBindings(contract, context, [{ ...refs[0], sha256: "d".repeat(64) }]);
+    assert.throws(() => assertNativeActivityAnswer(valid, contract, contextHash, stale), /PROCESS_SESSION_ANSWER_INVALID/);
+    refs[0].sha256 = "e".repeat(64);
+    assert.equal(bindings.evidence_refs[0].sha256, "a".repeat(64), "The binding owns its source snapshot");
+    const historical = nativeActivityOutputBindings(contract, context);
+    assert.deepEqual(historical, { original_objective: context.original_objective });
+    assertNativeActivityAnswer(valid, contract, contextHash, historical);
+  });
   await check("native answer: full bound constraints reach the turn with matching prompt evidence", async () => {
     let prompt;
     const f = mixedFixture("db-only", { drift: true, answer({ params }) {
       prompt = params.input[0].text;
       const observed = JSON.parse(prompt.split("\n").at(-1));
-      const contract = "standard-drift-report.v1", bindings = nativeActivityOutputBindings(contract, observed.context);
+      const contract = "standard-drift-report.v1", bindings = nativeActivityOutputBindings(contract, observed.context, observed.evidence_refs);
       assert(prompt.includes(nativeActivityAnswerInstructions(contract, observed.context_sha256, bindings)));
+      const schema = { $schema: "http://json-schema.org/draft-07/schema#", $id: "aidn://contracts/workflow-definition/native-activity-answer.v1", ...params.outputSchema };
+      const variants = schema.properties.report.anyOf[1].properties.evidence_refs.items.anyOf;
+      assert.deepEqual(variants.map(row => ({ ref: row.properties.ref.const, sha256: row.properties.sha256.const })), observed.evidence_refs);
+      const wrongPair = { ...observed.evidence_refs[0], sha256: "0".repeat(64) };
+      const itemSchema = { $schema: schema.$schema, $id: schema.$id, ...schema.properties.report.anyOf[1].properties.evidence_refs.items };
+      assert.equal(validateJsonSchema(observed.evidence_refs[0], itemSchema, "$", { contractKind: "workflow-definition" }).length, 0);
+      assert(validateJsonSchema(wrongPair, itemSchema, "$", { contractKind: "workflow-definition" }).length);
+
       const objective = observed.context.original_objective;
       return { outcome: "completed", summary: "Current diagnostic", report: {
         contract_version: contract, context_sha256: observed.context_sha256, original_objective: objective, current_objective: objective,
@@ -4051,12 +4116,41 @@ if (process.argv[2] === "--mixed-continue") {
     const { result, sessions } = await run(f);
     assert.equal(result.first_failure, "WORKFLOW_INSTANCE_LOCK_RECONCILIATION_REQUIRED"); assert.equal(sessions.length, 0);
   });
+  await check("worker persistence: SQLite keeps explicit identity and leaves absent overrides absent", () => {
+    const f = fixture(); persistenceFixture(f, "sqlite", "db-only");
+    for (const identity of [{}, { AIDN_PROJECT_ID: "local-project", AIDN_WORKSPACE_ID: "local-workspace", AIDN_PROJECT_ROOT: f.configuration.target_root }]) {
+      const env = { ...f.environment, ...identity }, pin = agenticProcessPersistence({ targetRoot: f.configuration.target_root, env });
+      const worker = createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256, env });
+      assert.deepEqual(resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env: worker }),
+        resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env }));
+      for (const name of ["AIDN_PROJECT_ID", "AIDN_PROJECT_ROOT", "AIDN_WORKSPACE_ID"]) {
+        assert.equal(worker[name], env[name]);
+        assert.equal(createCodexHostEnvironment(worker)[name], undefined);
+        for (const value of [42, "invalid\0identity"]) assert.throws(() => createAgenticProcessWorkerEnvironment({
+          targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256, env: { ...env, [name]: value } }), /PROJECT_ENVIRONMENT_INVALID/);
+      }
+    }
+  });
   await check("worker persistence: trusted host home and credentials stay outside model shells and reviews", async () => {
     const f = fixture(); persistenceFixture(f, "postgres", "db-only");
     const hostHome = path.join(f.configuration.control_root, "fixture-host-home");
-    const env = { ...f.environment, AIDN_STANDARD_HOST_HOME: hostHome, PGPASSWORD: "fixture-password", PGSSLMODE: "require", NODE_OPTIONS: "--bad-injection" };
+    const env = { ...f.environment, AIDN_STANDARD_HOST_HOME: hostHome, PGPASSWORD: "fixture-password", PGSSLMODE: "require", NODE_OPTIONS: "--bad-injection",
+      AIDN_PROJECT_ID: "fixture-project", AIDN_WORKSPACE_ID: "fixture-workspace", AIDN_PROJECT_ROOT: f.configuration.target_root };
     const pin = agenticProcessPersistence({ targetRoot: f.configuration.target_root, env });
     const workerEnv = createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256, env });
+    const context = resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env });
+    mutatePg(f, { scope: context.runtime_scope_id });
+    const canonical = f.artifactStoreFactory({ targetRoot: f.configuration.target_root, env: workerEnv });
+    const artifact = { path: "workflows/worker-scope.json", content_format: "utf8", content: '{"fixture":"canonical"}', kind: "fixture" };
+    canonical.upsertArtifact(artifact);
+    assert.equal(canonical.getArtifact(artifact.path).content, artifact.content);
+    assert.deepEqual(resolveRuntimeProjectContext({ targetRoot: f.configuration.target_root, env: workerEnv }), context);
+    for (const name of ["AIDN_PROJECT_ID", "AIDN_WORKSPACE_ID"]) {
+      const changed = f.artifactStoreFactory({ targetRoot: f.configuration.target_root, env: { ...workerEnv, [name]: "foreign" } });
+      assert.throws(() => changed.getArtifact(artifact.path), /ARTIFACT_CANONICAL_SCOPE_MISSING_OR_AMBIGUOUS/);
+    }
+    const modelEnv = createCodexHostEnvironment(workerEnv);
+    for (const name of ["AIDN_PROJECT_ID", "AIDN_PROJECT_ROOT", "AIDN_WORKSPACE_ID"]) assert.equal(modelEnv[name], undefined);
     assert.equal(workerEnv.AIDN_TEST_DB, env.AIDN_TEST_DB); assert.equal(workerEnv.PGPASSWORD, "fixture-password");
     assert.equal(workerEnv.PGSSLMODE, "require"); assert.equal(workerEnv.NODE_OPTIONS, undefined);
     assert.equal(workerEnv.AIDN_STANDARD_HOST_HOME, hostHome);
@@ -4068,6 +4162,12 @@ if (process.argv[2] === "--mixed-continue") {
     assert.throws(() => createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: "a".repeat(64), env }), /PERSISTENCE_CHANGED/);
     assert.throws(() => createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root, expectedBinding: pin.binding_sha256,
       env: { ...env, AIDN_TEST_DB: "" } }), /CONNECTION_UNAVAILABLE/);
+    for (const name of ["AIDN_PROJECT_ID", "AIDN_PROJECT_ROOT", "AIDN_WORKSPACE_ID"]) {
+      const unsafe = { ...env, AIDN_RUNTIME_PERSISTENCE_BACKEND: "postgres", AIDN_RUNTIME_PERSISTENCE_CONNECTION_REF: "env:" + name };
+      const unsafePin = agenticProcessPersistence({ targetRoot: f.configuration.target_root, env: unsafe });
+      assert.throws(() => createAgenticProcessWorkerEnvironment({ targetRoot: f.configuration.target_root,
+        expectedBinding: unsafePin.binding_sha256, env: unsafe }), /PERSISTENCE_ENVIRONMENT_UNSAFE/);
+    }
     const worker = fileURLToPath(new URL("../../src/adapters/agents/agentic-process-worker.mjs", import.meta.url));
     f.configuration.controller = { node_sha256: sha(fs.readFileSync(process.execPath)), worker_sha256: sha(fs.readFileSync(worker)),
       helper_path: "fixture", helper_sha256: "a".repeat(64), helper_source_sha256: "b".repeat(64) };
@@ -4077,6 +4177,9 @@ if (process.argv[2] === "--mixed-continue") {
       async run(request, { onEvent }) {
         captured = request; assert.equal(request.env.AIDN_TEST_DB, env.AIDN_TEST_DB); assert.equal(request.env.NODE_OPTIONS, undefined);
         assert.equal(request.env.AIDN_STANDARD_HOST_HOME, hostHome);
+        assert.equal(request.env.AIDN_PROJECT_ID, env.AIDN_PROJECT_ID);
+        assert.equal(request.env.AIDN_WORKSPACE_ID, env.AIDN_WORKSPACE_ID);
+        assert.equal(request.env.AIDN_PROJECT_ROOT, env.AIDN_PROJECT_ROOT);
         assert.doesNotMatch(request.stdin, /fixture-password|fixture:fixture/);
         const spec = JSON.parse(request.stdin); assert.equal(spec.persistenceBinding, pin.binding_sha256);
         await onEvent({ type: "stdout", bytes: Buffer.from(JSON.stringify({ contract_version: "agentic-process-execution-result.v1", status: "COMPLETED",

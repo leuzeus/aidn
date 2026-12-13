@@ -68,8 +68,14 @@ export function assertStandardDriftReport(report) {
 }
 const cyclePlanIdentityFields = ["session_id", "cycle_id", "cycle_type", "objective"];
 function assertDriftOutputBindings(bindings) {
-  if (checkShadowJson(bindings) || !bindings || Object.keys(bindings).length !== 1 || !Object.hasOwn(bindings, "original_objective")
+  if (checkShadowJson(bindings) || !bindings || Array.isArray(bindings)
+    || Object.keys(bindings).some(key => !["original_objective", "evidence_refs"].includes(key))
+    || !Object.hasOwn(bindings, "original_objective")
     || validateJsonSchema(bindings.original_objective, validationRoot(reportSchema.properties.original_objective), "$", { contractKind: "workflow-definition" }).length)
+    fail("PROCESS_ACTIVITY_OUTPUT_BINDINGS_INVALID");
+  if (Object.hasOwn(bindings, "evidence_refs")
+    && (validateJsonSchema(bindings.evidence_refs, validationRoot(reportSchema.properties.evidence_refs), "$", { contractKind: "workflow-definition" }).length
+      || new Set(bindings.evidence_refs.map(row => row.ref)).size !== bindings.evidence_refs.length))
     fail("PROCESS_ACTIVITY_OUTPUT_BINDINGS_INVALID");
   return bindings;
 }
@@ -98,8 +104,10 @@ function assertPreworkOutputBindings(bindings) {
   }
   return bindings;
 }
-export function nativeActivityOutputBindings(contractRef, context) {
-  if (contractRef === DRIFT_REPORT_CONTRACT) return assertDriftOutputBindings({ original_objective: context?.original_objective });
+export function nativeActivityOutputBindings(contractRef, context, evidenceRefs = undefined) {
+  if (contractRef === DRIFT_REPORT_CONTRACT) return structuredClone(assertDriftOutputBindings({
+    original_objective: context?.original_objective, ...(evidenceRefs === undefined ? {} : { evidence_refs: evidenceRefs }) }));
+
   if (contractRef === CYCLE_PREWORK_CONTRACT) {
     // Complete protected source documents may exceed the small shadow DTO
     // string default. Keep the existing whole-context byte bound and all
@@ -140,8 +148,17 @@ export function nativeActivityAnswerSchema(contractRef = null, contextSha256 = n
           report.properties.proposal.properties[key] = { ...report.properties.proposal.properties[key], const: value };
       } else report = { anyOf: branches };
     } else report.properties.context_sha256 = { const: contextSha256 };
-    if (outputBindings !== null && contractRef === DRIFT_REPORT_CONTRACT)
-      report.properties.original_objective = { ...report.properties.original_objective, const: assertDriftOutputBindings(outputBindings).original_objective };
+    if (outputBindings !== null && contractRef === DRIFT_REPORT_CONTRACT) {
+      const bindings = assertDriftOutputBindings(outputBindings);
+      report.properties.original_objective = { ...report.properties.original_objective, const: bindings.original_objective };
+      if (Object.hasOwn(bindings, "evidence_refs")) {
+        // The provider supports const/anyOf, but omits hash patterns. Bind each
+        // supplied pair before projection; never repair the returned answer.
+        const item = report.properties.evidence_refs.items;
+        report.properties.evidence_refs.items = { anyOf: bindings.evidence_refs.map(row => ({ ...structuredClone(item),
+          properties: { ref: { ...item.properties.ref, const: row.ref }, sha256: { ...item.properties.sha256, const: row.sha256 } } })) };
+      }
+    }
     if (outputBindings !== null && contractRef === CYCLE_PLAN_CONTRACT) {
       assertCyclePlanOutputBindings(outputBindings);
       for (const key of cyclePlanIdentityFields) report.properties[key] = { ...report.properties[key], const: outputBindings[key] };

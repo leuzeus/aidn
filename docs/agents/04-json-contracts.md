@@ -1,5 +1,12 @@
 # 04 JSON Contracts
 
+Retained session-checkpoint entry v2 names an accepted checkpoint in a
+`retained_validation` continuation, before any final-hook intent. It pins the
+original configuration and instance, writer, checkpoint and original validation
+recovery. The existing checkpoint proof/continuation vocabulary remains derived
+evidence. It grants neither a Human choice nor an effect. V1 keeps its separate
+UNKNOWN-recovery boundary; no historical receipt is rewritten.
+
 Entry selection v19 adds the closed `retained_merge_consent` entry. Its v1
 entry pins original and successor execution files, the exact original instance
 and the accepted v2 consent operation. Initial admission also requires the
@@ -65,6 +72,17 @@ These are request and derived preparation data, not model execution authority.
 The existing disposition receipt retains false resume, renewal, accounting and
 complete-closure permissions. Historical records and failed assignments are
 not converted or completed by physical-owner retirement.
+
+For an audit interrupted before assignment the assessment still says `reserved`,
+`unknown` and `not_proven` with a null checkpoint. The private evidence
+contributes to the signed plan's subject hash without changing the public
+assessment, action, receipt or Native journal schema. Only a new, separately
+authorized instance may use the existing `retained_verification` entry.
+
+A retained audit deadline after assignment preserves `failed`, the matched
+return and the unresolved assignment. Its distinct private witness binds the
+selection, checkpoint and unchanged publication to the retirement plan.
+No public contract, usage total or resume permission changes.
 
 `standard-windows-operator-authority.v1` is the public enrollment record read
 from the Windows machine registry. `standard-host-source.webauthn.v1` is the
@@ -1073,6 +1091,13 @@ Missing mandatory references retain `STANDARD_PREWORK_REPORT_INVALID`; the
 private Native refusal evidence names their field paths without modifying the
 answer or changing the accepted report shape. A reference alone is no proof of
 a completed judgement.
+
+The hosted Native R05 binds each supplied evidence name and SHA-256 as a closed
+pair in its private answer schema. The provider transport retains these
+const/anyOf pairs even though it omits the generic hash pattern. The full host
+schema, semantic checks and fresh canonical evidence comparison remain
+mandatory. The historical objective-only binding remains readable; no rejected
+answer is corrected, accepted or converted into a retry by this constraint.
 
 Fresh Native plan answers also enforce the host's existing requirement that
 the proposal's own `evidence_refs` include `audit:SPEC.md`. References in the

@@ -6,7 +6,9 @@ import { readNativeAllocationCheckpoint } from './native-allocation-evidence.mjs
 import { readAgentRunFile } from './agent-run-configuration-service.mjs';
 import { observeNativeInheritedCheckpoint } from './standard-native-post-assignment-assessment.mjs';
 import { observeReadOnlyNativeStorageStop } from './native-readonly-storage-interruption.mjs';
-import { observeReadOnlyNativeRejectedAnswer } from './native-readonly-rejected-answer.mjs';
+import { observeNativeStartupScopeFailure } from './native-startup-scope-failure.mjs';
+import { observeInterruptedAuditReservation } from './native-interrupted-audit.mjs';
+import { observeReadOnlyNativeRejectedAnswer, observeRetainedAuditDeadline } from './native-readonly-rejected-answer.mjs';
 
 const fail = code => { throw Object.assign(new Error(code), { code }); };
 const stableInventory = ({ authentication, observed_at_ms, ...material }) => shadowHash(material);
@@ -95,8 +97,13 @@ export function createStandardNativeAllocationAssessment({ artifacts, configurat
         configuration, signer, artifacts, productSha256: after.context.native.product_sha256, assessment };
       const readOnlyStorageStop = observeReadOnlyNativeStorageStop(diagnostic);
       const readOnlyRejectedAnswer = observeReadOnlyNativeRejectedAnswer(diagnostic);
-      return { inventory: after.inventory, assessment, ...(readOnlyStorageStop ? { readOnlyStorageStop } : {}),
-        ...(readOnlyRejectedAnswer ? { readOnlyRejectedAnswer } : {}) };
+      const startupScopeFailure = observeNativeStartupScopeFailure(diagnostic);
+      const interruptedAudit = observeInterruptedAuditReservation(diagnostic);
+      const auditDeadline = observeRetainedAuditDeadline(diagnostic);
+      return { inventory: after.inventory, assessment, ...(interruptedAudit ? { interruptedAudit } : {}),
+        ...(auditDeadline ? { auditDeadline } : {}),
+        ...(readOnlyStorageStop ? { readOnlyStorageStop } : {}),
+        ...(readOnlyRejectedAnswer ? { readOnlyRejectedAnswer } : {}), ...(startupScopeFailure ? { startupScopeFailure } : {}) };
     },
   });
 }

@@ -32,13 +32,16 @@ const same = (a, b) => H(a) === H(b);
 const pinned = ref => readAgentRunFile(ref.path, { sha256: ref.sha256 });
 
 // The old runtime retained request/launch hashes, including a countdown-derived
-// integer duration. Reconstruct only this bounded single-check case. A match of
-// the request alone cannot replace verification of the complete launcher hash.
-function reconstructLaunch(record, operation, configuration, profile) {
-  const plan = record.preview.prepared.plan, check = plan.checks[0];
-  require(plan.checks.length === 1 && Number.isSafeInteger(plan.limits.max_duration_ms)
-    && plan.limits.max_duration_ms > 0 && plan.limits.max_duration_ms <= 120000, "STANDARD_VALIDATION_RECOVERY_UNSUPPORTED_PLAN");
-  const candidate = { invocation_id: "validation:" + H({ plan: record.preview.prepared.plan_sha256, id: check.test_ref }).slice(0, 40),
+// integer duration. Reconstruct only the first check of a bounded plan. The
+// caller independently requires exactly one retained boundary operation. A
+// request hash alone cannot replace verification of the complete launcher hash.
+export function reconstructStandardValidationLaunch(record, operation, configuration, profile) {
+  const plan = record.preview.prepared.plan;
+  require(Array.isArray(plan.checks) && plan.checks.length >= 1 && plan.checks.length <= 64 && Number.isSafeInteger(plan.limits.max_duration_ms)
+    && plan.limits.max_duration_ms > 0 && plan.limits.max_duration_ms <= 600000, "STANDARD_VALIDATION_RECOVERY_UNSUPPORTED_PLAN");
+  const check = plan.checks[0], invocationId = "validation:" + H({ plan: record.preview.prepared.plan_sha256, id: check.test_ref }).slice(0, 40);
+  require(operation.invocation_id === invocationId, "STANDARD_VALIDATION_RECOVERY_REQUEST_UNPROVEN");
+  const candidate = { invocation_id: invocationId,
     boundary_id: configuration.boundary_id, validation_id: check.test_ref, executable: configuration.runner.executable,
     executable_sha256: configuration.runner.sha256, argv: [check.snapshot_path, ...check.args], cwd: plan.snapshot_path,
     environment_sha256: H(profile.environment), max_duration_ms: 0, max_output_bytes: plan.limits.max_output_bytes };
@@ -152,7 +155,7 @@ export function createStandardValidationLaunchRecoveryObserver({ targetRoot, sta
     require(!retained.uncertain_read && retained.operations.length === 1, "STANDARD_VALIDATION_RECOVERY_BOUNDARY_AMBIGUOUS");
     const operation = retained.operations[0], startup = observeCodexValidationStartupFailure({ configuration, operation });
     require(operation.recovery_required && startup !== null, "STANDARD_VALIDATION_RECOVERY_STARTUP_UNPROVEN");
-    const invocation = reconstructLaunch(record, operation, configuration, profile);
+    const invocation = reconstructStandardValidationLaunch(record, operation, configuration, profile);
     require(path.basename(configuration.trampoline.executable).toLowerCase() === "aidn-validation-trampoline.exe",
       "STANDARD_VALIDATION_RECOVERY_PROCESS_IMAGE_UNSUPPORTED");
     const processesBefore = observeCodexValidationChildRunners();

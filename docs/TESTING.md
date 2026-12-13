@@ -11,6 +11,15 @@ in `dual` and `db-only` for actual SQLite host/entry authentication, denied
 permission, live-owner exclusion and cold recovery at the retirement boundaries.
 Neither check launches a model or qualifies a complete STANDARD journey.
 
+## Initial installation rollback before authorization publication
+
+`node tools/perf/verify-installation-fault-boundaries-fixtures.mjs` injects an
+external failure before first-install authorization publication, rolls back
+through the installation API, then previews and completes a fresh installation.
+It checks preview immutability and the absence of a fabricated authorization.
+Counterexamples retain the exact bytes of a previously published authorized
+or revoked authority; rollback cannot reactivate a revoked project. These
+SQLite fixtures do not qualify a real PostgreSQL import, Native actor, or P0.
 
 ## Retained ordinary merge consent
 
@@ -63,8 +72,11 @@ a formal approval. These checks add no Native launch or provider action.
 
 `verify-codex-form-input-fixtures.mjs` checks immutable signed UI input, exact
 business-subject comparison, tamper/key/automatic-review refusal and cold issuer
-decoding with a mocked session; it claims no canonical receipt. It runs inside
-the retained-form gate. Separately run
+decoding with a mocked session. It also interrupts baseline promotion before
+publication and reopens the channel. The same signed input must be bound to
+the unchanged question without a second form. A different baseline must not
+inherit that choice. The fixture makes no claim about a canonical receipt.
+It runs inside the retained-form gate. Separately run
 `node tools/perf/verify-standard-pr-review-reply-fixtures.mjs --case=post-merge-form-wait-live`,
 `--case=post-merge-form-wait-cold` and `--case=post-merge-form-wait-changed`.
 These cases use the actual public R09 action entry, enrolled issuer, canonical
@@ -307,6 +319,42 @@ qualify imported work, R3, real PostgreSQL, genuine actors or an installed archi
 three required canonical-store cases. Successful fixtures may clean their owned
 scratch data; `--retain-always` keeps it for a scoped evidence review.
 
+## Interrupted independent audit owner recovery
+
+`node tools/perf/verify-native-interrupted-audit-fixtures.mjs` checks the
+reservation boundary, settled predecessors, changed selection or product,
+unexpected output and an altered isolated review copy. The retained audit
+deadline cases reject a different phase, generation, response count, actor,
+output, policy or selection. They exercise the narrower evidence predicate
+separately from the shared SQL writer. Windows also exercises
+live and exited identities and the process inventory. Other systems report
+that observation as SKIP. Run the SQL owner recovery fixture below for the
+shared writer and the retained verification fixtures for the continuation.
+These checks do not establish real audit execution or a complete installed run.
+
+## Initial Native scope failure owner recovery
+
+`node tools/perf/verify-native-startup-scope-recovery-fixtures.mjs` uses the
+existing common host with controlled worker output, no Native client or model,
+and actual SQLite db-only canonical/owner ports. It reproduces the missing
+checkpoint before any assignment; refuses an active original parent, changed
+subject, absent exact action and changed product; interrupts after disposition
+intent; then recovers and replays the same owner-retirement receipt in a cold
+process. Original instance, failed journal, dispatch and unknown accounting are
+byte-identical. The receipt grants neither resume nor renewal. Live PostgreSQL
+retirement, cross-version continuation and complete STANDARD remain separate
+qualification. Local fixture runs exclude caller Git environment overrides.
+
+## Supervised Native worker project identity
+
+`node tools/perf/verify-agentic-process-execution-fixtures.mjs --worker-persistence-only`
+checks that the trusted worker retains explicit project/workspace identity and
+project root while model/review environments exclude them. The PostgreSQL case
+uses the actual artifact command and a separate Node process with a controlled
+SQL transport: it writes and reads a canonical fixture artifact, then refuses a
+foreign project or workspace. It does not qualify a real PostgreSQL server,
+Native client, historical failure recovery or the complete STANDARD journey.
+
 ## Native epoch fixture clock sampling
 
 Initial-entry and continuation fixtures build each fresh authorization from one
@@ -386,6 +434,12 @@ The mixed SQL db-only host verifies that the full bound schema reaches `turn/sta
 and its prompt hash matches retained provenance. The prework counterexample
 accepts code punctuation in the transport schema but refuses it in a safe-prose
 field of the complete schema, naming the field without echoing its value.
+The same selector checks source-bound R05 evidence pairs at the actual
+controlled turn boundary. Malformed digests, foreign names, crossed pairs and
+changed context refuse; duplicate references still fail the host semantic
+check. The hosted composition requires the supplied evidence, while historical
+objective-only bindings keep their reader. Refused producer bytes remain
+unchanged and no retry is started.
 These checks make no genuine Native call and do not establish the cause of
 an earlier live rejection whose answer was not retained.
 
@@ -2413,7 +2467,14 @@ the accepted planning-origin ID through plan selection, readiness, call return
 and execution-source selection; owned continuation does not alias plan adoption.
 The nine-response and seventeen-response scenarios retain their original
 allowances. Operation/event counts reflect the current phase selector and call
-boundaries; these counts authenticate no human, Native producer or effect. Task-loop occurrences, skipped promotion, non-retained closure,
+boundaries. These counts authenticate no human, Native producer or effect.
+The simulation step limit accounts for repeated tasks in each cycle and for
+additional diagnoses. With two tasks per cycle the corrective scenario reaches
+the pre-merge observation, reproduces its history and refuses the 19 required
+responses against the original allowance of 17 before any write.
+A blocked, deferred, rejected, failed or cancelled closure decision stops
+inside the published closure review call with the five responses already used.
+Task-loop occurrences, skipped promotion, non-retained closure,
 admission refusal, native failure and human non-success are checked separately;
 the catalog's activity count is not a consumption estimate. THINKING and EXPLORING each
 plan one read-only native analysis. Mode decisions and deterministic preflight/
@@ -5575,9 +5636,11 @@ distributed calls require separate evidence.
 
 `node tools/perf/verify-standard-composed-preflight-fixtures.mjs --final-verification`
 uses the common reducer and call-data resolver with the distributed assets.
-The current positive route plans 74 operations and 9 response slots, with 178 events.
-The current correction route through the pre-merge wait plans 137 operations and
-17 response slots, with 333 events. Both routes check entry and return of
+The positive route plans 78 operations and 9 response slots, with 202 events.
+The correction route through the pre-merge wait plans 137 operations and
+17 response slots, with 351 events. Both routes check the initial entry,
+cycle entry, work phase and session completion selectors and the single
+automatic integration of the ordinary branch. Both check entry and return of
 the shared review-capture call with empty parameters and no result witnesses.
 The suite also checks the per-iteration input IDs, the scoped evaluation ID,
 the empty return, exact replay, and a blocked evaluation that cannot return.
@@ -5689,10 +5752,10 @@ separation between checkpoint and completed cycle-close skill. The real Git port
 suite also covers trusted terminal scope, literal paths, tracked executable mode,
 oversized or foreign files. The default session scope remains three files.
 
-`node tools/perf/verify-standard-cycle-close-record-fixtures.mjs --mode=files --outcome=retain --final-hook --terminal-checkpoint`
+`node tools/perf/verify-standard-cycle-close-record-fixtures.mjs --mode=db-only --choice=retain --final-hook --terminal-checkpoint`
 executes the actual application checkpoint/reload between the canonical writer
-and final hook. Also run `--mode=dual --outcome=drop` and
-`--mode=db-only --outcome=no_go` with the same two finalization flags for storage
+and final hook. Also run `--mode=dual --choice=drop` and
+`--mode=db-only --choice=no_go` with the same two finalization flags for storage
 intent. These are component proofs with fixture human/audit/R05 preparation.
 `--terminal-checkpoint-fault=grant_after_git` exercises a real confirmed commit
 followed by denied authorization: expect unknown, empty facts and owner retained.
@@ -5964,16 +6027,27 @@ and cleanup must both succeed. This is a port-only proof: no standard-model
 binding, canonical lifecycle decision, PR transport, native provider or installed
 archive is exercised. See ADR-0025 for its authority boundary.
 
+Run `node tools/perf/verify-standard-retained-session-delivery-fixtures.mjs`
+to check both delivery contracts, including rejection of a v2 human wait
+relabeled as a v4 automatic integration. On an isolated pilot, compare the
+authenticated original instance and the current delivery review, then verify
+that the old journal is unchanged. A changed product, unanswered decision,
+unsettled allocation, in-flight integration or changed HEAD must prevent
+admission. The synthetic contract test alone cannot establish that result.
+
 For the separate standard integration components, run:
 
 - `node tools/perf/verify-standard-session-branch-integration-human-fixtures.mjs`
 - `node tools/perf/verify-standard-session-branch-integration-authority-fixtures.mjs`
 - `node tools/perf/verify-standard-session-branch-integration-port-fixtures.mjs`
 
-The first uses actual canonical inbox stores in files/dual/DB-only with a fixture
+The first uses canonical inbox stores with a fixture
 human verifier. `--contract-only` covers pure contracts without claiming those
-stores. The authority fixture reads actual canonical files and physical event
-bytes but injects accepted-journal and R07 capabilities. The application fixture
+stores. The authority fixture reads canonical SQLite rows and physical event
+bytes and injects accepted-journal and R07 capabilities. It verifies that an
+inherited retention uses the recorded terminal reader, including changed
+questions, foreign sessions, changed writer output and stale cycle documents.
+The application fixture
 performs the real Git transaction with injected accepted human/closure sources;
 it checks immutable product/documents/index, cold application, refusal and
 post-effect grant loss retaining an unknown owner. Output-contract positives and
@@ -6018,6 +6092,16 @@ No source/static/component proof qualifies the full standard workflow, native
 provider or exact installed archive.
 
 #### R07 report, finite checkpoint and actual final hook — candidate
+
+`verify-standard-accepted-session-checkpoint-fixtures.mjs` checks the original
+signed start and the accepted, not-yet-dispatched final-hook boundary. Re-signed
+foreign identities, changed configuration, altered signatures, unknown effects,
+duplicate/missing acceptance, mismatched writer/checkpoint and later intents
+refuse. It runs with the short agentic-kernel fixtures. These controlled checks
+do not qualify PostgreSQL, a real Native actor or a full installed run. The v2
+historical reader additionally authenticates its pinned original validation
+recovery, all accepted journals, Human capture, Native checkpoint and canonical
+postimages before entry. V1 recovery behavior remains separate.
 
 The candidate now also registers `session_close_record`,
 `session_close_checkpoint` and `session_close_finalize` in the same partial IR.
@@ -8375,13 +8459,30 @@ and current grant, exactly one real Git commit, unchanged original capsule and
 Native allocations, and exact replay/SIM. Source/provider/H/Native doubles remain
 identified; this component does not prove installed or genuine-actor behavior.
 
+## Validation evidence admission
+
+The existing `verify-standard-entry-selection-fixtures.mjs` gate also exercises
+Windows profile layout through the public entry. A protected evidence root is
+accepted without changing the request. Missing protection, an old root, a
+sibling prefix, another drive, relative paths and traversal outside that root
+refuse before authority/provider construction or checkout creation. Case and
+separator variants of the same Windows path remain supported. The same gate
+retains the validator launch-path conflict checks. These are controlled layout
+and public-entry fixtures, not an ACL attestation or a Windows sandbox launch.
+
 ## Historical validation launch recovery
 
 For the bounded Windows startup recovery, run
 `node tools/perf/verify-codex-sandbox-validation-fixtures.mjs` and
 `node tools/perf/verify-standard-validation-recovery-fixtures.mjs`. The first
-recognizes only reviewed pre-command logon failure and refuses twelve contradictory
-witnesses. The second uses controlled persistence/process ports to exercise exact
+recognizes the exact reviewed pre-command logon error 267 and setup-helper
+cancellation 1223. Cancellation additionally requires complete v2 stderr and
+refuses missing, altered or truncated diagnostics, child/membership output and
+contradictory Job, request, binary and incarnation evidence. Reconstruction covers
+the first check of a seven-check plan with an unchanged full launcher hash;
+later checks, changed launchers, unmatched requests and plans outside the profile
+bounds refuse. These are offline evidence checks, not a Windows setup launch.
+The second uses controlled persistence/process ports to exercise exact
 preview, signed evidence, active-owner refusal, subject drift, completed replay
 and nine interruption boundaries, retaining prior attempts and one retirement.
 It is included in the existing agent-run-lifecycle gate.
@@ -8394,6 +8495,14 @@ semantics. It uses fixture history and cannot prove historical Windows launch
 evidence, real Native work or PostgreSQL execution. Public pilot preview, actual
 reconciliation, compatible workflow continuation, installed archive and P0 retain
 separate verdicts. Never count `reconciled_not_started` as a passing product test.
+
+The reviewed external source is Codex commit
+[`0d9c7cbf`](https://github.com/openai/codex/blob/0d9c7cbfa6cf1489f55a8a9542b75ddd2c061807/codex-rs/windows-sandbox-rs/src/setup.rs):
+`run_setup_exe_payload` returns the exact cancellation before elevated setup can
+complete. Only already-reviewed client binaries are eligible. Recovery still
+authenticates the original host journals, request, product and owner, and checks
+fresh runner absence. It creates a separate disposition without renewing Human
+decisions, changing the original UNKNOWN or making Windows setup available.
 
 For the bounded continuation after launch recovery, run
 `node tools/perf/verify-standard-retained-validation-fixtures.mjs`. It checks the
@@ -8447,6 +8556,14 @@ reader separately against retained evidence and negative source/binding cases,
 then exercise the frozen public source and installed entry. Keep original
 blocked receipts and Native accounting unchanged. Reaching human closure review
 does not establish closure, delivery or full P0.
+
+Use `node tools/perf/verify-standard-cycle-closure-review-fixtures.mjs` to
+check the in-process owner assertion during a fresh audit read. A foreign
+owner must still fail. The retained closure suite also checks the exact
+sequence ending in an accepted retention and one effect-free refusal of
+the close writer. Changed decisions, other failures, ambiguous effects and
+extra attempts must fail. Verify the historical reader, physical validation
+evidence and canonical transition separately on an isolated pilot.
 
 Run `node tools/perf/verify-standard-retained-session-closure-fixtures.mjs` for
 the closed retained-session contracts, provider revision fence and published

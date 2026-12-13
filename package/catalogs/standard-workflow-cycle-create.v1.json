@@ -1,7 +1,7 @@
 {
   "contract_version": "standard-cycle-create-catalog.v1",
   "component_id": "aidn-standard-cycle-create",
-  "revision": 543,
+  "revision": 550,
   "scope": {
     "kind": "new_cycle_scaffold_component",
     "complete_standard_workflow": false,
@@ -29,9 +29,9 @@
   },
   "model": {
     "path": "package/catalogs/process-models/aidn-standard-cycle-create.v1.json",
-    "sha256": "178907791ecfc23b2991088abc255395121729f024691e88d7da3915e5ee142b",
+    "sha256": "2d7f69b40c309f2df8a87c1642b5fb5b25755edf04f5f73610a7daa0bc9eb3c7",
     "model_id": "aidn-standard-cycle-create",
-    "revision": 543
+    "revision": 550
   },
   "specification": {
     "path": "docs/SPEC.md",
@@ -58,7 +58,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "2b1175dcbe121a8d2c60a20ae22b824bd6de6b94baf93f58b1d971ea9b828470"
+        "implementation_sha256": "9cc1e2c5fa2572c8ddf4765a4ebd9e1a0372a96dfb808b19e71ea9a533a8d452"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -84,7 +84,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "2b1175dcbe121a8d2c60a20ae22b824bd6de6b94baf93f58b1d971ea9b828470"
+        "implementation_sha256": "9cc1e2c5fa2572c8ddf4765a4ebd9e1a0372a96dfb808b19e71ea9a533a8d452"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -110,7 +110,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "2b1175dcbe121a8d2c60a20ae22b824bd6de6b94baf93f58b1d971ea9b828470"
+        "implementation_sha256": "9cc1e2c5fa2572c8ddf4765a4ebd9e1a0372a96dfb808b19e71ea9a533a8d452"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",
@@ -136,7 +136,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "2b1175dcbe121a8d2c60a20ae22b824bd6de6b94baf93f58b1d971ea9b828470"
+        "implementation_sha256": "9cc1e2c5fa2572c8ddf4765a4ebd9e1a0372a96dfb808b19e71ea9a533a8d452"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-branch-cycle-audit/SKILL.md",
@@ -163,7 +163,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "2b1175dcbe121a8d2c60a20ae22b824bd6de6b94baf93f58b1d971ea9b828470"
+        "implementation_sha256": "9cc1e2c5fa2572c8ddf4765a4ebd9e1a0372a96dfb808b19e71ea9a533a8d452"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-context-reload/SKILL.md",
@@ -191,7 +191,7 @@
           "EXPLORING",
           "COMMITTING"
         ],
-        "implementation_sha256": "2b1175dcbe121a8d2c60a20ae22b824bd6de6b94baf93f58b1d971ea9b828470"
+        "implementation_sha256": "9cc1e2c5fa2572c8ddf4765a4ebd9e1a0372a96dfb808b19e71ea9a533a8d452"
       },
       "skill_source": {
         "path": "scaffold/codex/aidn-cycle-create/SKILL.md",

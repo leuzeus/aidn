@@ -371,7 +371,8 @@ export function createProjectAgenticProcessExecution(configuration, { rpcFactory
             const diagnostic = await processAuthority.prepareActivityOutput({ contractRef: outputContract, productSha256: artifact,
               ...((isStandardCycleWorkContract(outputContract) || [DRIFT_REPORT_CONTRACT, MODE_WORK_CONTRACT, CYCLE_AUDIT_CONTRACT, PR_TRIAGE_CONTRACT, CYCLE_PREWORK_CONTRACT].includes(outputContract)) ? { instance, occurrenceId: frame.occurrence_id, productSnapshot: snapshot } : {}) });
             input.output_contract = outputContract; input.output_context_sha256 = diagnostic.context_sha256;
-            input.output_bindings = nativeActivityOutputBindings(outputContract, diagnostic.context);
+            input.output_bindings = nativeActivityOutputBindings(outputContract, diagnostic.context,
+              outputContract === DRIFT_REPORT_CONTRACT ? diagnostic.evidence_refs ?? null : undefined);
             input.developer_instructions += "\n\n" + nativeActivityOutputInstructions(outputContract);
             // Per-turn input also reaches a compatible, reused Native thread.
             // Bind the actual prompt before retaining its provenance hash.

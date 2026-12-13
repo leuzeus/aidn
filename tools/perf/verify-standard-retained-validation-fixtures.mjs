@@ -11,6 +11,7 @@ import { createAgenticProcessExecutionHost } from "../../src/application/runtime
 import { createAgenticProcess, advanceAgenticProcess, inspectAgenticProcess } from "../../src/core/workflow/agentic-process.mjs";
 import { agenticPolicyPins } from "../../src/core/workflow/agentic-process-model.mjs";
 import { processFrameNode } from "../../src/core/workflow/process-call-model.mjs";
+import { resolveProcessCallData } from '../../src/core/workflow/process-call-data.mjs';
 import { standardWorkflowOperationBindings } from "../../src/application/runtime/standard-workflow-operations.mjs";
 import { validateJsonSchemaDefinition } from "../../src/core/contracts/json-schema-validator.mjs";
 let count = 0;
@@ -81,19 +82,28 @@ await check("retained model route reaches validation without mode, planning or i
     parameters: { entry_point: entry, session: { session_id: "S001", session_branch: "S001-fixture", objective: "Fixture" }, cycle: { cycle_id: "C001", cycle_type: "feature", title: "fixture", objective: "Fixture" } } });
   const sequence = ["workflow_entry_select", "cycle_retained_validation_admit", "cycle_work_phase_select", "cycle_task_select", "cycle_retained_task_work_observe", "cycle_validation_execute"];
   const entryFacts = selectStandardEntry({ entry_point: entry, session: { session_id: "S001" } }, ownedResumeSourceContractFixture().source.output, continuation).facts;
+  const records = new Map();
   for (const [index, binding] of sequence.entries()) {
+    for (let calls = 0;; calls++) {
+      const cursor = inspectAgenticProcess(instance), frame = cursor.occurrences.find(row => row.status === 'WAITING' && ['call_entry', 'call_return'].includes(row.wait_reason));
+      if (!frame) break;
+      assert(calls < 8); const returning = frame.wait_reason === 'call_return';
+      instance = advanceAgenticProcess(instance, { event_id: 'call-' + instance.events.length, kind: returning ? 'call_return' : 'call_enter', occurrence_id: frame.occurrence_id,
+        ...resolveProcessCallData({ instance, cursor, occurrenceId: frame.occurrence_id, returning, readOperation: id => records.get(id) }) });
+    }
     const cursor = inspectAgenticProcess(instance), occurrence = cursor.occurrences.find(row => row.occurrence_id === cursor.ready[0]), node = processFrameNode(instance.model, occurrence);
     assert.equal(node.kind, "operation"); assert.equal(node.binding_ref, binding);
     if (binding === "cycle_validation_execute") break;
     const intent = { contract_version: "process-operation-intent.v1", operation_id: "synthetic-" + index, binding_ref: binding,
-      binding_sha256: H(bindings.get(binding)), input_sha256: digest, preconditions_sha256: digest, authorization_sha256: null,
+      binding_sha256: H(bindings.get(binding)), input_sha256: H({}), preconditions_sha256: digest, authorization_sha256: null,
       authority_id: "synthetic", scope_id: instance.scope_id, instance_id: instance.instance_id, instance_sha256: instance.instance_sha256,
       model_sha256: instance.model_sha256, occurrence_id: occurrence.occurrence_id, instance_revision: instance.revision };
     instance = advanceAgenticProcess(instance, { event_id: "intent-" + index, kind: "operation_intent", occurrence_id: occurrence.occurrence_id, intent });
     const facts = index === 0 ? entryFacts : index === 2 ? { cycle_work_retained_validation: true, cycle_work_retained_verification: false, cycle_work_tasks_pending: false, cycle_work_product_ready: false } : {};
-    instance = advanceAgenticProcess(instance, { event_id: "result-" + index, kind: "operation_result", occurrence_id: occurrence.occurrence_id,
-      receipt: { contract_version: "process-operation-receipt.v1", receipt_id: "synthetic-result-" + index, operation_id: intent.operation_id,
-        intent_sha256: H(intent), authority_id: "synthetic", outcome: "completed", effect_status: "no_effect", output_sha256: digest, facts, evidence_refs: [{ ref: "fixture:synthetic", sha256: digest }] } });
+    const output = { facts, observations: index === 2 ? { implementation_operation_id: 'synthetic-1' } : {} }, receipt = { contract_version: "process-operation-receipt.v1", receipt_id: "synthetic-result-" + index, operation_id: intent.operation_id,
+      intent_sha256: H(intent), authority_id: "synthetic", outcome: "completed", effect_status: "no_effect", output_sha256: H(output), facts, evidence_refs: [{ ref: "fixture:synthetic", sha256: H(output) }] };
+    records.set(intent.operation_id, { operation_id: intent.operation_id, intent, phase: 'receipted', preview: { input: {} }, results: [{ output, receipt }] });
+    instance = advanceAgenticProcess(instance, { event_id: "result-" + index, kind: "operation_result", occurrence_id: occurrence.occurrence_id, receipt });
   }
   assert.equal(instance.events.some(row => row.kind === "assign" || row.kind === "result"), false);
 });

@@ -361,14 +361,25 @@ finalization; `--verify` retains its read-only verification behavior.
     below Native denied roots; a conflicting layout returns
     `STANDARD_VALIDATION_NATIVE_READ_CONFLICT` without starting a workflow or
     repairing permissions. This check does not qualify the validator.
-    A `standard-native-owner-recovery.v1` configuration selects only historical
-    retirement of a closed read-only R05 actor whose answer was rejected.
+    Its `evidence_root` must also be covered by an explicit
+    `execution.native.protected_roots` entry; otherwise
+    `STANDARD_VALIDATION_EVIDENCE_UNPROTECTED` refuses before host/provider
+    construction or Native allocation. This declaration check does not attest
+    ACLs, repair Windows setup or reconcile an existing UNKNOWN. Historical
+    recovery still requires its original protected witnesses and exact subject.
+    A `standard-native-owner-recovery.v1` configuration selects historical
+    retirement of a closed read-only R05 actor whose answer was rejected, or
+    the initial scope-lookup failure before any Native assignment. The latter
+    requires one signed failed allocation, an unchanged initial instance and
+    product, a pending read-only R05, returned dispatch, signed tree closure
+    and a terminated original parent.
     It names the SQL target, instance/hash, dispatch/generation and pinned
     resolved `original_configuration`. Preview authenticates the original
-    source, unchanged product, checkpoint delta, closure and terminated creator
+    source, unchanged product, checkpoint delta or initial-failure witness,
+    closure and terminated creator
     and returns `standard-native-owner-recovery-action.v1` without writes.
     Apply requires the saved `--action-file`, `--execute` and exact
-    `--expect-plan`. Its existing owner receipt preserves the failed assignment
+    `--expect-plan`. Its existing owner receipt preserves the failed Native history
     and grants no accounting reconciliation, business completion, resumption
     or Native renewal. FILES, other actors/failures and changed evidence refuse.
     A `standard-session-close-recovery.v1` configuration names `target_root`,
@@ -390,7 +401,12 @@ finalization; `--verify` retains its read-only verification behavior.
     the exact abandoned local owner. No authorization/action/decision/control
     file can substitute evidence in this route. It recognizes only the reviewed
     client failure before sandbox command startup, with the outer Job closed
-    and fresh complete child-runner observations. Other cases refuse.
+    and fresh complete child-runner observations. Supported failures are the
+    exact reviewed logon error 267 and setup-helper cancellation 1223. The latter
+    also requires complete, untruncated v2 stderr evidence. Only the first check
+    of a plan with at most 64 checks and a ten-minute maximum can be reconstructed;
+    its exact request and complete launcher hashes must match the sole retained
+    boundary operation. Later checks and other failures refuse.
     The original UNKNOWN receipt and instance remain unchanged. The result
     reports `reconciled_not_started`, never a passing validation or resumed
     workflow. A completed replay returns its retained result without writing;

@@ -56,11 +56,13 @@ export function createStandardNativeOwnerDisposition({ targetRoot, stateMode, ar
     if (post) { signer.verify(post.inventory); signer.verify(post.assessment); assertNativePostAssignmentAssessment(post.assessment, post.inventory); }
     const observed = post ? { inventory: post.inventory, assessment: post.assessment.base_assessment } : assess(instanceId, input), a = observed.assessment;
     signer.verify(observed.inventory); signer.verify(a);
-    const readOnly = profile === 'no_assignment' && (observed.readOnlyStorageStop ?? observed.readOnlyRejectedAnswer);
+    const interrupted = profile === 'no_assignment' && observed.interruptedAudit;
+    const readOnly = profile === 'no_assignment' && (interrupted ?? observed.auditDeadline ?? observed.readOnlyStorageStop ?? observed.readOnlyRejectedAnswer ?? observed.startupScopeFailure);
     if (readOnly && (readOnly.instance_sha256 !== a.instance_sha256 || readOnly.journal_sha256 !== a.journal_sha256
       || readOnly.dispatch_id !== a.dispatch_id || readOnly.dispatch_sha256 !== a.dispatch_sha256))
       fail('NATIVE_OWNER_DISPOSITION_SUBJECT_CHANGED');
-    if (a.allocation_phase !== 'failed' || !readOnly && a.return_binding !== 'matched'
+    if (a.allocation_phase !== (interrupted ? 'reserved' : 'failed') || !readOnly && a.return_binding !== 'matched'
+      || interrupted && (a.checkpoint !== null || a.return_binding !== 'not_proven' || a.assignment_status !== 'unknown' || a.native_accounting_known)
       || profile === 'no_assignment' && !readOnly && a.assignment_status !== 'no_assignment'
       || profile === 'admitted_post_assignment' && !nativePostAssignmentCanReconcileResources(post.assessment))
       fail('NATIVE_OWNER_DISPOSITION_UNPROVEN_EFFECTS');
@@ -75,6 +77,9 @@ export function createStandardNativeOwnerDisposition({ targetRoot, stateMode, ar
       subject_sha256: H({ assessment: stableAssessment(a), inventory: material(observed.inventory, dispatch.dispatch_id),
         ...(observed.readOnlyStorageStop ? { read_only_storage_stop: observed.readOnlyStorageStop } : {}),
         ...(observed.readOnlyRejectedAnswer ? { read_only_rejected_answer: observed.readOnlyRejectedAnswer } : {}),
+        ...(observed.startupScopeFailure ? { startup_scope_failure: observed.startupScopeFailure } : {}),
+        ...(interrupted ? { interrupted_audit: interrupted } : {}),
+        ...(observed.auditDeadline ? { retained_audit_deadline: observed.auditDeadline } : {}),
         ...(post ? { post_assignment: stablePostAssessment(post.assessment) } : {}) }) };
   }
   function assertSubject(plan, observed) {

@@ -14,11 +14,13 @@ import { readAgentRunFile } from './agent-run-configuration-service.mjs';
 import { createStandardWorkflowArtifacts } from './standard-workflow-artifacts.mjs';
 import { createRetainedSessionClosureSource } from './standard-retained-session-closure-source.mjs';
 import { readSessionCloseObjectiveCompletion } from './session-close-objective-completion.mjs';
+import { createAcceptedSessionCheckpointSource } from './standard-accepted-session-checkpoint-source.mjs';
 
 const require = (ok, code = 'STANDARD_RETAINED_SESSION_CHECKPOINT_SOURCE_CHANGED') => { if (!ok) throw Object.assign(Error(code), { code }); };
 // A completed checkpoint-only disposition admits a new technical continuation.
 // It neither alters the old instance nor turns its UNKNOWN into a close receipt.
 export function createRetainedSessionCheckpointSource({ configuration, environment, createAuthority }) {
+  let accepted;
   const artifacts = createStandardWorkflowArtifacts({ targetRoot: configuration.target_root, env: environment });
   const options = { targetRoot: artifacts.root, stateMode: artifacts.describe().state_mode, env: environment };
   const instances = createAgenticProcessStore(options), journals = createProcessOperationJournalStore(options), dispatches = createProcessDispatchRecordStore(options);
@@ -104,5 +106,11 @@ export function createRetainedSessionCheckpointSource({ configuration, environme
     return { proof, recorded, source, historical, instance: before.instance, records: before.records,
       checkpoint: { record: checkpoint, output: checkpoint.results[0].output }, finalization: { record: final, output: final.results[0].output } };
   }
-  return Object.freeze({ inspect: (entry, options) => read(entry, options, true), readRecorded: (entry, options) => read(entry, options) });
+  const selected = (entry, options, fresh) => {
+    assertRetainedSessionCheckpointEntry(entry);
+    if (entry.version !== 2) return read(entry, options, fresh);
+    accepted ??= createAcceptedSessionCheckpointSource({ configuration, environment, createAuthority });
+    return accepted[fresh ? 'inspect' : 'readRecorded'](entry, options);
+  };
+  return Object.freeze({ inspect: (entry, options) => selected(entry, options, true), readRecorded: (entry, options) => selected(entry, options, false) });
 }

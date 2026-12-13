@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import { fingerprintAgentExecutionValue as fingerprint } from "../../core/agents/agent-execution-contracts.mjs";
 import { getCodexSandboxValidationLaunchSupport } from "./codex-sandbox-validation-boundary.mjs";
+import { assertCodexValidationDiagnostics } from "./codex-validation-diagnostics.mjs";
 
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const emptyHash = hash(Buffer.alloc(0));
 const logon267 = Buffer.from("windows sandbox failed: CreateProcessWithLogonW failed: 267\n");
 const logon267Hash = hash(logon267);
+const setup1223 = Buffer.from("windows sandbox failed: orchestrator_helper_launch_canceled: ShellExecuteExW failed to launch setup helper: 1223\n");
+const setup1223Hash = hash(setup1223);
 const sourceCommit = "0d9c7cbfa6cf1489f55a8a9542b75ddd2c061807";
 
 // Derived evidence only. The caller must authenticate the operation, the exact
@@ -14,6 +17,9 @@ const sourceCommit = "0d9c7cbfa6cf1489f55a8a9542b75ddd2c061807";
 // The reviewed debug_sandbox.rs prints this error before forwarding a session;
 // runner_client.rs returns it when CreateProcessWithLogonW fails, before sending
 // the command. Trampoline/check output cannot replace these startup observations.
+// The same reviewed source's setup.rs returns error 1223 before elevated setup
+// can complete. Accept that exact error only with complete v2 stderr evidence;
+// its wording alone does not establish process closure or authorize recovery.
 export function observeCodexValidationStartupFailure({ configuration, operation }) {
   if (!configuration?.client || !configuration?.controller || !operation?.intent || !operation?.terminal
     || configuration.platform !== "win32" || !/^[a-f0-9]{64}$/.test(operation.request_sha256 ?? "")
@@ -23,6 +29,16 @@ export function observeCodexValidationStartupFailure({ configuration, operation 
   const reviewed = support.reviewed_client;
   const terminal = operation?.terminal, controller = terminal?.controller;
   const runner = controller?.runner, proof = controller?.termination_proof;
+  const setupCanceled = controller?.hashes?.stderr_sha256 === setup1223Hash;
+  const expectedStderr = setupCanceled ? setup1223 : logon267;
+  const expectedStderrHash = setupCanceled ? setup1223Hash : logon267Hash;
+  if (setupCanceled) {
+    if (terminal?.contract_version !== "codex-validation-terminal.v2") return null;
+    try { assertCodexValidationDiagnostics(terminal.diagnostics, controller); } catch { return null; }
+    const diagnostics = terminal.diagnostics;
+    if (diagnostics.protocol_failure !== "SANDBOX_STOP_UNCONFIRMED" || diagnostics.stderr.truncated
+      || diagnostics.stderr.observed_bytes !== setup1223.length || diagnostics.stderr.tail_utf8 !== setup1223.toString("utf8")) return null;
+  }
   if (!reviewed || reviewed.source_commit !== sourceCommit || !terminal || !controller || !runner || !proof
     || operation.configuration_sha256 !== fingerprint(configuration) || operation.intent.configuration_sha256 !== operation.configuration_sha256
     || terminal.configuration_sha256 !== operation.configuration_sha256 || operation.intent_sha256 !== fingerprint(operation.intent)
@@ -33,7 +49,7 @@ export function observeCodexValidationStartupFailure({ configuration, operation 
     || terminal.membership !== null || terminal.child !== null || terminal.termination_state !== "unknown"
     || controller.outcome !== "failed" || controller.reason_code !== "PROCESS_FAILED" || controller.exit_code !== 1 || controller.signal !== null
     || controller.bytes?.stdout !== 0 || controller.hashes?.stdout_sha256 !== emptyHash
-    || controller.bytes?.stderr !== logon267.length || controller.hashes?.stderr_sha256 !== logon267Hash
+    || controller.bytes?.stderr !== expectedStderr.length || controller.hashes?.stderr_sha256 !== expectedStderrHash
     || controller.termination_state !== "confirmed" || proof.method !== "windows-job-object" || proof.active_processes !== 0
     || runner.runner_id !== operation.invocation_id || proof.runner_id !== operation.invocation_id
     || runner.job_name !== operation.intent?.parent_job_name || proof.job_name !== runner.job_name
@@ -54,7 +70,7 @@ export function observeCodexValidationStartupFailure({ configuration, operation 
     launch_sha256: operation.intent.launch_sha256,
     reviewed_client_sha256: reviewed.executable_sha256,
     reviewed_source_commit: sourceCommit,
-    stderr_sha256: logon267Hash,
+    stderr_sha256: expectedStderrHash,
     sandbox_command_status: "not_started",
     outer_job_status: "closed",
     canonical_effect_reconciled: false,

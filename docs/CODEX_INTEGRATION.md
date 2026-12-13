@@ -349,6 +349,11 @@ aidn bootstrap --target . --revoke --write --expect-plan PLAN_ID --json
 
 These actions use `codex-integration` scope; combining them with `--scope installation` is rejected. Repair, resume and rollback cannot implicitly restore authorization after revocation. Project authorization is independent of native Codex project/hook approval. See [ADR-0012](ADR/ADR-0012-project-activation-and-namespaced-skills.md).
 
+When a first installation stops before publishing its planned authorization,
+installation rollback omits that unpublished activation claim from its receipt.
+A fresh installation can then be prepared normally. Already published
+authorization, including revocation, remains unchanged by this asset rollback.
+
 ### Historical global-skill disabling for local clients
 
 The following legacy action is not `aidn project migrate` and must not be used

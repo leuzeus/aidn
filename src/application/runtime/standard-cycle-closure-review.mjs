@@ -10,10 +10,10 @@ const fail = code => { throw Object.assign(new Error(code), { code }); };
 // No caller-authored JSON can substitute for that capability.
 export function createStandardCycleClosureReview({ readAudit }) {
   if (typeof readAudit !== "function") fail("STANDARD_CLOSURE_AUDIT_AUTHORITY_REQUIRED");
-  async function inspect(instance, input, operationId) {
+  async function inspect(instance, input, operationId, options) {
     if (!input || checkShadowJson(input) || Object.keys(input).join(",") !== "audit_operation_id" || !/^op_[a-f0-9]{40}$/.test(input.audit_operation_id ?? "")
       || !/^op_[a-f0-9]{40}$/.test(operationId ?? "")) fail("STANDARD_CLOSURE_INPUT_INVALID");
-    const verified = await readAudit(instance, input), { native, current, record, output } = verified;
+    const verified = await readAudit(instance, input, options), { native, current, record, output } = verified;
     const report = native.authenticated.report, context = native.context;
     if (record.operation_id !== input.audit_operation_id || record.intent.binding_ref !== "cycle_audit_evaluate"
       || record.intent.instance_id !== instance.instance_id || record.intent.scope_id !== instance.scope_id
@@ -31,13 +31,13 @@ export function createStandardCycleClosureReview({ readAudit }) {
       || Buffer.byteLength(JSON.stringify(plan)) > 65536) fail("STANDARD_CLOSURE_REVIEW_LIMIT");
     return { prepared: { can_apply: true, plan, plan_sha256: shadowHash(plan) }, verified };
   }
-  async function readFresh(instance, plan) {
+  async function readFresh(instance, plan, options) {
     if (checkShadowJson(plan) || validateJsonSchema(plan, planSchema, "$", { contractKind: "workflow-definition" }).length) fail("STANDARD_CLOSURE_REVIEW_INVALID");
-    const fresh = await inspect(instance, { audit_operation_id: plan.audit_operation_id }, plan.review_operation_id);
+    const fresh = await inspect(instance, { audit_operation_id: plan.audit_operation_id }, plan.review_operation_id, options);
     if (fresh.prepared.plan_sha256 !== shadowHash(plan)) fail("STANDARD_CLOSURE_REVIEW_STALE");
     return fresh.verified;
   }
-  return Object.freeze({ prepare: async (...args) => (await inspect(...args)).prepared, readFresh,
+  return Object.freeze({ prepare: async (instance, input, id) => (await inspect(instance, input, id)).prepared, readFresh,
     async assertFresh(instance, plan) { await readFresh(instance, plan); },
   });
 }

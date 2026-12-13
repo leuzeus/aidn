@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { fingerprintAgentExecutionValue as H } from "../../src/core/agents/agent-execution-contracts.mjs";
 import { observeCodexValidationStartupFailure } from "../../src/adapters/runtime/codex-validation-startup-failure.mjs";
+import { createCodexValidationStderr } from "../../src/adapters/runtime/codex-validation-diagnostics.mjs";
+import { buildCodexSandboxValidationInvocation } from "../../src/adapters/runtime/codex-sandbox-validation-boundary.mjs";
+import { reconstructStandardValidationLaunch } from "../../src/application/runtime/standard-validation-launch-recovery.mjs";
+import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
 
 export async function verifyCodexValidationStartupRecovery({ check, fixture }) {
   const hash = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -40,5 +44,67 @@ export async function verifyCodexValidationStartupRecovery({ check, fixture }) {
   };
   await check("startup recovery refuses twelve contradictory witnesses", () => {
     for (const [name, mutate] of Object.entries(mutations)) { const value = subject(); mutate(value); assert.equal(observeCodexValidationStartupFailure(value), null, name); }
+  });
+  function canceledSetup() {
+    const value = subject(), terminal = value.operation.terminal, controller = terminal.controller;
+    const stderr = Buffer.from("windows sandbox failed: orchestrator_helper_launch_canceled: ShellExecuteExW failed to launch setup helper: 1223\n");
+    controller.bytes.stderr = stderr.length; controller.hashes.stderr_sha256 = hash(stderr);
+    const observer = createCodexValidationStderr(); observer.consume(stderr);
+    terminal.contract_version = "codex-validation-terminal.v2";
+    terminal.diagnostics = { protocol_failure: "SANDBOX_STOP_UNCONFIRMED", stderr: observer.snapshot(controller) };
+    return value;
+  }
+  await check("reviewed canceled setup derives non-start evidence without reconciling UNKNOWN", () => {
+    const value = canceledSetup(), original = structuredClone(value);
+    const result = observeCodexValidationStartupFailure(value);
+    assert.equal(result.sandbox_command_status, "not_started"); assert.equal(result.outer_job_status, "closed");
+    assert.equal(result.stderr_sha256, value.operation.terminal.controller.hashes.stderr_sha256);
+    assert.equal(result.canonical_effect_reconciled, false); assert.deepEqual(value, original);
+  });
+  await check("canceled setup refuses contradictory process and incomplete stderr evidence", () => {
+    const changed = {
+      ...mutations,
+      "old terminal without captured stderr": x => { delete x.operation.terminal.contract_version; },
+      "missing diagnostics": x => { delete x.operation.terminal.diagnostics; },
+      "different protocol failure": x => { x.operation.terminal.diagnostics.protocol_failure = null; },
+      "different observed bytes": x => { x.operation.terminal.diagnostics.stderr.observed_bytes--; },
+      "truncated diagnostics": x => { x.operation.terminal.diagnostics.stderr.truncated = true; },
+      "different stderr text": x => { x.operation.terminal.diagnostics.stderr.tail_utf8 = "other"; },
+      "different stderr bytes": x => { x.operation.terminal.diagnostics.stderr.tail_base64 = Buffer.from("other").toString("base64"); },
+    };
+    for (const [name, mutate] of Object.entries(changed)) {
+      const value = canceledSetup(); mutate(value); assert.equal(observeCodexValidationStartupFailure(value), null, name);
+    }
+  });
+  function launch({ count = 7, duration = 300000, index = 0 } = {}) {
+    const { config: configuration, request } = fixture(), profile = { environment: request.environment };
+    const checks = Array.from({ length: count }, (_, i) => ({ test_ref: "TEST-" + String(i + 1).padStart(3, "0"),
+      snapshot_path: "_aidn_checks/check-" + (i + 1) + ".mjs", args: [] }));
+    const plan = { checks, limits: { max_duration_ms: duration, max_output_bytes: 65536 }, snapshot_path: request.cwd };
+    const record = { preview: { prepared: { plan, plan_sha256: "d".repeat(64) } } };
+    const check = checks[index] ?? { test_ref: "invalid", snapshot_path: "_aidn_checks/invalid.mjs", args: [] };
+    const invocation = { invocation_id: "validation:" + shadowHash({ plan: record.preview.prepared.plan_sha256, id: check.test_ref }).slice(0, 40),
+      boundary_id: configuration.boundary_id, validation_id: check.test_ref, executable: configuration.runner.executable,
+      executable_sha256: configuration.runner.sha256, argv: [check.snapshot_path, ...check.args], cwd: plan.snapshot_path,
+      environment_sha256: shadowHash(profile.environment), max_duration_ms: Math.max(1, duration - 3), max_output_bytes: plan.limits.max_output_bytes };
+    const request_sha256 = shadowHash(invocation);
+    const operation = { invocation_id: invocation.invocation_id, request_sha256,
+      intent: { launch_sha256: H(buildCodexSandboxValidationInvocation(configuration, { ...invocation, request_sha256, environment: profile.environment })) } };
+    return { record, operation, configuration, profile, invocation };
+  }
+  const reconstruct = value => reconstructStandardValidationLaunch(value.record, value.operation, value.configuration, value.profile);
+  await check("first check of a seven-check plan retains exact request and complete launcher hashes", () => {
+    const value = launch(), before = structuredClone(value);
+    assert.deepEqual(reconstruct(value), value.invocation); assert.deepEqual(value, before);
+    assert.deepEqual(reconstruct(launch({ count: 1, duration: 120000 })), launch({ count: 1, duration: 120000 }).invocation);
+  });
+  await check("launch reconstruction refuses later checks, changed launchers and unbounded plans", () => {
+    assert.throws(() => reconstruct(launch({ index: 1 })), { code: "STANDARD_VALIDATION_RECOVERY_REQUEST_UNPROVEN" });
+    const changed = launch(); changed.operation.intent.launch_sha256 = "f".repeat(64);
+    assert.throws(() => reconstruct(changed), { code: "STANDARD_VALIDATION_RECOVERY_LAUNCH_CHANGED" });
+    const request = launch({ duration: 5 }); request.operation.request_sha256 = "f".repeat(64);
+    assert.throws(() => reconstruct(request), { code: "STANDARD_VALIDATION_RECOVERY_REQUEST_UNPROVEN" });
+    for (const options of [{ count: 0 }, { count: 65 }, { duration: 600001 }])
+      assert.throws(() => reconstruct(launch(options)), { code: "STANDARD_VALIDATION_RECOVERY_UNSUPPORTED_PLAN" });
   });
 }

@@ -61,7 +61,8 @@ test("owned OPEN entry audits the current plan without creation or replacement",
   assert.equal(result.proof_class, "synthetic-fixture-only"); assert.equal(result.product_qualification, "NOT_ESTABLISHED");
   assert.equal(result.responses_required, 2); assert.equal(result.original_max_responses, 6);
   assert.deepEqual(result.native_occurrences.map(row => row.node_id), ["startup_drift_report", "plan"]);
-  for (const id of ["cycle_entry_observe", "owned_entry", "owned_resume", "prework_select", "plan_evaluate", "plan_select", "readiness", "implementation_enter", "phase_select"]) assert.ok(result.operations.includes(id));
+  for (const id of ["cycle_entry_observe", "owned_entry", "owned_planning_select", "owned_resume", "prework_select", "plan_evaluate", "plan_select", "readiness", "implementation_enter", "phase_select"]) assert.ok(result.operations.includes(id));
+  assert.ok(result.operations.indexOf("owned_planning_select") < result.operations.indexOf("owned_resume"));
   for (const id of ["cycle_admit", "cycle_initialize", "plan_record"]) assert.equal(result.operations.includes(id), false);
   assert.ok(result.operations.indexOf("cycle_refresh_before") < result.operations.indexOf("cycle_entry_observe"));
   assert.equal(result.operations.includes("session_git_checkpoint"), false);
@@ -85,7 +86,7 @@ test("setup uses pinned call data and deterministic/H operations without another
   assert.deepEqual(transitions.map(row => row.kind), ["call_enter", "call_return"]);
   assert.deepEqual(transitions[0].resolution.input, { session_id: "S001", session_branch: "S001-standard", objective: "Synthetic fixture budget planning" });
   assert.deepEqual(transitions[1].resolution.input, {});
-  assert.deepEqual(result.operations.slice(0, 6), ["context_reload", "session_admit", "session_initialize", "mode_decision", "session_mode_apply", "session_admit"]);
+  assert.deepEqual(result.operations.slice(0, 7), ["entry_select", "context_reload", "session_admit", "session_initialize", "mode_decision", "session_mode_apply", "session_admit"]);
   assert.equal(result.responses_required, scenario.max_responses);
   const deferred = plan({ interruption: { node_id: "mode_decision", outcome: "deferred" }, max_responses: 1 });
   assert.deepEqual(deferred.call_transitions.map(row => [row.node_id, row.kind]), [["session_setup", "call_enter"]]);
@@ -185,6 +186,13 @@ test("requested fresh diagnosis repeats Native with a new evaluation before one 
   assert.ok(!unresolved.operations.includes("cycle_checkpoint"));
   assert.ok(!unresolved.operations.includes("cycle_drift_decide"));
 });
+function verifyOrdinarySelectors(result) {
+  const selectors = ["entry_select", "cycle_entry_observe", "cycle_entry", "phase_select", "work_phase_select",
+    "session_completion_select", "session_branch_integrate"];
+  assert.deepEqual(result.operations.filter(id => selectors.includes(id)), selectors);
+  assert.ok(!result.operations.includes("session_branch_integration_decide"));
+}
+
 function verifyReviewCall(result, prefix) {
   const captureSites = prefix === "correction" ? ["session_pr_review_capture", "correction_pr_review_capture"] : ["session_pr_review_capture"];
   const captures = result.call_transitions.filter(row => captureSites.includes(row.node_id));
@@ -213,11 +221,10 @@ test("positive path selects nine native turns; its cold prefix keeps the same cu
   assert.equal(result.cold_resume_checkpoints.length, 1); assert.equal(result.cold_resume_checkpoints[0].responses, 5);
   assert.equal(result.responses_required - result.cold_resume_checkpoints[0].responses, 4);
   assert.equal(result.planned_status, "WAITING"); assert.equal(result.replay_exact, true);
-  assert.equal(result.operations.length, 76); assert.equal(result.event_count, 186);
+  assert.equal(result.operations.length, 78); assert.equal(result.event_count, 202);
   verifyFreshCalls(result);
   verifyPlanningOrigin(result, "cycle_plan_record");
-  assert.equal(result.operations.filter(id => id === "cycle_entry_observe").length, 1);
-  assert.equal(result.operations.filter(id => id === "cycle_entry").length, 1);
+  verifyOrdinarySelectors(result);
   verifyFinalVerificationCalls(result, ["final_verification"]);
   verifyReviewCall(result, "session");
   assert.equal(result.write_authorization, false); assert.equal(result.product_qualification, "NOT_ESTABLISHED");
@@ -233,7 +240,7 @@ test("correction prefix stops at a real undecided human occurrence without inven
 });
 test("insufficient original allowance is refused before the long driver creates any fixture", () => {
   const child = spawnSync(process.execPath, [fileURLToPath(new URL("./verify-agentic-process-execution-fixtures.mjs", import.meta.url)),
-    "--standard-composed-mode=files", "--standard-composed-stop=pr_effects_pending", "--standard-composed-max-responses=8", "--standard-composed-preflight-only"],
+    "--standard-composed-mode=db-only", "--standard-composed-stop=pr_effects_pending", "--standard-composed-max-responses=8", "--standard-composed-preflight-only"],
   { encoding: "utf8", windowsHide: true, timeout: 300000 });
   assert.equal(child.status, 1, child.stdout + child.stderr);
   assert.match(child.stderr, /STANDARD_FIXTURE_RESPONSE_BUDGET_INSUFFICIENT/);
@@ -253,11 +260,10 @@ test('v3 plans both cycles through the same published model, new closure, redeli
   const correction = JSON.parse(fs.readFileSync(new URL('../../tests/fixtures/standard-workflow/composed-correction.v3.json', import.meta.url)));
   const result = preflightStandardComposedFixture({ model, scenario: correction, stop: "pr_effects_pending" });
   assert.equal(result.responses_required, 17); assert.equal(result.planned_status, 'WAITING');
-  assert.equal(result.operations.length, 135); assert.equal(result.event_count, 333);
+  assert.equal(result.operations.length, 137); assert.equal(result.event_count, 351);
   verifyFreshCalls(result);
   verifyPlanningOrigin(result, "cycle_plan_record");
-  assert.equal(result.operations.filter(id => id === "cycle_entry_observe").length, 1);
-  assert.equal(result.operations.filter(id => id === "cycle_entry").length, 1);
+  verifyOrdinarySelectors(result);
   const correctiveDrift = result.call_transitions.filter(row => row.node_id === "correction_cycle_drift_finalize");
   assert.deepEqual(correctiveDrift.map(row => row.kind), ["call_enter", "call_return"]);
   const evaluation = correctiveDrift[0].resolution.input.evaluation_operation_id;
@@ -295,6 +301,9 @@ test("correction retains its original budget refusal and interruption choices", 
   assert.throws(() => preflightStandardComposedFixture({ model, scenario: { ...correction, task_iterations: 2 }, stop: "pr_effects_pending" }), error => {
     assert.equal(error.code, "STANDARD_FIXTURE_RESPONSE_BUDGET_INSUFFICIENT");
     assert.equal(error.preflight.original_max_responses, 17); assert.equal(error.preflight.responses_required, 19);
+    assert.equal(error.preflight.operations.at(-1), "correction_pr_premerge_observe");
+    assert.equal(error.preflight.replay_exact, true);
+    assert.equal(error.preflight.write_authorization, false);
     assert.equal(error.preflight.native_occurrences.filter(row => row.node_id === "implement").length, 2);
     assert.equal(error.preflight.native_occurrences.filter(row => row.node_id === "correction_implement").length, 2); return true;
   });
@@ -318,8 +327,10 @@ test("an interrupted final evaluation retains its entry without returning or ent
   assert.deepEqual(result.call_transitions.map(row => [row.node_id, row.kind]),
     [["session_setup", "call_enter"], ["session_setup", "call_return"],
       ["fresh_entry", "call_enter"], ["fresh_entry", "call_return"],
-      ["fresh_checkpoint", "call_enter"], ["fresh_checkpoint", "call_return"], ["work_prepare", "call_enter"],
-      ["work_prepare", "call_return"], ["final_verification", "call_enter"]]);
+      ["fresh_checkpoint", "call_enter"], ["fresh_checkpoint", "call_return"],
+      ["ordinary_work_preparation", "call_enter"], ["work_prepare", "call_enter"],
+      ["work_prepare", "call_return"], ["ordinary_work_preparation", "call_return"],
+      ["final_verification", "call_enter"]]);
   assert.deepEqual(result.verification_inputs.map(row => row.node_id), ["final_validation"]);
   assert.ok(!result.operations.includes("verification_enter"));
 }, true);
@@ -369,6 +380,8 @@ for (const mode of ["THINKING", "EXPLORING"]) {
 for (const outcome of ["blocked", "deferred", "rejected", "failed", "cancelled"]) test(outcome + " never becomes a positive closure", () => {
   const result = plan({ interruption: { node_id: "closure_decide", outcome }, max_responses: 5 });
   assert.equal(result.responses_required, 5); assert.equal(result.interrupted, true);
+  assert.deepEqual(result.call_transitions.filter(row => row.node_id === "closure_review").map(row => row.kind), ["call_enter"]);
+  assert.equal(result.replay_exact, true); assert.equal(result.write_authorization, false);
   assert.equal(result.planned_status, ["blocked", "deferred"].includes(outcome) ? "WAITING" : outcome === "cancelled" ? "CANCELLED" : "FAILED");
 });
 test("negative cycle admission selects just startup and no planning/implementation", () => {
@@ -393,7 +406,7 @@ test("a new Node refuses a cold scenario or ceiling reset before creating its fi
       const file = path.join(control, "resume.json");
       fs.writeFileSync(file, JSON.stringify({ scenario, authorization: { max_responses: 9 }, ...change }));
       const child = spawnSync(process.execPath, [fileURLToPath(new URL("./verify-agentic-process-execution-fixtures.mjs", import.meta.url)),
-        "--standard-composed-mode=files", "--standard-composed-stop=pr_effects_pending", "--standard-composed-resume=" + file,
+        "--standard-composed-mode=db-only", "--standard-composed-stop=pr_effects_pending", "--standard-composed-resume=" + file,
         "--standard-composed-preflight-only"], { encoding: "utf8", windowsHide: true, timeout: 30000 });
       assert.equal(child.status, 1); assert.equal(child.stdout, ""); assert.match(child.stderr, /Cold resume must preserve/);
     }

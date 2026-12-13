@@ -22,6 +22,7 @@ import { retainedSessionClosureContinuation } from '../../core/workflow/standard
 import { readSessionDeliveryPostimages } from './session-delivery-postimages.mjs';
 import { admitSessionDeliveryMetadata } from './session-delivery-metadata-admission.mjs';
 import { createPendingSessionIntegrationSource } from './standard-pending-session-integration-source.mjs';
+import { readAutomaticDeliveryHistory } from './standard-retained-automatic-delivery.mjs';
 
 const require = (ok, code = 'STANDARD_RETAINED_SESSION_DELIVERY_SOURCE_CHANGED') => { if (!ok) throw Object.assign(Error(code), { code }); };
 // Continue one accepted close after a retained-checkpoint recovery. No historical
@@ -43,11 +44,12 @@ export function createRetainedSessionDeliverySource({ configuration, environment
       const relative = path.relative(root, file); return !relative || !path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep);
     })), 'STANDARD_RETAINED_SESSION_DELIVERY_EVIDENCE_UNPROTECTED');
     const instance = instances.read(execution.instance_id).record;
-    require(instance?.initial_parameters?.entry_point?.kind === (entry.version === 2 ? 'retained_session_closure' : 'retained_session_checkpoint'));
+    const origin = entry.version === 4 ? 'retained_closure' : entry.version === 2 ? 'retained_session_closure' : 'retained_session_checkpoint';
+    require(instance?.initial_parameters?.entry_point?.kind === origin);
     const host = createStandardHostAuthority({ configuration: execution, environment }, { useProvider: false }), signer = createOperationJournalSigner(host.readKey);
     const intents = instance.events.filter(row => row.kind === 'operation_intent');
     const records = intents.map(row => journals.read(row.intent.operation_id).record);
-    const boundary = entry.version === 2 ? assertCompletedSessionDeliveryBoundary(entry, instance, records) : null;
+    const boundary = [2, 4].includes(entry.version) ? assertCompletedSessionDeliveryBoundary(entry, instance, records) : null;
     if (!boundary) require(H(records.map(row => row?.intent.binding_ref)) === H(['workflow_entry_select', 'session_close_finalize']), 'STANDARD_RETAINED_SESSION_DELIVERY_BOUNDARY_CHANGED');
     for (const [i, row] of records.entries()) {
       require(row?.phase === 'receipted' && row.results.length === 1); signer.verify(row); signer.verify(row.preview);
@@ -58,12 +60,12 @@ export function createRetainedSessionDeliverySource({ configuration, environment
         && result.receipt.output_sha256 === H(result.output) && result.receipt.effect_status === result.output.effect_status
         && instance.events.some(event => event.kind === 'operation_result' && H(event.receipt) === H(result.receipt)));
     }
-    const finalizer = records[boundary ? 3 : 1], output = finalizer.results[0].output, plan = finalizer.preview.prepared.plan;
+    const finalizer = boundary ? records.at(-3) : records[1], output = finalizer.results[0].output, plan = finalizer.preview.prepared.plan;
     require(records[0].results[0].output.effect_status === 'no_effect' && finalizer.operation_id === entry.finalization_operation_id
       && plan.operation_id === finalizer.operation_id && output.effect_status === 'confirmed' && output.facts.session_close_completed === true);
     const native = natives.read(nativeJournalId(instance)).record;
-    require(native === null, 'STANDARD_RETAINED_SESSION_DELIVERY_NATIVE_BOUNDARY_CHANGED');
-    return { execution, instance, records, finalizer, output, plan, native, boundary,
+    require(entry.version === 4 ? native !== null : native === null, 'STANDARD_RETAINED_SESSION_DELIVERY_NATIVE_BOUNDARY_CHANGED');
+    return { execution, instance, records, finalizer, output, plan, native, boundary, signer, host,
       pins: { configuration: H(execution), instance: H(instance), records: H(records), native: H(native) } };
   }
   function observe(before) {
@@ -91,14 +93,18 @@ export function createRetainedSessionDeliverySource({ configuration, environment
     for (const row of postimages) require(artifacts.read(row.path, { required: true }).sha256 === row.sha256 && artifacts.metadataHash(row.path) === row.metadata_sha256);
     return { postimages, metadata_basis, events_sha256: events.sha256, backend_sha256: H(artifacts.describe()) };
   }
-  async function readCompletedCheckpoint(before, options) {
-    const historical = await createRetainedSessionClosureSource({ configuration: before.execution, environment, createAuthority })
-      .readRecorded(before.instance.initial_parameters.entry_point, options);
-    const writer = before.records[1], checkpoint = before.records[2], review = historical.question.review;
+  async function readCompletedCheckpoint(before, { signal, readValidation }) {
+    const automatic = before.boundary.version === 4;
+    const historical = automatic
+      ? await readAutomaticDeliveryHistory(before, { createAuthority, environment, storeOptions: options, signal, readValidation })
+      : await createRetainedSessionClosureSource({ configuration: before.execution, environment, createAuthority })
+        .readRecorded(before.instance.initial_parameters.entry_point, { signal });
+    const writer = before.records.at(-5), checkpoint = before.records.at(-4), review = historical.question.review;
     const recorded = { recorded: { record: writer, output: writer.results[0].output }, plan: writer.preview.prepared.plan,
       question: historical.question, decision: historical.decision, historical };
-    require(H(before.records[0].results[0].output.observations.continuation) === H(retainedSessionClosureContinuation(historical.proof))
-      && recorded.plan.input.decision_operation_id === historical.record.operation_id
+    // v4 authenticates the retained entry and its continuation in readAutomaticDeliveryHistory.
+    if (!automatic) require(H(before.records[0].results[0].output.observations.continuation) === H(retainedSessionClosureContinuation(historical.proof)));
+    require(recorded.plan.input.decision_operation_id === historical.record.operation_id
       && recorded.plan.decision_material_sha256 === H({ question: historical.question, decision: historical.decision })
       && recorded.recorded.output.facts.session_close_report_recorded === true
       && recorded.recorded.output.observations.decision_operation_id === historical.record.operation_id
@@ -114,21 +120,22 @@ export function createRetainedSessionDeliverySource({ configuration, environment
     require(before.plan.input.record_operation_id === writer.operation_id && before.plan.input.checkpoint_operation_id === checkpoint.operation_id
       && H({ ...source, objective_completion: final.preview.prepared.plan.objective_alignment ?? null }) === before.plan.source_sha256
       && (checkpoint.results[0].output.observations.git?.commit_sha ?? checkpoint.results[0].output.observations.git?.head) === before.plan.head
-      && H(before.records[5].results[0].output) === H(historical.records[1].results[0].output));
+      && H(before.records.at(-1).results[0].output) === H(historical.completedClose ?? historical.records[1].results[0].output));
     return { proof: before.boundary, recorded, source, historical, instance: before.instance, records: before.records,
+      ...(automatic ? { cycleHistory: historical.cycleHistory } : {}),
       checkpoint: { record: checkpoint, output: checkpoint.results[0].output }, finalization: { record: final, output: final.results[0].output } };
   }
-  async function read(entry, { signal } = {}, fresh = false) {
+  async function read(entry, { signal, readValidation } = {}, fresh = false) {
     require(!signal?.aborted, 'STANDARD_RETAINED_SESSION_DELIVERY_CANCELLED');
     const before = capture(entry), initial = observe(before);
-    const checkpoint = before.boundary ? await readCompletedCheckpoint(before, { signal }) : await createRetainedSessionCheckpointSource({ configuration: before.execution, environment, createAuthority })
+    const checkpoint = before.boundary ? await readCompletedCheckpoint(before, { signal, readValidation }) : await createRetainedSessionCheckpointSource({ configuration: before.execution, environment, createAuthority })
       .readRecorded(before.instance.initial_parameters.entry_point, { signal });
     if (!before.boundary) require(H(before.records[0].results[0].output.observations.continuation) === H(retainedSessionCheckpointContinuation(checkpoint.proof))
       && H({ ...checkpoint.source, objective_completion: checkpoint.finalization.record.preview.prepared.plan.objective_alignment }) === before.plan.source_sha256
       && before.plan.input.record_operation_id === checkpoint.proof.record_operation_id && before.plan.input.checkpoint_operation_id === checkpoint.proof.checkpoint_operation_id);
     let deliveryHead = before.plan.head;
     if (before.boundary) {
-      const delivery = before.records[4], output = delivery.results[0].output;
+      const delivery = before.records.at(-2), output = delivery.results[0].output;
       const material = { finalization_operation_id: entry.finalization_operation_id, session_id: before.plan.session_id,
         session_path: before.plan.session_path, branch: before.plan.branch, parent_head: before.plan.head,
         material_sha256: H({ finalization: before.output, checkpoint: checkpoint.checkpoint.output }), postimages: initial.postimages };

@@ -6,7 +6,7 @@ import './verify-standard-retained-session-checkpoint-fixtures.mjs';
 import assert from 'node:assert/strict';
 import './verify-standard-retained-session-closure-fixtures.mjs';
 import fs from 'node:fs';
-import { assertRetainedClosureEntry, assertRetainedClosureProof, retainedClosureContinuation, assertRetainedClosureTerminalMaterial } from '../../src/core/workflow/standard-retained-closure.mjs';
+import { assertRetainedClosureEntry, assertRetainedClosureProof, refusedClosureAudit, retainedClosureContinuation, assertRetainedClosureTerminalMaterial } from '../../src/core/workflow/standard-retained-closure.mjs';
 import { standardEntryPoint, selectStandardEntry } from '../../src/core/workflow/standard-workflow-entry-selection.mjs';
 import { assertStandardOperationInput, assertStandardOperationOutput } from '../../src/core/workflow/standard-operation-contracts.mjs';
 import { createStandardOperationProvider } from '../../src/application/runtime/standard-operation-provider.mjs';
@@ -31,6 +31,42 @@ const parameters = { entry_point: entry, session: { session_id: 'S001', session_
   cycle: { cycle_id: 'C001', cycle_type: 'feature', title: 'fixture', objective: 'Fixture' } };
 const admission = ownedResumeSourceContractFixture('VERIFYING').source.output;
 let checks = 0; const check = async (name, run) => { await run(); checks++; console.log('PASS ' + name); };
+function blockedClose() {
+  const instance = { instance_id: 'origin', initial_parameters: { entry_point: { kind: 'retained_verification' } }, events: [] };
+  const records = new Map();
+  for (const binding of ['workflow_entry_select', 'cycle_retained_verification_admit', 'cycle_work_phase_select',
+    'cycle_audit_select', 'cycle_audit_evaluate', 'cycle_closure_decision', 'cycle_close_record']) {
+    const close = binding === 'cycle_close_record', choice = binding === 'cycle_closure_decision';
+    const id = choice ? decisionId : binding;
+    const intent = { instance_id: instance.instance_id, operation_id: id, binding_ref: binding };
+    const output = { observations: close ? { reason_code: 'STANDARD_RETAINED_VERIFICATION_SOURCE_CHANGED' } : choice ? { choice: 'retain' } : {} };
+    const receipt = { operation_id: id, outcome: close ? 'blocked' : 'completed', effect_status: 'no_effect', output_sha256: H(output) };
+    const plan = close ? { input: { decision_operation_id: decisionId }, target_state: 'DONE' } : { audit_operation_id: 'cycle_audit_evaluate' };
+    records.set(id, { intent, operation_id: id, phase: 'receipted', results: [{ receipt, output }], preview: { prepared: { plan } } });
+    instance.events.push({ kind: 'operation_intent', intent }, { kind: 'operation_result', receipt });
+  }
+  return { instance, records, writer: records.get('cycle_close_record'), decision: records.get(decisionId) };
+}
+await check('one accepted retain followed by the exact effect-free refusal selects the original evaluation', () => {
+  const { instance, records } = blockedClose();
+  assert.equal(refusedClosureAudit(instance, records, decisionId), records.get('cycle_audit_evaluate'));
+});
+for (const [name, mutate] of [
+  ['foreign source', x => x.instance.initial_parameters.entry_point.kind = 'session'],
+  ['missing acceptance', x => x.instance.events.splice(-3, 1)],
+  ['additional writer', x => x.instance.events.push(x.instance.events.at(-2))],
+  ['another decision', x => x.writer.preview.prepared.plan.input.decision_operation_id = entryId],
+  ['another audit', x => x.decision.preview.prepared.plan.audit_operation_id = entryId],
+  ['abandoned result', x => x.decision.results[0].output.observations.choice = 'drop'],
+  ['different refusal', x => x.writer.results[0].output.observations.reason_code = 'STANDARD_CYCLE_CLOSE_SOURCE_STALE'],
+  ['unknown effect', x => x.writer.results[0].receipt.effect_status = 'unknown'],
+  ['confirmed effect', x => x.writer.results[0].receipt.effect_status = 'confirmed'],
+  ['second receipt', x => x.writer.results.push(x.writer.results[0])],
+]) await check(name + ' cannot recover the previous decision', () => {
+  const x = blockedClose(); mutate(x);
+  for (const row of x.records.values()) row.results[0].receipt.output_sha256 = H(row.results[0].output);
+  assert.throws(() => refusedClosureAudit(x.instance, x.records, decisionId), { code: 'STANDARD_RETAINED_CLOSURE_BOUNDARY_CHANGED' });
+});
 await check('closed retained decision proof preserves the old question and current cycle identity', () => {
   assertRetainedClosureEntry(entry); assertRetainedClosureProof(proof); assert.equal(standardEntryPoint(parameters), 'retained_closure');
   const output = selectStandardEntry(parameters, admission, retainedClosureContinuation(proof)); assertStandardOperationOutput(output);

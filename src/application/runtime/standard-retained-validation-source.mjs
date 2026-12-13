@@ -11,6 +11,7 @@ import { shadowHash as H } from "../../core/workflow/shadow-json.mjs";
 import { readAgentRunFile } from "./agent-run-configuration-service.mjs";
 import { readAgenticProductSnapshot } from "./agentic-process-execution-composition.mjs";
 import { createStandardWorkflowArtifacts } from "./standard-workflow-artifacts.mjs";
+import { readAcceptedSessionStart } from './standard-accepted-session-start.mjs';
 
 const fail = code => { throw Object.assign(Error(code), { code }); };
 const require = (value, code = "STANDARD_RETAINED_VALIDATION_SOURCE_CHANGED") => { if (!value) fail(code); };
@@ -60,6 +61,13 @@ export function createRetainedValidationSource({ configuration, environment, cre
   }
   return Object.freeze({
     capture,
+    readSessionStart(entry, sessionId) {
+      const before = capture(entry), signer = createOperationJournalSigner(before.readKey);
+      const started = readAcceptedSessionStart({ instance: before.source, configuration: before.execution, sessionId,
+        readRecord: id => journals.read(id).record, signer });
+      require(H(capture(entry).pins) === H(before.pins));
+      return started;
+    },
     async inspect(entry) {
       const before = capture(entry), { source, execution, validation, readKey } = before;
       const readProductSnapshot = () => readAgenticProductSnapshot(execution.product_root, execution.product_files);
