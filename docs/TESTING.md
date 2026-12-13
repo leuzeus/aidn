@@ -2815,7 +2815,7 @@ archive, Native/Human/provider qualification or complete STANDARD workflow.
 
 For a fresh Git recovery producer, the fixture-only selector
 `--standard-composed-checkpoint-recovery-prefix` requires the correction scenario,
-FILES or DUAL, `--standard-composed-stop=session_pr_correction_decide` and
+DUAL, `--standard-composed-stop=session_pr_correction_decide` and
 `--retain-always`. It follows the actual common host to the ready corrective Git
 checkpoint, then retains `standard-git-checkpoint-prefix.json` before dispatch.
 The packet contains the exact signed preview, authenticated earlier-operation
@@ -2825,7 +2825,7 @@ This is prefix preparation only: it executes neither the checkpoint nor crash
 recovery and supplies no genuine Native, human, provider or installed evidence.
 
 `verify-standard-git-checkpoint-crash-recovery-fixtures.mjs` consumes a fresh
-actual prefix for each `--mode=files|dual` and
+actual prefix for each `--mode=dual` and
 `--cut=effect_returned|receipted|accepted` selection. Its owned producer pauses
 after the real Git commit, before the signed return, after the receipt, or after
 acceptance as selected. The default checkpoint-worker bound remains 120000 ms.
@@ -2841,13 +2841,18 @@ reconciliation with two contenders. A failed attempt retains its fresh arena;
 the selector does not qualify the public recovery entry or genuine actors.
 Before creating that prefix, `--wiring-only` (also run by the full selection)
 checks `dispatch_reserved` and `effect_returned` on the published model's actual
-read-only context operation. The adapter is attached to the real operation host
+first read-only operation, `workflow_entry_select`. It checks the resolved
+session entry and the prepared no-effect selection before dispatch. The adapter
+is attached to the real operation host
 under the same common instance; the mixed host does not forward that adapter.
 The check authenticates the running/null-output capsule and zero results. It
 does not execute or qualify the Git checkpoint, and adds no runtime adapter.
 
-The experimental `--public-entry-service` selection is restricted to FILES and
-supports `effect_returned`, `receipted` and `accepted`. Each selection requests its own actual correction prefix with
+The experimental `--public-entry-service` selection requires `--mode=dual`.
+It needs a projected Git witness. A db-only checkpoint has no such witness.
+It supports `dispatch_reserved`, `effect_returned`, `receipted` and `accepted`.
+The first cut requires the public service. Each selection requests its own
+actual correction prefix with
 `--standard-composed-public-checkpoint-prefix`, preserving its standard host
 authority/configuration, signed fixture humans and identified provider transport.
 While the original producer is active, its real public preview must remain a
@@ -6380,7 +6385,7 @@ is descriptive, separate from native and full-workflow performance.
 
 The explicit composed-driver option
 `--standard-composed-checkpoint-owner-ack-loss` requires the correction scenario,
-component-complete stop and files or dual mode. It loses the acknowledgement
+component-complete stop and dual mode. It loses the acknowledgement
 after the real local-owner unlink, allowing the real dispatcher to retain an
 unknown result. The cold helper then checks authenticated history, competing
 observations, a single appended result, exact old-receipt acceptance and exact
@@ -8429,14 +8434,14 @@ or installed-archive qualification; they do not close full A6.
 
 ## Reserved corrective checkpoint observation
 
-The existing `verify-standard-pr-correction-checkpoint-fixtures.mjs --mode=files`
+The existing `verify-standard-pr-correction-checkpoint-fixtures.mjs --mode=dual`
 command also interrupts a real producer inside the production dispatch wrapper
 at `dispatch_reserved`. Its live reservation refuses observation; after actual
 kernel termination the fixed reader authenticates the unchanged v2 reservation
 and the checkpoint port can emit only `blocked/no_effect`, without completion
 facts or a Git commit. The tests reject current grant revocation, changed
 provider/context and a running capsule whose callback has already been invoked.
-The DUAL and DB-only selections run the reserved-observation case as well.
+DB-only also runs the reserved-observation case. DUAL covers the running callback.
 
 The producer retains one absolute 120000 ms worker bound. No aggregate case or
 manifest deadline is added. Source/operator authority is doubled; reservation
@@ -8450,7 +8455,7 @@ PASS. The ordered mandatory command manifest remains unchanged.
 
 
 The actual public before-effect Git recovery case is selected by
-`verify-standard-git-checkpoint-crash-recovery-fixtures.mjs --mode=files --cut=dispatch_reserved --checkpoint-worker-bound-ms=300000 --public-entry-service`.
+`verify-standard-git-checkpoint-crash-recovery-fixtures.mjs --mode=dual --cut=dispatch_reserved --checkpoint-worker-bound-ms=300000 --public-entry-service`.
 This case was originally appended as command 385. It remains the last command
 after the nine duplicated isolated invocations were retired.
 Two actual public controllers must retain one accepted blocked/no-effect result

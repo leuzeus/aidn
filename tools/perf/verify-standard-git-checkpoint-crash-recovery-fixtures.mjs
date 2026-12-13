@@ -19,10 +19,10 @@ const cut = process.argv.find(arg => arg.startsWith('--cut='))?.slice(6) ?? 'eff
 const mode = process.argv.find(arg => arg.startsWith('--mode='))?.slice(7) ?? 'dual';
 const workerBoundMs = Number(process.argv.find(arg => arg.startsWith('--checkpoint-worker-bound-ms='))?.split('=')[1] ?? 120000);
 const publicEntryService = process.argv.includes('--public-entry-service');
-assert(!publicEntryService || mode === 'files', 'PUBLIC_GIT_ENTRY_FIXTURE_SCOPE_INVALID');
+// This recovery needs a Git witness from projected documents. DB-only has none.
+assert(mode === 'dual', publicEntryService ? 'PUBLIC_GIT_ENTRY_FIXTURE_SCOPE_INVALID' : 'GIT_RECOVERY_MODE_INVALID');
 assert(['dispatch_reserved', 'effect_returned', 'receipted', 'accepted'].includes(cut), 'GIT_RECOVERY_CUT_INVALID');
-assert(cut !== 'dispatch_reserved' || publicEntryService && mode === 'files', 'BEFORE_EFFECT_PUBLIC_FILES_REQUIRED');
-assert(["dual"].includes(mode), 'GIT_RECOVERY_MODE_INVALID');
+assert(cut !== 'dispatch_reserved' || publicEntryService, 'BEFORE_EFFECT_PUBLIC_ENTRY_REQUIRED');
 assert([120000, 300000].includes(workerBoundMs), 'GIT_CHECKPOINT_WORKER_BOUND_INVALID');
 const wiring = await verifyCommonGitCheckpointBoundaryWiring();
 console.error(JSON.stringify(wiring));
@@ -72,6 +72,7 @@ try {
   });
   assert.equal(observeLocalProcessOwner(message.identity), 'active');
   bound = openCommonGitCheckpointPrefix(packet);
+  assert.equal(bound.artifacts.describe().state_mode, mode, 'GIT_RECOVERY_PREFIX_MODE_CHANGED');
   original = bound.host.readOperation(message.operation_id);
   bound.signer.verify(original);
   assert.equal(H(original), message.journal_sha256);

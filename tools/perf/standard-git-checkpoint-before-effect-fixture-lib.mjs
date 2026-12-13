@@ -98,7 +98,7 @@ export async function verifyPublicCheckpointBeforeEffectBoundary({ packet, bound
   for (const row of iterateAgenticProcessSimulation({ ...initial, events: stable.record.events })) { last = row; rows++; }
   assert.equal(rows, stable.record.events.length + 1); assert.equal(last.instance_sha256, stable.record.instance_sha256);
   assert.deepEqual(last.cursor, stable.cursor);
-  return { status: 'PASS_PUBLIC_BEFORE_EFFECT_GIT_CRASH_RECOVERY_COMPONENT', mode: 'files', cut: 'dispatch_reserved',
+  return { status: 'PASS_PUBLIC_BEFORE_EFFECT_GIT_CRASH_RECOVERY_COMPONENT', mode: bound.artifacts.describe().state_mode, cut: 'dispatch_reserved',
     base: evidenceRoot, root, retained_prefix: prefixFile, original_operation_id: operationId, successor_operation_id: nextId,
     public_controller_processes: 2, original_blocked_result_accepted_once: true, pre_dispatch_Git_unchanged: true,
     fresh_ordinary_intent_and_grant: true, actual_Git_commit_count_delta: 1, actual_git: actual,
