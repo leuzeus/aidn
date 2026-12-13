@@ -101,7 +101,12 @@ export function preflightStandardComposedFixture({ model, scenario, stop = "comp
     if (input) syntheticWitnesses.set(intent.operation_id, { phase: "receipted", intent, preview: { input }, results: [{ receipt, output }] });
     emit({ kind: "operation_result", occurrence_id: frame.occurrence_id, receipt });
   }
-  for (let step = 0; step < 200; step++) {
+  // Keep the finite guard for one pass. Each extra task visits select,
+  // implement, evaluate, validate, validation and advance in each cycle.
+  // Each additional diagnosis visits report, evaluate, select and decide.
+  const extraTaskPasses = (scenario.task_iterations - 1) * (fullCorrection ? 2 : 1);
+  const stepLimit = 200 + 6 * extraTaskPasses + 4 * diagnosisRequests;
+  for (let step = 0; step < stepLimit; step++) {
     const cursor = inspectAgenticProcess(state);
     if (["COMPLETED", "FAILED", "CANCELLED"].includes(cursor.status)) break;
     const call = model.model_id === "aidn-standard" && cursor.occurrences.find(frame => frame.status === "WAITING"

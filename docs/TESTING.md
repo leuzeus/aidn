@@ -2456,7 +2456,12 @@ the accepted planning-origin ID through plan selection, readiness, call return
 and execution-source selection; owned continuation does not alias plan adoption.
 The nine-response and seventeen-response scenarios retain their original
 allowances. Operation/event counts reflect the current phase selector and call
-boundaries; these counts authenticate no human, Native producer or effect. Task-loop occurrences, skipped promotion, non-retained closure,
+boundaries. These counts authenticate no human, Native producer or effect.
+The simulation step limit accounts for repeated tasks in each cycle and for
+additional diagnoses. With two tasks per cycle the corrective scenario reaches
+the pre-merge observation, reproduces its history and refuses the 19 required
+responses against the original allowance of 17 before any write.
+Task-loop occurrences, skipped promotion, non-retained closure,
 admission refusal, native failure and human non-success are checked separately;
 the catalog's activity count is not a consumption estimate. THINKING and EXPLORING each
 plan one read-only native analysis. Mode decisions and deterministic preflight/

@@ -301,6 +301,9 @@ test("correction retains its original budget refusal and interruption choices", 
   assert.throws(() => preflightStandardComposedFixture({ model, scenario: { ...correction, task_iterations: 2 }, stop: "pr_effects_pending" }), error => {
     assert.equal(error.code, "STANDARD_FIXTURE_RESPONSE_BUDGET_INSUFFICIENT");
     assert.equal(error.preflight.original_max_responses, 17); assert.equal(error.preflight.responses_required, 19);
+    assert.equal(error.preflight.operations.at(-1), "correction_pr_premerge_observe");
+    assert.equal(error.preflight.replay_exact, true);
+    assert.equal(error.preflight.write_authorization, false);
     assert.equal(error.preflight.native_occurrences.filter(row => row.node_id === "implement").length, 2);
     assert.equal(error.preflight.native_occurrences.filter(row => row.node_id === "correction_implement").length, 2); return true;
   });
