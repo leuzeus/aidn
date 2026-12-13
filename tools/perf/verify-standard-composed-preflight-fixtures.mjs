@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadStandardWorkflowAssets } from "../../src/application/runtime/standard-workflow-composition.mjs";
 import { preflightStandardComposedFixture } from "./standard-composed-preflight-fixture-lib.mjs";
+import { standardDataCallTargets, verifyStandardDataCallFixture } from "./standard-composed-call-fixture-lib.mjs";
 
 const model = loadStandardWorkflowAssets().model;
 const scenario = JSON.parse(fs.readFileSync(new URL("../../tests/fixtures/standard-workflow/composed-positive.v1.json", import.meta.url)));
@@ -235,6 +236,25 @@ test("correction prefix stops at a real undecided human occurrence without inven
   assert.equal(result.planned_status, "RUNNING"); assert.equal(result.replay_exact, true);
   assert.ok(result.operations.includes("session_pr_correction_checkpoint"));
   assert.ok(!result.operations.includes("session_pr_correction_decide"));
+  // Cover the actual driver's dispatch before a costly Git interruption run.
+  const parents = new Map([
+    ["ordinary_work_preparation", null], ["work_prepare", "aidn-standard-work-preparation"],
+    ["closure_review", null], ["session_integration_prepare", null],
+    ["session_close_prepare", "aidn-standard-delivery-preparation"],
+    ["session_delivery_prepare", "aidn-standard-delivery-preparation"], ["session_pr_open_prepare", null],
+  ]);
+  for (const [node_id, owner] of parents) {
+    const event = result.call_transitions.find(row => row.kind === "call_enter" && row.node_id === node_id);
+    assert.ok(event && standardDataCallTargets.has(node_id), node_id);
+    const check = call => verifyStandardDataCallFixture({ model, call, event, entering: true });
+    const call = { node_id, occurrence_id: event.occurrence_id };
+    if (owner) call.model_sha256 = model.call_targets.find(row => row.model_id === owner).model_sha256;
+    check(call);
+    if (node_id === "work_prepare") {
+      assert.throws(() => check({ node_id }), /fixture call target/);
+      assert.throws(() => check({ ...call, model_sha256: "0".repeat(64) }), { code: "PROCESS_CALL_TARGET_CHANGED" });
+    }
+  }
   assert.ok(!result.operations.includes("correction_initialize"));
   assert.equal(result.write_authorization, false);
 });
