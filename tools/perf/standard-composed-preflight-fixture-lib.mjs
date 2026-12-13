@@ -28,6 +28,7 @@ const callSites = new Map([
   ["exploring_session_closure", { model_id: "aidn-standard-mode-session-closure", prefix: "exploring_" }],
   ["session_pr_review_capture", { model_id: reviewCaptureTargetId, prefix: "session_" }],
   ["correction_pr_review_capture", { model_id: reviewCaptureTargetId, prefix: "correction_" }],
+  ["closure_review", { model_id: "aidn-standard-cycle-closure-review", prefix: "" }],
   ["final_verification", { model_id: verificationTargetId, prefix: "" }],
   ["correction_final_verification", { model_id: verificationTargetId, prefix: "correction_" }],
   ["session_pr_effects_pending", { model_id: reviewTargetId, prefix: "session_" }],
@@ -101,7 +102,12 @@ export function preflightStandardComposedFixture({ model, scenario, stop = "comp
     if (input) syntheticWitnesses.set(intent.operation_id, { phase: "receipted", intent, preview: { input }, results: [{ receipt, output }] });
     emit({ kind: "operation_result", occurrence_id: frame.occurrence_id, receipt });
   }
-  for (let step = 0; step < 200; step++) {
+  // Keep the finite guard for one pass. Each extra task visits select,
+  // implement, evaluate, validate, validation and advance in each cycle.
+  // Each additional diagnosis visits report, evaluate, select and decide.
+  const extraTaskPasses = (scenario.task_iterations - 1) * (fullCorrection ? 2 : 1);
+  const stepLimit = 200 + 6 * extraTaskPasses + 4 * diagnosisRequests;
+  for (let step = 0; step < stepLimit; step++) {
     const cursor = inspectAgenticProcess(state);
     if (["COMPLETED", "FAILED", "CANCELLED"].includes(cursor.status)) break;
     const call = model.model_id === "aidn-standard" && cursor.occurrences.find(frame => frame.status === "WAITING"
@@ -170,6 +176,8 @@ export function preflightStandardComposedFixture({ model, scenario, stop = "comp
             mode_exploring: scenario.mode === "EXPLORING", cycle_work_requested: scenario.mode === "COMMITTING" };
         if (node.binding_ref === "cycle_entry_observe") facts = { cycle_entry_fresh_context: cycleEntry === "fresh", cycle_entry_owned_context: cycleEntry === "owned_open", cycle_entry_choice_required: false };
         if (node.binding_ref === "cycle_entry_admit") facts = { cycle_entry_creation_allowed: cycleEntry === "fresh", cycle_entry_resume_allowed: cycleEntry === "owned_open", cycle_entry_choice_required: false };
+        // The owned_open fixture supplies an existing canonical plan.
+        if (node.binding_ref === "cycle_owned_planning_select") facts = { owned_cycle_planning_required: false };
         if (node.binding_ref === "spike_conversion_admit") facts = { mode_work_spike_requested: false };
         if (node.binding_ref === "mode_work_observe") facts = { mode_work_report_complete: true, mode_analysis_completed: false, mode_analysis_loop_complete: true };
         if (node.binding_ref === "mode_work_evaluate") facts = { mode_analysis_completed: true };

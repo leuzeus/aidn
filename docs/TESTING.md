@@ -2456,7 +2456,14 @@ the accepted planning-origin ID through plan selection, readiness, call return
 and execution-source selection; owned continuation does not alias plan adoption.
 The nine-response and seventeen-response scenarios retain their original
 allowances. Operation/event counts reflect the current phase selector and call
-boundaries; these counts authenticate no human, Native producer or effect. Task-loop occurrences, skipped promotion, non-retained closure,
+boundaries. These counts authenticate no human, Native producer or effect.
+The simulation step limit accounts for repeated tasks in each cycle and for
+additional diagnoses. With two tasks per cycle the corrective scenario reaches
+the pre-merge observation, reproduces its history and refuses the 19 required
+responses against the original allowance of 17 before any write.
+A blocked, deferred, rejected, failed or cancelled closure decision stops
+inside the published closure review call with the five responses already used.
+Task-loop occurrences, skipped promotion, non-retained closure,
 admission refusal, native failure and human non-success are checked separately;
 the catalog's activity count is not a consumption estimate. THINKING and EXPLORING each
 plan one read-only native analysis. Mode decisions and deterministic preflight/
@@ -5618,9 +5625,11 @@ distributed calls require separate evidence.
 
 `node tools/perf/verify-standard-composed-preflight-fixtures.mjs --final-verification`
 uses the common reducer and call-data resolver with the distributed assets.
-The current positive route plans 74 operations and 9 response slots, with 178 events.
-The current correction route through the pre-merge wait plans 137 operations and
-17 response slots, with 333 events. Both routes check entry and return of
+The positive route plans 78 operations and 9 response slots, with 202 events.
+The correction route through the pre-merge wait plans 137 operations and
+17 response slots, with 351 events. Both routes check the initial entry,
+cycle entry, work phase and session completion selectors and the single
+automatic integration of the ordinary branch. Both check entry and return of
 the shared review-capture call with empty parameters and no result witnesses.
 The suite also checks the per-iteration input IDs, the scoped evaluation ID,
 the empty return, exact replay, and a blocked evaluation that cannot return.
