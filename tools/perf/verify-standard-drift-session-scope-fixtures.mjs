@@ -47,7 +47,7 @@ if (process.argv.includes("--git-head-only")) {
   });
   assert.notEqual(artifacts.read(optionalName).sha256, null);
   assert.throws(absentFence, { code: "STANDARD_DRIFT_DIAGNOSIS_REQUEST_STALE" });
-  if (mode !== "files") assert.equal(fs.existsSync(optionalVisible), false);
+  assert.equal(fs.existsSync(optionalVisible), false);
   pass("optional canonical artifact is absent at capture and created during the await; the original fence refuses without projection fallback");
   const missing = names.filter(name => artifacts.read(name).sha256 === null);
   if (missing.length) {
@@ -92,7 +92,7 @@ if (process.argv.includes("--git-head-only")) {
     return { effect_status: "confirmed" };
   });
   assert.throws(canonicalFence, { code: "STANDARD_DRIFT_DIAGNOSIS_REQUEST_STALE" });
-  if (mode !== "files") assert.deepEqual(fs.existsSync(visible) ? fs.readFileSync(visible) : null, visibleBefore);
+  assert.deepEqual(fs.existsSync(visible) ? fs.readFileSync(visible) : null, visibleBefore);
   pass("canonical-only context change refuses without requiring or importing a projection");
   fs.writeFileSync(path.join(root, "unrelated.txt"), "unobserved scope\n");
   const foreign = await readStandardDriftContext(args); assert.ok(foreign.context.git.other_changes.count > 0);

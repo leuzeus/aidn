@@ -1096,8 +1096,12 @@ The hosted Native R05 binds each supplied evidence name and SHA-256 as a closed
 pair in its private answer schema. The provider transport retains these
 const/anyOf pairs even though it omits the generic hash pattern. The full host
 schema, semantic checks and fresh canonical evidence comparison remain
-mandatory. The historical objective-only binding remains readable; no rejected
-answer is corrected, accepted or converted into a retry by this constraint.
+mandatory. For multiple R05 references, the instruction text states the common
+object constraints once and lists complete reference and digest pairs under
+`enum`. Host validation and the provider schema retain the expanded form.
+The historical objective-only
+binding remains readable. A rejected answer remains unchanged and cannot
+trigger an automatic retry.
 
 Fresh Native plan answers also enforce the host's existing requirement that
 the proposal's own `evidence_refs` include `audit:SPEC.md`. References in the

@@ -3814,12 +3814,33 @@ if (process.argv[2] === "--mixed-continue") {
       recommendation: "continue", rationale: "No deviation observed", evidence_refs: structuredClone(refs) } };
     assertNativeActivityAnswer(valid, contract, contextHash, bindings);
     assert.equal(validateJsonSchema(valid, schema, "$", { contractKind: "workflow-definition" }).length, 0);
+    const prompted = binding => JSON.parse(nativeActivityAnswerInstructions(contract, contextHash, binding).split("\n").at(-1));
+    const compact = prompted(bindings), full = nativeActivityAnswerSchema(contract, contextHash, bindings);
+    const textSchema = { $schema: schema.$schema, $id: schema.$id, ...compact };
+    assert.deepEqual(validateJsonSchema(valid, textSchema, "$", { contractKind: "workflow-definition" }), []);
+    assert(JSON.stringify(compact).length < JSON.stringify(full).length);
+    // Expand the common constraints and compare the entire original schema.
+    const expanded = structuredClone(compact), evidence = expanded.properties.report.anyOf[1].properties.evidence_refs;
+    const { enum: pairs, ...common } = evidence.items;
+    assert.deepEqual(pairs, refs);
+    evidence.items = { anyOf: pairs.map(({ ref, sha256 }) => ({ ...common, properties: {
+      ref: { ...common.properties.ref, const: ref },
+      sha256: { ...common.properties.sha256, const: sha256 },
+    } })) };
+    assert.deepEqual(expanded, full);
+    const reordered = { ...valid, report: { ...valid.report, evidence_refs: refs.map(({ ref, sha256 }) => ({ sha256, ref })) } };
+    assert.deepEqual(validateJsonSchema(reordered, textSchema, "$", { contractKind: "workflow-definition" }), []);
+    assertNativeActivityAnswer(reordered, contract, contextHash, bindings);
+    const single = nativeActivityOutputBindings(contract, context, [refs[0]]);
+    assert.deepEqual(prompted(single), nativeActivityAnswerSchema(contract, contextHash, single));
     for (const evidence of [
       [{ ...refs[0], sha256: "a".repeat(82) }], [{ ...refs[0], sha256: "0".repeat(64) }],
+      [{ ref: refs[0].ref }], [{ ...refs[0], extra: true }],
       [{ ...refs[0], sha256: refs[1].sha256 }], [{ ...refs[0], ref: "audit:foreign.md" }]
     ]) {
       const rejected = { ...valid, report: { ...valid.report, evidence_refs: evidence } }, before = JSON.stringify(rejected);
       assert(validateJsonSchema(rejected, schema, "$", { contractKind: "workflow-definition" }).length);
+      assert(validateJsonSchema(rejected, textSchema, "$", { contractKind: "workflow-definition" }).length);
       assert.throws(() => assertNativeActivityAnswer(rejected, contract, contextHash, bindings), /PROCESS_SESSION_ANSWER_INVALID/);
       assert.equal(JSON.stringify(rejected), before);
     }
@@ -3834,6 +3855,7 @@ if (process.argv[2] === "--mixed-continue") {
     assert.equal(bindings.evidence_refs[0].sha256, "a".repeat(64), "The binding owns its source snapshot");
     const historical = nativeActivityOutputBindings(contract, context);
     assert.deepEqual(historical, { original_objective: context.original_objective });
+    assert.deepEqual(prompted(historical), nativeActivityAnswerSchema(contract, contextHash, historical));
     assertNativeActivityAnswer(valid, contract, contextHash, historical);
   });
   await check("native answer: full bound constraints reach the turn with matching prompt evidence", async () => {
