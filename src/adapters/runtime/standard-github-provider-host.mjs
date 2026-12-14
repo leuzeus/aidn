@@ -297,6 +297,27 @@ export function createStandardGithubProviderHost({ configuration, home, identity
   const content = readPort(createGithubPrContentAsyncAdapter, "observePullRequest");
   const evidence = readPort(createGithubReviewContentAsyncAdapter, "observeReviewEvidence");
   const reviewEffects = readPort(createGithubPrReviewEffectsAsyncAdapter, "observePrReviewEffects");
+  // Share only authentication across the three reads. Keep the full transport
+  // guard on each command, including a changed origin, profile or executable.
+  async function withReviewEffectReads(collect, { signal } = {}) {
+    const guard = transportGuard();
+    const authenticated = await driveGithubObservationAsync(authenticate(guard), runGithubRead, signal);
+    const config = { ...github, reviewer, environment: authenticated };
+    let active = true;
+    const transport = { run: guardedRun(() => {
+      if (!active || signal?.aborted) fail("GITHUB_OBSERVATION_ABORTED");
+      guard();
+    }, runGithubRead) };
+    try {
+      const result = await collect({
+        observePrReviewEffects: createGithubPrReviewEffectsAsyncAdapter(config, transport).observePrReviewEffects,
+        observeReviewContent: createGithubReviewContentAsyncAdapter(config, transport).observeReviewEvidence,
+      });
+      guard();
+      if (signal?.aborted) fail("GITHUB_OBSERVATION_ABORTED");
+      return result;
+    } finally { active = false; }
+  }
   const protectedReviewMutation = (run, kind) => async (payload, { signal, assertAuthorized, assertSendFresh }) => {
     let guard, request;
     try {
@@ -409,7 +430,7 @@ export function createStandardGithubProviderHost({ configuration, home, identity
       observePrContent: content, observeReviewContent: evidence,
       observePrMerge: readPort(createGithubPrMergeAsyncAdapter, "observePrMerge"),
       reviewEffectActor: Object.freeze({ ...actor }),
-      observePrReviewEffects: reviewEffects,
+      observePrReviewEffects: reviewEffects, withReviewEffectReads,
       ...(requiredChecks ? { observeRequiredChecks } : {}),
       reply: replyPort, resolution: resolutionPort,
       ...(mergePort ? { merge: mergePort } : {}),

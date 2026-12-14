@@ -20,8 +20,8 @@ function output(operation, outcome, effect_status, facts, observations, evidence
 export function createStandardPrReviewResolution({ readAcceptedResolutions, ...ports }) {
   const reader = createStandardPrReviewEffectsReader(ports), port = ports.reviewPort?.resolution;
 
-  async function inspect(instance, source, input, signal, openBaseOid) {
-    const observed = await reader.observe(instance, source, { signal, openBaseOid });
+  async function inspect(instance, source, input, signal, { openBaseOid, emptyReviewRead = false } = {}) {
+    const observed = await reader.observe(instance, source, { signal, openBaseOid, emptyReviewRead });
     if (observed.reason) return observed;
     if (observed.missing.length) return { reason: 'STANDARD_PR_EFFECTS_REPLY_REQUIRED' };
     const prior = readAcceptedResolutions(instance, input.triage_operation_id);
@@ -126,7 +126,7 @@ export function createStandardPrReviewResolution({ readAcceptedResolutions, ...p
         fail('STANDARD_PR_TARGET_ADVANCE_UNPROVEN');
       if (advanced && selection.output.facts.session_pr_resolution_exception_required === true)
         fail('STANDARD_PR_RESOLUTION_EXCEPTION_BASE_CHANGED');
-      const observed = await inspect(instance, source, input, signal, advanced ? baseOid : undefined);
+      const observed = await inspect(instance, source, input, signal, { openBaseOid: advanced ? baseOid : undefined });
       if (observed.reason) fail(observed.reason);
       let accepted, qualificationProof, expires = null;
       if (observed.exceptionRequired) {
@@ -173,7 +173,7 @@ export function createStandardPrReviewResolution({ readAcceptedResolutions, ...p
       try {
         const source = reader.source(instance, input);
         if (source.sha256 !== prepared.source_sha256) fail('STANDARD_PR_RESOLUTION_SOURCE_CHANGED');
-        const observed = await inspect(instance, source, input, signal);
+        const observed = await inspect(instance, source, input, signal, { emptyReviewRead: true });
         if (observed.reason) return output(select, 'deferred', 'no_effect', {}, { reason_code: observed.reason });
         if (observed.exceptionRequired)
           return output(select, 'completed', 'no_effect', { session_pr_resolution_exception_required: true,

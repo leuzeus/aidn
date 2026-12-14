@@ -11,6 +11,7 @@ import { createStandardHostAuthority } from "../../src/adapters/runtime/standard
 import { createStandardWorkflowOperationHost } from "../../src/application/runtime/standard-workflow-operation-host.mjs";
 import { CODEX_STARTUP_ENVIRONMENT_PROFILES } from "../../src/core/agents/codex-startup-arguments.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
+import { createStandardPrReviewEffectsReader } from "../../src/application/runtime/standard-session-pr-review-effects.mjs";
 
 const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aidn-ordinary-github-"));
 const target = createFreshStandardWorkflowFixture("dual");
@@ -55,6 +56,7 @@ process.env.AIDN_STANDARD_HOST_HOME = dirs.host;
 process.env.GH_TOKEN = "untrusted-ambient-fixture-token";
 const calls = [], token = "offline-fixture-credential";
 let wrongActor = false, mutate = false, replyFixtureActive = false, replyWrites = 0, replyDate = null;
+let reviewChange, threadReads;
 const replyBody = "Technical response supported by fixture evidence.";
 const replyOperation = "op_" + "a".repeat(40);
 const connection = nodes => ({ totalCount: nodes.length, nodes, pageInfo: { hasNextPage: false, endCursor: null } });
@@ -104,15 +106,17 @@ const providerTransport = {
     if (args[1] === "graphql") {
       assert.deepEqual(args, ["api", "graphql", "--hostname", "github.com", "--input", "-"]);
       const query = JSON.parse(options.input);
-      assert.match(query.query, /^query Aidn(?:PrMerge|ReviewThreads|ReviewMetadata)/);
+      assert.match(query.query, /^query Aidn(?:PrMerge|ReviewThreads|ReviewMetadata|ReviewEvidence)/);
       const threads = query.query.startsWith("query AidnReviewThreads");
+      const evidence = query.query.startsWith("query AidnReviewEvidence");
       if (threads) assert.match(query.query, /replyTo \{ id \}/);
-      assert.deepEqual(query.variables, { owner: "fixture", name: "repository", number: 7, ...(threads ? { cursor: null } : {}) });
-      return output({ data: { repository: { id: "R_fixture", nameWithOwner: "fixture/repository",
-        pullRequest: { id: "PR_fixture", number: 7, headRefOid: head, headRefName: "topic", baseRefName: "dev",
-          headRepository: { id: "R_fixture" }, isDraft: false, state: "OPEN", merged: false, mergedAt: null,
-          mergeCommit: null, baseRef: { target: { oid: tip } }, baseRefOid: tip, updatedAt: new Date(0).toISOString(),
-          reviewThreads: replyThreads() } } } });
+      assert.deepEqual(query.variables, { owner: "fixture", name: "repository", number: 7, ...(threads || evidence ? { cursor: null } : {}) });
+      const pr = { id: "PR_fixture", number: 7, headRefOid: head, headRefName: "topic", baseRefName: "dev",
+        headRepository: { id: "R_fixture" }, isDraft: false, state: "OPEN", merged: false, mergedAt: null,
+        mergeCommit: null, baseRef: { target: { oid: tip } }, baseRefOid: tip, updatedAt: new Date(0).toISOString(),
+        reviews: connection([]), statusCheckRollup: null, reviewThreads: replyThreads() };
+      if (threads && reviewChange) reviewChange(pr, ++threadReads);
+      return output({ data: { repository: { id: "R_fixture", nameWithOwner: "fixture/repository", pullRequest: pr } } });
     }
     assert.deepEqual(args.slice(0, -1), ["api", "--hostname", "github.com", "--method", "GET"]);
     if (args.at(-1) === "user") {
@@ -196,6 +200,64 @@ assert.equal(effects.pull_request.head_oid, head);
 assert.equal(effects.pull_request.base_oid, tip);
 assert.deepEqual(effects.threads, []);
 console.log("PASS host authenticates the dedicated read-only review effects protocol");
+if (process.argv.includes("--empty-review")) {
+  const reviewPort = host.githubProvider.sessionReviewPort, instance = { instance_id: "prior", instance_sha256: "a".repeat(64) };
+  let eventReads = 0;
+  const source = { sha256: "b".repeat(64), preMergeObservedUntil: 0, review: { threads: effects, evidence: { reviews: [] } },
+    pullRequest: { ...effects.pull_request, url: "https://github.com/fixture/repository/pull/7", repository_id: "R_fixture",
+      head_branch: "topic", base_branch: "dev" },
+    triage: { record: { operation_id: replyOperation, preview: { prepared_at_ms: 0 } }, output: { observations: { dispositions: [] } } } };
+  const reader = createStandardPrReviewEffectsReader({ reviewPort, readRetainedReview: () => source,
+    readCurrent: () => instance, verifyEvent: async () => { eventReads++; } });
+  const observe = (change, emptyReviewRead = true) => {
+    reviewChange = change;
+    threadReads = 0;
+    return reader.observe(instance, reader.source(instance, {}), { emptyReviewRead });
+  };
+  const authCount = () => calls.filter(args => args[0] === "auth").length;
+  const count = authCount(), first = calls.length;
+  assert.equal((await observe(() => {})).unresolved, false);
+  assert.equal(authCount() - count, 1);
+  assert.equal(calls.slice(first).filter(args => args[1] === "graphql").length, 8);
+  assert.equal(threadReads, 2);
+  assert.equal(eventReads, 2);
+  await observe(undefined, false);
+  assert.equal(authCount() - count, 4, "merge and write guards use ordinary reads");
+  await assert.rejects(observe((pr, n) => { if (n === 2) pr.headRefOid = tip; }), { code: "GITHUB_PR_SOURCE_CHANGED" });
+  await assert.rejects(observe(pr => { pr.reviewThreads.totalCount = 1; }), { code: "GITHUB_PR_PAGINATION_INVALID" });
+  const changed = await observe((pr, n) => {
+    if (n === 2) { replyFixtureActive = true; pr.reviewThreads = replyThreads(); replyFixtureActive = false; }
+  });
+  assert.equal(changed.reason, "STANDARD_PR_EFFECTS_REVIEW_CHANGED");
+  const revokedAt = calls.length;
+  await assert.rejects(observe(() => put({ ...binding, actor: { ...binding.actor, login: "changed" } })),
+    { code: "GITHUB_PR_OBSERVATION_UNAVAILABLE" });
+  put(binding);
+  assert.equal(calls.slice(revokedAt).filter(args => args[1] === "graphql").length, 1);
+  replyFixtureActive = true;
+  reviewChange = undefined;
+  const prior = await reviewPort.observePrReviewEffects(observationRequest);
+  const original = prior.threads[0].comments.map(({ reply_to_node_id, state, is_minimized, published_at, ...comment }) => comment);
+  source.review.threads = { threads: [{ ...prior.threads[0], comments: original }] };
+  source.triage.output.observations.dispositions = [{ disposition: "invalid", node_id: "C_root", kind: "comment", thread_id: "T_reply" }];
+  const beforeOpen = authCount(), open = await observe();
+  assert.equal(open.unresolved, true);
+  assert.equal(open.missing[0].node_id, "C_root");
+  assert.equal(authCount() - beforeOpen, 3);
+  replyFixtureActive = false;
+  source.review.threads = effects;
+  source.triage.output.observations.dispositions = [];
+  wrongActor = true;
+  await assert.rejects(observe(), { code: "STANDARD_GITHUB_IDENTITY_CHANGED" });
+  wrongActor = false;
+  let expired;
+  await reviewPort.withReviewEffectReads(port => { expired = port; });
+  const before = calls.length;
+  await assert.rejects(expired.observePrReviewEffects(observationRequest));
+  assert.equal(calls.length, before);
+  assert.equal(replyWrites, 0);
+  console.log("PASS empty review shares one authentication, preserves fresh reads and rejects drift, incomplete data and reuse");
+}
 replyFixtureActive = true;
 const replyPort = host.githubProvider.sessionReviewPort.reply;
 const replyPlan = await replyPort.prepare({ contract_version: "github-pr-review-reply-request.v1", pull_request: observationRequest,

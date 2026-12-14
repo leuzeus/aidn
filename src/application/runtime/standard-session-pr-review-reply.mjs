@@ -19,8 +19,8 @@ export function createStandardPrReviewReply(ports) {
   const reader = createStandardPrReviewEffectsReader(ports);
   const port = ports.reviewPort?.reply;
 
-  async function inspect(instance, source, signal) {
-    const observed = await reader.observe(instance, source, { signal });
+  async function inspect(instance, source, signal, { emptyReviewRead = false } = {}) {
+    const observed = await reader.observe(instance, source, { signal, emptyReviewRead });
     if (observed.reason) return observed;
     if (observed.acceptedReplyCount + observed.missing.length > limit) return { reason: 'STANDARD_PR_REPLY_ITERATION_BOUND' };
     if (!observed.missing.length) return observed;
@@ -87,7 +87,7 @@ export function createStandardPrReviewReply(ports) {
       try {
         const source = reader.source(instance, input);
         if (source.sha256 !== prepared.source_sha256) fail('STANDARD_PR_REPLY_SOURCE_CHANGED');
-        const observed = await inspect(instance, source, signal);
+        const observed = await inspect(instance, source, signal, { emptyReviewRead: true });
         if (observed.reason) return output(select, 'deferred', 'no_effect', {}, { reason_code: observed.reason });
         const chosen = selection(source, observed);
         return output(select, 'completed', 'no_effect', { session_pr_replies_observed: chosen === null }, { selection: chosen });

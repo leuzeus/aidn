@@ -63,7 +63,7 @@ export function createStandardPrReviewEffectsReader({ readAccepted, readAccepted
     return { ...review, notBefore: Math.max(preparedAt, review.preMergeObservedUntil),
       sha256: shadowHash([review.sha256, preparedAt]) };
   }
-  async function observe(instance, before, { signal, openBaseOid } = {}) {
+  async function observe(instance, before, { signal, openBaseOid, emptyReviewRead = false } = {}) {
     const active = () => { if (signal?.aborted) fail('STANDARD_PR_EFFECTS_ABORTED'); };
     if (signal !== undefined && !(signal instanceof AbortSignal)) fail('STANDARD_PR_EFFECTS_SIGNAL_INVALID');
     active();
@@ -93,11 +93,17 @@ export function createStandardPrReviewEffectsReader({ readAccepted, readAccepted
       if (!(start <= from && from <= until && until <= now())) fail('STANDARD_PR_EFFECTS_STALE_OBSERVATION');
       return observed;
     }
-    const readThreads = async () => checkSubject(assertGithubPrReviewEffects(await reviewPort.observePrReviewEffects(request, { signal })));
-    const first = await readThreads();
-    const reviewRequest = { ...request, contract_version: 'github-review-evidence-request.v1' };
-    const evidence = checkSubject(assertGithubReviewContent(await reviewPort.observeReviewContent(reviewRequest, { signal })));
-    const last = await readThreads();
+    const collect = async port => {
+      const readThreads = async () => checkSubject(assertGithubPrReviewEffects(await port.observePrReviewEffects(request, { signal })));
+      const first = await readThreads();
+      const reviewRequest = { ...request, contract_version: 'github-review-evidence-request.v1' };
+      const evidence = checkSubject(assertGithubReviewContent(await port.observeReviewContent(reviewRequest, { signal })));
+      const last = await readThreads();
+      return { first, evidence, last };
+    };
+    const empty = emptyReviewRead && !dispositions.length && !before.review.threads.threads.length;
+    const { first, evidence, last } = empty && reviewPort.withReviewEffectReads
+      ? await reviewPort.withReviewEffectReads(collect, { signal }) : await collect(reviewPort);
     await verifyEvent(before.capture, { signal, openBaseOid });
     active();
     const end = now();
@@ -142,7 +148,7 @@ export function createStandardPrReviewEffectsVerification(ports) {
       try {
         const before = source(instance, input), p = before.pullRequest;
         if (before.sha256 !== sourceSha256) fail(sourceChanged);
-        const { reason, first, last, evidence, replies, missing, unresolved } = await reader.observe(instance, before, { signal });
+        const { reason, first, last, evidence, replies, missing, unresolved } = await reader.observe(instance, before, { signal, emptyReviewRead: true });
         if (reason) return emitResult('deferred', reason);
         if (missing.length) return emitResult('deferred', 'STANDARD_PR_EFFECTS_REPLY_REQUIRED');
         if (unresolved) return emitResult('deferred', 'STANDARD_PR_EFFECTS_RESOLUTION_REQUIRED');
