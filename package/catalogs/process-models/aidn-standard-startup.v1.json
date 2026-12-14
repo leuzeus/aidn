@@ -1,7 +1,7 @@
 {
   "contract_version": "agentic-process-model.v2",
   "model_id": "aidn-standard-startup",
-  "revision": 599,
+  "revision": 600,
   "participants": [
     {
       "id": "project"
@@ -116,12 +116,12 @@
     }
   ],
   "operation_pins": {
-    "context_reload": "79db2416c505ed8f0980ec3fc0f2cffd9b23c2ff9f10698f9c5bff14eb1e171f",
-    "session_entry_admit": "c9c0a9577f54ff0ffa4cb13eb07e5955f3c3bb2dfb01cbc12f834b0f6771bdf9",
-    "session_initialize": "d8ebda35c30ce5bc285a5601b2071572a30e962293b6d8bc118abf611349f19a",
-    "mode_decision": "75fef2ebd332014ab1f6332fc93a59949dcd365c4a3bbf18a3b8b94761751bc4",
-    "session_mode_apply": "8d15d1b75ac6edbfe9419fe8033aa6d6386ccc0f412d520582afe5a893979e9b",
-    "session_start_finalize": "785fb88904044dd7bb6b8c7e46cad17323b3e88e5997d176d9dd958e89f73537"
+    "context_reload": "fb83721db9b077e0e3eac603271bcd222526643d418215823b271612211bf845",
+    "session_entry_admit": "9af7050fef6b2b040910ad8244aa4a2c9428935717076b178ce057bb8d58912a",
+    "session_initialize": "070d1a33f7c7c88efcfeaf57df1c57bdbb89342006ce5136431dbd60876450a8",
+    "mode_decision": "638f1ac36162ddfa675cb9f89e598a4b15bcf4867767eabbf735dd29c35964a7",
+    "session_mode_apply": "ff0274a65aec02b3d510e256b626c7edd8cc3ecc4cf2b12404719d3e4dabeb07",
+    "session_start_finalize": "102091c2ec2ccbf9f3693e9ed4f88fb31a96f3ba54cd7b47c155730af31498d5"
   },
   "data_bindings": {
     "contract_version": "process-data-bindings.v4",

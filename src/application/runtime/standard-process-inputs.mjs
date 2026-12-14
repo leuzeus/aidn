@@ -17,13 +17,28 @@ export function resolveStandardProcessInput({ instance, occurrenceId, input = {}
   return { input: normalizeStandardOperationInput(binding, resolution.input), input_resolution: resolution };
 }
 export function assertStandardResolvedPreview(preview, model) {
+  checkResolvedPreview(preview, model, shadowHash);
+}
+
+// The caller owns a deeply frozen model. Keep the hashes only for this
+// synchronous pass over its history. Every preview still supplies its own input.
+export function createStandardHistoryInputCheck(model) {
+  const hashes = new Map();
+  function bindingHash(bindings) {
+    if (!hashes.has(bindings)) hashes.set(bindings, shadowHash(bindings));
+    return hashes.get(bindings);
+  }
+  return preview => checkResolvedPreview(preview, model, bindingHash);
+}
+
+function checkResolvedPreview(preview, model, bindingHash) {
   if (model.call_targets && preview.input_resolution) {
-    model = processModels(model).find(row => row.data_bindings && shadowHash(row.data_bindings) === preview.input_resolution.bindings_sha256)
+    model = processModels(model).find(row => row.data_bindings && bindingHash(row.data_bindings) === preview.input_resolution.bindings_sha256)
       ?? fail("PROCESS_RESOLVED_INPUT_CHANGED");
   }
   if (!model.data_bindings) { if (Object.hasOwn(preview, "input_resolution")) fail("PROCESS_RESOLVED_INPUT_UNDECLARED"); return; }
   const value = assertResolvedProcessInput(preview.input_resolution);
   if (value.instance_sha256 !== preview.instance_sha256 || value.occurrence_id !== preview.occurrence_id
-    || value.bindings_sha256 !== shadowHash(model.data_bindings)
+    || value.bindings_sha256 !== bindingHash(model.data_bindings)
     || shadowHash(normalizeStandardOperationInput(preview.binding.id, value.input)) !== shadowHash(preview.input)) fail("PROCESS_RESOLVED_INPUT_CHANGED");
 }

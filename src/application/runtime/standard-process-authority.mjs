@@ -88,7 +88,7 @@ import { assertCycleExecutionSourceSelection } from "../../core/workflow/standar
 import { projectStandardCanonicalCycleProgress } from "../../core/workflow/standard-canonical-plan-projection.mjs";
 import { renderStandardCyclePlan } from "../../core/workflow/standard-cycle-planning.mjs";
 import { cycleWorkBoundary } from "./standard-drift-recovery.mjs";
-import { assertStandardResolvedPreview } from "./standard-process-inputs.mjs";
+import { createStandardHistoryInputCheck } from "./standard-process-inputs.mjs";
 import { assertProcessOperationBinding } from "../../core/workflow/process-operation-contracts.mjs";
 import { assertResolvedProcessInput } from "../../core/workflow/process-data-contracts.mjs";
 import { fileURLToPath } from "node:url";
@@ -219,6 +219,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       }
     } else if (reservation) fail("STANDARD_PROCESS_NATIVE_ALLOCATION_CHANGED");
     const seen = new Map(), frames = new Map(cursor.occurrences.map(row => [row.occurrence_id, row]));
+    const checkInput = diagnostic ? null : createStandardHistoryInputCheck(model);
     const journalIds = operationStore.readMany && [...new Set(instance.events.flatMap(event =>
       event.kind === "operation_intent" ? [event.intent.operation_id] : event.kind === "operation_result" ? [event.receipt.operation_id] : []))];
     const observedRecords = journalIds && new Map(operationStore.readMany(journalIds).map(({ record }, index) => [journalIds[index], record]));
@@ -247,7 +248,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
             || record.intent.input_sha256 !== shadowHash(record.preview.input)
             || record.intent.preconditions_sha256 !== shadowHash({ snapshot: record.preview.snapshot, prepared: record.preview.prepared })) fail("STANDARD_PROCESS_OPERATION_NOT_AUTHENTICATED");
           if (diagnostic) assertHistoricalPreviewInput(record.preview, component);
-          else { assertStandardOperationInput(record.intent.binding_ref, record.preview.input); assertStandardResolvedPreview(record.preview, model); }
+          else { assertStandardOperationInput(record.intent.binding_ref, record.preview.input); checkInput(record.preview); }
           if (record.preview.binding.executor_kind === "human" && record.results.length) {
             const recovery = postMergeRecoveryResult(record);
             if (recovery) signer.verify(recovery.output.observations.plan);
