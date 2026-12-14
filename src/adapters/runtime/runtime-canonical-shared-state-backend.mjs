@@ -18,6 +18,7 @@ export function createRuntimeCanonicalSharedStateBackend({
       coordination_backend_kind: coordinationBackendKind,
       projection_backend_kind: runtimeBackend?.backend_kind ?? "unknown",
       projection_scope: projectionScope,
+      sqlite_file: null,
       logical_root: logicalRoot || null,
       exists: true,
       runtime_backend: runtimeBackend,

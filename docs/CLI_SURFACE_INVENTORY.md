@@ -918,6 +918,7 @@ separate DB-first write operation; a successful admission does not create them.
     aliases coexist. An inconsistent pointer or ambiguous unheaded alias is a
     diagnostic requiring repair; consultation never deletes or merges the history.
 - `aidn runtime project-handoff-packet --json`, `--write` for projection writes, and `--sync-relay` for shared relay sync writes
+  - When the packet includes a backend, `shared_state_backend.sqlite_file` holds the SQLite projection path or `null` for canonical PostgreSQL without a local projection.
   - optional `--resume-agent <id>` verifies advisory working memory against checkout evidence and the configured canonical revision without changing the command's read-only effect or handoff readiness; see [working memory](AGENT_WORKING_MEMORY.md)
 - `aidn runtime state-reanchor --json` and `--write` for explicit repair of `CURRENT-STATE.md`, `RUNTIME-STATE.md`, and `HANDOFF-PACKET.md` from the active runtime backend
 

@@ -12,6 +12,9 @@ import { assessDbOnlyReadiness } from "../../src/application/runtime/db-only-rea
 import { createRuntimeArtifactStore } from "../../src/application/runtime/runtime-persistence-service.mjs";
 import { writeSharedRuntimeLocator } from "../../src/lib/config/shared-runtime-locator-config-lib.mjs";
 import { projectRuntimeState } from "../runtime/project-runtime-state.mjs";
+import { projectHandoffPacket } from "../runtime/project-handoff-packet.mjs";
+import { validateJsonSchema } from "../../src/core/contracts/json-schema-validator.mjs";
+import handoffSchema from "../../src/core/contracts/cli-output/runtime-project-handoff-packet.v1.schema.json" with { type: "json" };
 import { createRuntimePersistenceFakePgClientFactory } from "./runtime-persistence-fake-pg-lib.mjs";
 import { createTrackedFixtureFilter, removePathWithRetry } from "./test-git-fixture-lib.mjs";
 import { isActivationFixtureSource, prepareActivationFixture } from "./test-activation-fixture-lib.mjs";
@@ -144,6 +147,7 @@ async function main() {
       AIDN_INDEX_STORE_MODE: "sqlite",
     });
     assert(handoff.shared_state_backend?.projection_scope === "shared-runtime-root", "handoff should expose shared runtime projection scope");
+    assert(path.relative(sharedSqliteFile, handoff.shared_state_backend.sqlite_file) === "", "handoff should retain the shared SQLite path");
     assert(handoff.packet.current_state_source === "sqlite", "handoff should keep loading CURRENT-STATE from sqlite");
     assert(handoff.packet.session_file === "docs/audit/sessions/S101-alpha.md", "handoff should recover session artifact via shared sqlite");
 
@@ -257,6 +261,17 @@ async function main() {
     const defaultCanonical = await loadDbIndexPayloadSafe(postgresNoneTarget, defaultCanonicalOptions);
     assert(defaultCanonical.exists === true, "canonical continuity read must not require a compatibility projection preference");
     assert(defaultCanonical.backend?.projection_backend_kind === "postgres", "default continuity read must not fall back to SQLite");
+    const pgHandoff = await withEnv({ AIDN_STATE_MODE: "db-only" }, () => projectHandoffPacket({
+      targetRoot: postgresNoneTarget,
+      sharedStateOptions,
+      dryRun: true,
+    }));
+    const issues = validateJsonSchema(pgHandoff, handoffSchema, "$", { contractKind: "cli-output" });
+    assert(issues.length === 0, "PostgreSQL handoff contract violations: " + JSON.stringify(issues));
+    assert(pgHandoff.shared_state_backend?.projection_backend_kind === "postgres", "handoff should use canonical PostgreSQL");
+    assert(pgHandoff.shared_state_backend.sqlite_file === null, "PostgreSQL handoff should report no SQLite projection");
+    assert(!pgHandoff.written && !pgHandoff.sync_relay, "handoff preview should remain read-only");
+    assert(!fs.existsSync(postgresNoneLocalSnapshot.sqliteFile), "handoff preview should not recreate a local SQLite index");
     const runtimeState = await withEnv({
       AIDN_STATE_MODE: "db-only",
       AIDN_INDEX_STORE_MODE: "sqlite",
