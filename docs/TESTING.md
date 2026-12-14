@@ -435,9 +435,12 @@ and its prompt hash matches retained provenance. The prework counterexample
 accepts code punctuation in the transport schema but refuses it in a safe-prose
 field of the complete schema, naming the field without echoing its value.
 The same selector checks source-bound R05 evidence pairs at the actual
-controlled turn boundary. Malformed digests, foreign names, crossed pairs and
-changed context refuse; duplicate references still fail the host semantic
-check. The hosted composition requires the supplied evidence, while historical
+controlled turn boundary. It expands the shared item rules in the instruction
+text and compares the full host schema. Single-reference and objective-only
+instructions retain their original form. Malformed digests, missing or extra
+fields, foreign names, crossed pairs and changed context are rejected.
+Duplicate references still fail the host semantic check. The hosted
+composition requires the supplied evidence, while historical
 objective-only bindings keep their reader. Refused producer bytes remain
 unchanged and no retry is started.
 These checks make no genuine Native call and do not establish the cause of
