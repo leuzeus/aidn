@@ -21,14 +21,14 @@ const sources = ["./standard-validation-recovery-entry.mjs", "./standard-validat
   "../../core/workflow/standard-validation-launch-recovery.mjs",
   ...["standard-validation-launch-recovery", "standard-validation-launch-recovery-record", "standard-validation-launch-recovery-plan", "standard-validation-launch-recovery-result"]
     .map(name => `../../core/contracts/workflow-definition/${name}.v1.schema.json`)];
-const implementation = () => {
-  assertStandardWorkflowImplementation();
-  return H({ standard: standardWorkflowOperationBindings()[0].implementation_sha256,
-    recovery: sources.map(source => [source, createHash("sha256").update(fs.readFileSync(new URL(source, import.meta.url))).digest("hex")]) });
-};
+// Bind the recovery sources to the STANDARD digest captured by its module.
+// Only an actual recovery needs to compare today's files with that digest.
+const implementation = () => H({ standard: standardWorkflowOperationBindings()[0].implementation_sha256,
+  recovery: sources.map(source => [source, createHash("sha256").update(fs.readFileSync(new URL(source, import.meta.url))).digest("hex")]) });
 const loadedImplementation = implementation();
 
 export async function runStandardValidationRecoveryEntry({ request, execute = false, expectPlan = null, environment = process.env }) {
+  assertStandardWorkflowImplementation();
   assertValidationLaunchRecoveryRequest(request);
   const targetRoot = request.target_root, { stateMode } = readWorkflowProjectAuthority({ targetRoot });
   const options = { targetRoot, stateMode, env: environment };
@@ -37,6 +37,7 @@ export async function runStandardValidationRecoveryEntry({ request, execute = fa
   const observer = createStandardValidationLaunchRecoveryObserver({ targetRoot, stateMode, environment });
   const writer = createValidationRecoveryWriter({ request, signer, store, fence,
     implementationSha256: loadedImplementation, assertImplementation() {
+      assertStandardWorkflowImplementation();
       if (implementation() !== loadedImplementation) throw Object.assign(Error("STANDARD_VALIDATION_RECOVERY_IMPLEMENTATION_CHANGED"), { code: "STANDARD_VALIDATION_RECOVERY_IMPLEMENTATION_CHANGED" });
     },
     observe: recovery => observer({ instanceId: request.instance_id, operationId: request.operation_id,
