@@ -76,6 +76,11 @@ function replay(instance) {
   // Specialization never accepts a caller's index or callback. Every function
   // and model observation below is private to this synchronous replay.
   const plain = isPlainProcessReplayData(instance);
+  // Only the private, synchronous replay can reuse a digest of a plain,
+  // deeply frozen root. Mutable models and external readers rehash as before.
+  const deeplyFrozen = value => !value || typeof value !== "object"
+    || Object.isFrozen(value) && Object.values(value).every(deeplyFrozen);
+  const fixedRoot = plain && pinnedCalls && deeplyFrozen(instance.model) ? instance.model : null;
   function resolveReplayTarget(root, reference) {
     if (!plain) return resolveProcessCallTarget(root, reference);
     const target = root.call_targets?.find(row => row.model_id === reference?.model_id && row.revision === reference?.revision);
@@ -87,6 +92,7 @@ function replay(instance) {
   const callSelection = plain ? createProcessCallSelector({
     frameNode: (_root, frame) => nodeOf(frame),
     resolveFrameInput: createProcessFrameInputSelector({
+      currentRootHash: root => fixedRoot && root === fixedRoot ? hashes.get(root) : shadowHash(root),
       openModelSelection: root => ({ rootSha256: hashes.get(root), modelFor: modelOf }),
       resolveCallTarget: resolveReplayTarget,
     }),
