@@ -2770,7 +2770,7 @@ if (process.argv[2] === "--mixed-continue") {
     const preview = await f.open().step({ input });
     assert.equal(preview.preview.prepared.can_apply, true, JSON.stringify(preview.preview.prepared));
     const events = path.join(f.configuration.target_root, ".aidn/runtime/perf/workflow-events.ndjson"), before = fs.existsSync(events) ? fs.readFileSync(events) : null;
-    if (mode === "files") {
+    if (mode === "dual") {
       const instructions = f.configuration.instructions.analyze;
       f.configuration.instructions.analyze += " Apply revised diagnostic criteria.";
       assert.equal(f.open().inspect().record.instance_sha256, evaluated.record.instance_sha256);
@@ -2802,7 +2802,7 @@ if (process.argv[2] === "--mixed-continue") {
   });
   await check("drift finalization revoked: authority is rechecked before the first effect", async () => {
     let f, revoked = false;
-    f = finalizationFixture("files", { authorize: async ({ binding }) => {
+    f = finalizationFixture("db-only", { authorize: async ({ binding }) => {
       if (binding.id === "drift_check_finalize" && createStandardWorkflowArtifacts({ targetRoot: f.configuration.target_root }).ownerPending()) {
         revoked = true; return { authorized: false };
       }

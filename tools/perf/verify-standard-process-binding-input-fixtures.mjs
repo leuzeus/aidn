@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadStandardWorkflowAssets } from '../../src/application/runtime/standard-workflow-composition.mjs';
 import { standardWorkflowOperationBindings } from '../../src/application/runtime/standard-workflow-operations.mjs';
-import { resolveStandardProcessInput } from '../../src/application/runtime/standard-process-inputs.mjs';
+import { resolveStandardProcessInput, assertStandardResolvedPreview, createStandardHistoryInputCheck } from '../../src/application/runtime/standard-process-inputs.mjs';
 import { createAgenticProcess, advanceAgenticProcess, inspectAgenticProcess } from '../../src/core/workflow/agentic-process.mjs';
 import { agenticPolicyPins } from '../../src/core/workflow/agentic-process-model.mjs';
-import { shadowHash } from '../../src/core/workflow/shadow-json.mjs';
+import { freezeShadow, shadowHash } from '../../src/core/workflow/shadow-json.mjs';
 import { validateJsonSchema } from '../../src/core/contracts/json-schema-validator.mjs';
 import { assertProcessDataBindings } from '../../src/core/workflow/process-data-contracts.mjs';
 import { assertStandardWorkflowComponentCatalog } from '../../src/core/workflow/standard-workflow-model-catalog.mjs';
@@ -66,11 +66,11 @@ test('versioned binding capacity preserves v1/v2 bounds and admits the larger st
 // Use the published expressions and the real reducer/input resolver. Earlier
 // operations receive explicitly synthetic pure receipts; no service/Git/provider
 // is constructed. This is interpreter/contract evidence, not effect evidence.
-function atBoundary(spec) {
-  const node = structuredClone(assets.model.nodes.find(row => row.id === spec.node_id));
+function atBoundary(spec, component = assets.model) {
+  const node = structuredClone(component.nodes.find(row => row.id === spec.node_id));
   const expressions = Object.values(spec.fields);
   const sources = [...new Set(expressions.filter(row => ['operation_id', 'operation_output'].includes(row.source)).map(row => row.node_id))];
-  const sourceNodes = sources.map(id => structuredClone(assets.model.nodes.find(row => row.id === id)));
+  const sourceNodes = sources.map(id => structuredClone(component.nodes.find(row => row.id === id)));
   const nodes = [{ id: 'fixture', kind: 'sequence', participant_ref: 'project', children: [...sources, node.id] }, ...sourceNodes, node];
   const model = { contract_version: 'agentic-process-model.v2', model_id: 'binding-input-boundary', revision: 1,
     participants: [{ id: 'project' }], roles: [], policies: [], entry: 'fixture', nodes,
@@ -102,6 +102,35 @@ function atBoundary(spec) {
   return { instance, occurrenceId: inspectAgenticProcess(instance).ready[0], binding: bindings.get(node.binding_ref),
     readOperation: id => operations.get(id) };
 }
+test('history checks each resolved input against the current root or called model', () => {
+  const b = atBoundary(assets.model.data_bindings.inputs.find(row => row.node_id === 'closure_drift_finalize'));
+  const preview = { ...resolveStandardProcessInput(b), binding: b.binding, instance_sha256: b.instance.instance_sha256, occurrence_id: b.occurrenceId };
+  const root = freezeShadow({ data_bindings: structuredClone(assets.model.data_bindings), call_targets: [{ model: b.instance.model }] });
+  for (const model of [b.instance.model, root]) {
+    const history = createStandardHistoryInputCheck(model);
+    const once = value => assertStandardResolvedPreview(value, model);
+    for (const verify of [once, history]) {
+      verify(preview);
+      for (const mutate of [
+        row => { row.input_resolution.bindings_sha256 = H; },
+        row => { row.occurrence_id += '_other'; },
+        row => { row.instance_sha256 = H; },
+        row => { row.input.evaluation_operation_id = 'op_' + 'a'.repeat(40); },
+      ]) {
+        const changed = structuredClone(preview);
+        mutate(changed);
+        assert.throws(() => verify(changed), { code: 'PROCESS_RESOLVED_INPUT_CHANGED' });
+      }
+      verify(preview);
+    }
+  }
+  const changed = structuredClone(root);
+  changed.call_targets[0].model.data_bindings.parameter_keys.push('other');
+  assert.throws(() => createStandardHistoryInputCheck(freezeShadow(changed))(preview), { code: 'PROCESS_RESOLVED_INPUT_CHANGED' });
+  const undeclared = createStandardHistoryInputCheck(Object.freeze({}));
+  undeclared({});
+  assert.throws(() => undeclared(preview), { code: 'PROCESS_RESOLVED_INPUT_UNDECLARED' });
+});
 const eligible = assets.model.data_bindings.inputs.filter(spec => assets.model.nodes.find(row => row.id === spec.node_id).kind === 'operation'
   && Object.values(spec.fields).every(row => ['literal', 'operation_id'].includes(row.source)));
 test('actual interpreter resolves published literal and prior-operation expressions into registered closed inputs', () => {
@@ -113,9 +142,13 @@ test('actual interpreter resolves published literal and prior-operation expressi
     covered++;
   }
 });
-test('the integration boundary consumes the exact accepted close selection and refuses a substituted receipt result', () => {
-  const spec = assets.model.data_bindings.inputs.find(row => row.node_id === 'session_branch_integration_decide');
-  const boundary = atBoundary(spec);
+// The original integration node no longer exists. Exercise its historical
+// selection expression with the current integration input and close selector.
+const inputSpec = (node, model = assets.model) => structuredClone(model.data_bindings.inputs.find(row => row.node_id === node));
+const integration = inputSpec('correction_session_branch_integration_decide');
+integration.fields.closure_operation_id = inputSpec('session_preclose_checkpoint').fields.closure_operation_id;
+test('the historical integration boundary consumes the exact accepted close selection and refuses a substituted receipt result', () => {
+  const boundary = atBoundary(integration);
   const resolved = resolveStandardProcessInput(boundary);
   assert.equal(resolved.input.closure_operation_id, 'op_' + 'e'.repeat(40));
   assert.throws(() => resolveStandardProcessInput({ ...boundary, readOperation: id => {
@@ -125,7 +158,7 @@ test('the integration boundary consumes the exact accepted close selection and r
   } }), { code: 'PROCESS_INPUT_RESULT_CHANGED' });
 });
 test('model37-shaped missing integration literal is refused at the real resolver before dispatch', () => {
-  const spec = structuredClone(assets.model.data_bindings.inputs.find(row => row.node_id === 'session_branch_integration_decide'));
+  const spec = structuredClone(integration);
   delete spec.fields.contract_version;
   const boundary = atBoundary(spec), original = shadowHash(boundary.instance); let dispatches = 0;
   assert.throws(() => { resolveStandardProcessInput(boundary); dispatches++; }, { code: 'STANDARD_OPERATION_INPUT_INVALID' });
@@ -133,9 +166,13 @@ test('model37-shaped missing integration literal is refused at the real resolver
   assert.equal(Object.hasOwn(boundary.instance.model.data_bindings.inputs.at(-1).fields, 'contract_version'), false);
 });
 test('an authored wrong literal cannot be repaired or promoted to the registered version during reading', () => {
-  for (const node of ['session_branch_integration_decide', 'session_pr_open', 'session_pr_record', 'session_pr_update_push']) {
-    const spec = structuredClone(assets.model.data_bindings.inputs.find(row => row.node_id === node));
-    spec.fields.contract_version.value = 'unregistered-input.v99'; const boundary = atBoundary(spec);
+  const opening = assets.model.call_targets.find(row => row.model.model_id === 'aidn-standard-session-pr-opening').model;
+  for (const [node, component] of [['correction_session_branch_integration_decide', assets.model], ['session_pr_open', opening],
+    ['session_pr_record', assets.model], ['session_pr_update_push', assets.model]]) {
+    const spec = inputSpec(node, component);
+    // PR recording now has an empty input. Adding a literal must also fail.
+    spec.fields.contract_version = { source: 'literal', value: 'unregistered-input.v99' };
+    const boundary = atBoundary(spec, component);
     assert.throws(() => resolveStandardProcessInput(boundary), { code: 'STANDARD_OPERATION_INPUT_INVALID' });
     assert.equal(boundary.instance.model.data_bindings.inputs.at(-1).fields.contract_version.value, 'unregistered-input.v99');
   }

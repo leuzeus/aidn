@@ -2170,6 +2170,11 @@ locked before accepted R09 evidence and admit a new session only afterwards.
 Use `node tools/perf/verify-standard-process-binding-input-fixtures.mjs` for
 versioned data-binding capacity: v1/v2 at 128 and refusal at 129, v3 at 141/256
 and refusal at 257, followed by actual published expression/resolver checks.
+During one synchronous history check, STANDARD can hash the private frozen
+model's data bindings once per component. Each preview still verifies its
+own resolved input, occurrence and instance. The fixture compares single and
+repeated checks, including changed inputs, a called model and a later model
+with different bindings. No authority, receipt or check result crosses passes.
 `verify-standard-mode-work-fixtures.mjs` checks the common reducer's closure
 ordering and distinct blocked paths; synthetic receipts are not port evidence.
 
