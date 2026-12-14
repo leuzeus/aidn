@@ -1161,7 +1161,13 @@ Streaming SIM uses the common reducer and no effect/model ports. `negative`
 covers unchanged state on wrong types, concurrent CAS, changed witnesses,
 occurrence/author mismatch, distinct refusal/defer/cancel/UNKNOWN and no implicit
 success. `contract` checks closed references, recursion, stale/conflicting/missing
-pins, local tree, 257-node rejection and a frozen historical v1 hash.
+pins, local tree, disconnected targets at 257 and 288 nodes, rejection above
+the v2 limit at 289 nodes and a frozen historical v1 hash. It compares the
+cursor for mutable, shallow-frozen and deeply frozen models. An edit under
+a shallow-frozen root must still invalidate the instance. Public callers
+cannot inject a root digest through the frame or transition options.
+Eligibility checks reject nested proxies and hidden accessors without invoking
+their traps or getters.
 It also checks declared-return ordering within an enclosing loop, refusal across
 loop/collection/historical-call scopes or parallel branches, and implicit-export
 refusal for data-binding versions 1 through 4. The indirect-recursion fixture

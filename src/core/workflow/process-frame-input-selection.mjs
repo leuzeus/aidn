@@ -4,7 +4,7 @@ import { checkShadowJson, shadowHash, freezeShadow } from "./shadow-json.mjs";
 const fail = code => { throw Object.assign(new Error(code), { code }); };
 // Internal algorithm factory. Existing entry points construct fixed dependencies;
 // no authored option can supply these functions or a trusted model observation.
-export function createProcessFrameInputSelector({ openModelSelection, resolveCallTarget: resolveProcessCallTarget }) {
+export function createProcessFrameInputSelector({ openModelSelection, resolveCallTarget: resolveProcessCallTarget, currentRootHash = shadowHash }) {
   function resolveFrameInput({ instance, cursor, occurrenceId, readOperation, returning = false }) {
     const frames = new Map(cursor.occurrences.map(row => [row.occurrence_id, row]));
     const target = frames.get(occurrenceId);
@@ -98,7 +98,7 @@ export function createProcessFrameInputSelector({ openModelSelection, resolveCal
       occurrence_id: occurrenceId, bindings_sha256: shadowHash(returning ? called.call_interface.returns : model.data_bindings), input, sources };
     // A synchronous trusted reader can still be a callback. Refuse a model edit
     // during that callback rather than returning a selection from mixed bytes.
-    if (shadowHash(instance.model) !== rootSha256) fail("PROCESS_CALL_TARGET_CHANGED");
+    if (currentRootHash(instance.model) !== rootSha256) fail("PROCESS_CALL_TARGET_CHANGED");
     return freezeShadow(assertResolvedProcessInput(resolution, returning ? {} : { instance, occurrenceId, model }));
   }
   return resolveFrameInput;

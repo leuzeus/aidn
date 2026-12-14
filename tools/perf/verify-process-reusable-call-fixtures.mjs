@@ -12,8 +12,9 @@ import { processFrameModel, processFrameNode, processModelIdentity } from "../..
 import { assertProcessDataBindings } from "../../src/core/workflow/process-data-contracts.mjs";
 import { resolveProcessOperationInput } from "../../src/core/workflow/process-input-resolution.mjs";
 import { resolveProcessFrameInput } from "../../src/core/workflow/process-frame-input.mjs";
+import { isPlainProcessReplayData } from "../../src/core/workflow/process-replay-data.mjs";
 import { resolveProcessCallData, assertProcessCallTransition } from "../../src/core/workflow/process-call-data.mjs";
-import { shadowHash, canonicalShadowJson } from "../../src/core/workflow/shadow-json.mjs";
+import { shadowHash, canonicalShadowJson, freezeShadow } from "../../src/core/workflow/shadow-json.mjs";
 import { createAgenticProcessService } from "../../src/application/runtime/agentic-process-service.mjs";
 import { createAgenticProcessStore, readAgenticProcessStoreInspection } from "../../src/adapters/runtime/agentic-process-store.mjs";
 import { createArtifactStore } from "../../src/adapters/runtime/artifact-store.mjs";
@@ -89,9 +90,11 @@ function fixture(arena, m, processStore, readAuthority = () => fixtureAuthority(
   }
   return { service, store, effect, read };
 }
+const openFixtureArtifacts = arena => createArtifactStore({ sqliteFile: path.join(arena, ".aidn/runtime/index/workflow-index.sqlite") });
 function initialize(arena, m) {
   for (const name of [".aidn", "journal", "effects"]) fs.mkdirSync(path.join(arena, name), { recursive: true });
   fs.writeFileSync(path.join(arena, ".aidn/config.json"), JSON.stringify({ runtime: { stateMode: "dual" } }));
+  openFixtureArtifacts(arena).close();
   fixture(arena, m).service().initialize({ instanceId: "fixture", model: m, write: true });
 }
 async function step(arena, phase = "complete") {
@@ -144,7 +147,7 @@ async function inspectionStoreCases() {
     console.log(JSON.stringify({ arena, stateMode, fixture_authority: true, inspection_store_contract: true }));
     fs.mkdirSync(path.join(arena, ".aidn"));
     fs.writeFileSync(path.join(arena, ".aidn/config.json"), JSON.stringify({ runtime: { stateMode } }));
-    if (stateMode !== "files") createArtifactStore({ sqliteFile: path.join(arena, ".aidn/runtime/index/workflow-index.sqlite") }).close();
+    openFixtureArtifacts(arena).close();
     const store = createAgenticProcessStore({ targetRoot: arena, stateMode });
     const authority = () => ({ scope_id: "fixture-scope", model_sha256: shadowHash(m), policy_pins: agenticPolicyPins(m) });
     const service = createAgenticProcessService({ store, readAuthority: authority });
@@ -188,13 +191,16 @@ async function inspectionStoreCases() {
       occurrenceId: "root", eventId: "mutation_probe", write: true }), /PROCESS_INSTANCE_INVALID/);
     assert.equal(authorityCalls, 1); assert.equal(prepared, 0);
     assert.equal(service.inspect("fixture").record.instance_sha256, fresh.instance_sha256);
-    if (stateMode === "files") {
-      const file = path.join(arena, "docs/audit/workflows/process-instances/fixture.json"), invalid = JSON.parse(fs.readFileSync(file));
-      invalid.revision++; fs.writeFileSync(file, JSON.stringify(invalid) + "\n");
+    const raw = openFixtureArtifacts(arena);
+    try {
+      const row = raw.getArtifact("workflows/process-instances/fixture.json");
+      const invalid = JSON.parse(row.content);
+      invalid.revision++;
+      raw.upsertArtifact({ ...row, content: JSON.stringify(invalid) + "\n" });
       assert.throws(() => service.inspect("fixture"), /PROCESS_INSTANCE_INVALID/, "fresh corrupt canonical bytes must refuse");
-    }
+    } finally { raw.close(); }
   }
-  console.log("PASS owned canonical inspection, historical/custom/copy/proxy fallback, forged cursor refusal, mutable-result isolation, fresh read after await and callback mutation refusal in files/dual/db-only");
+  console.log("PASS owned inspection, proxy fallback, forged cursor refusal, fresh reads, callback mutation and corrupt SQLite refusal in dual/db-only");
 }
 async function simulationCompositionCases(record) {
   const initial = value => ({ instanceId: value.instance_id, model: value.model, policyPins: value.policy_pins,
@@ -282,6 +288,14 @@ async function simulationCompositionCases(record) {
   console.log("PASS final-validation SIM composition: every small-call row/hash, v1/v2, initial/cancel/duplicate/divergent, mutable identity, forged model/intent/receipt, getter refusal and isolation after await");
 }
 async function replayIdentitySelectionCases(record) {
+  const forbidden = () => { throw Error("UNEXPECTED_REPLAY_CALLBACK"); };
+  const getter = Object.defineProperty({}, "hidden", { get: forbidden });
+  assert.equal(isPlainProcessReplayData([Object.create(null), record]), true);
+  assert.equal(isPlainProcessReplayData({ nested: [getter] }), false);
+  assert.equal(isPlainProcessReplayData({ nested: [new Proxy({}, {
+    ownKeys: forbidden, getOwnPropertyDescriptor: forbidden, getPrototypeOf: forbidden,
+  })] }), false);
+  assert.equal(isPlainProcessReplayData({ nested: new Date(0) }), false);
   const checkpoint = count => {
     const { instance_sha256, ...body } = structuredClone(record);
     const value = { ...body, revision: count + 1, events: body.events.slice(0, count) };
@@ -291,6 +305,14 @@ async function replayIdentitySelectionCases(record) {
   assert.ok(returnIndex > 0);
   for (const count of [0, 1, returnIndex, returnIndex + 1, record.events.length]) {
     const value = checkpoint(count), expected = inspectAgenticProcess(value);
+    const immutable = checkpoint(count);
+    freezeShadow(immutable.model);
+    assert.deepEqual(inspectAgenticProcess(immutable), expected);
+    const shallow = checkpoint(count);
+    Object.freeze(shallow.model);
+    assert.deepEqual(inspectAgenticProcess(shallow), expected);
+    shallow.model.nodes[0].id = "changed_root";
+    assert.throws(() => inspectAgenticProcess(shallow), { code: "PROCESS_INSTANCE_INVALID" });
     // Exotic data takes the original lookup path through the same algorithm.
     assert.deepEqual(inspectAgenticProcess(new Proxy(value, {})), expected);
     const witnessProxy = structuredClone(value);
@@ -305,7 +327,7 @@ async function replayIdentitySelectionCases(record) {
   let injected = 0, optionReads = 0;
   const forged = () => { injected++; throw Error("UNTRUSTED_LOOKUP_CALLED"); };
   const options = { instance, cursor, occurrenceId: event.occurrence_id, returning: true, readOperation,
-    index: forged, models: forged, openModelSelection: forged, resolveCallTarget: forged, cursorToken: forged };
+    index: forged, models: forged, openModelSelection: forged, currentRootHash: forged, resolveCallTarget: forged, cursorToken: forged };
   Object.defineProperty(options, "lookups", { enumerable: true, get() { optionReads++; return forged; } });
   assert.deepEqual(resolveProcessFrameInput(options), event.resolution);
   assert.deepEqual(resolveProcessCallData(options), { resolution: event.resolution, witnesses: event.witnesses });
@@ -419,10 +441,16 @@ async function contractCases() {
   indirect.call_targets = [left, right].map(target => ({ ...processModelIdentity(target), model: target }));
   indirect.nodes[1].target = processModelIdentity(left); indirect.nodes[2].target = processModelIdentity(left);
   assert.throws(() => assertAgenticProcessModel(indirect), /PROCESS_CALL_RECURSION/);
-  const oversized = structuredClone(m), target = oversized.call_targets[0].model;
-  while (target.nodes.length < 257) target.nodes.push(seq(`extra_${target.nodes.length}`, []));
-  oversized.call_targets[0] = { ...processModelIdentity(target), model: target }; oversized.nodes[1].target = processModelIdentity(target); oversized.nodes[2].target = processModelIdentity(target);
-  assert.throws(() => assertAgenticProcessModel(oversized), /PROCESS_MODEL_INVALID/);
+  // Disconnected nodes fail the tree check within the v2 size limit.
+  // A target beyond that limit must fail earlier, during schema validation.
+  for (const [size, code] of [[257, "PROCESS_NOT_STRUCTURED"], [288, "PROCESS_NOT_STRUCTURED"], [289, "PROCESS_MODEL_INVALID"]]) {
+    const expanded = structuredClone(m), target = expanded.call_targets[0].model;
+    while (target.nodes.length < size) target.nodes.push(seq(`extra_${target.nodes.length}`, []));
+    expanded.call_targets[0] = { ...processModelIdentity(target), model: target };
+    expanded.nodes[1].target = processModelIdentity(target);
+    expanded.nodes[2].target = processModelIdentity(target);
+    assert.throws(() => assertAgenticProcessModel(expanded), { code });
+  }
   const legacy = JSON.parse(fs.readFileSync(new URL("../../tests/fixtures/agentic-process/compatible-work-and-review.json", import.meta.url)));
   assert.equal(createAgenticProcess({ instanceId: "historical", scopeId: "scope-1", model: legacy, policyPins: agenticPolicyPins(legacy) }).instance_sha256,
     "f0fbe15fcc0de419f62c000e842f73ce3ed5f61036086551454e80a185783575");

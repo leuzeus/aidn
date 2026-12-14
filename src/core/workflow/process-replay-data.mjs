@@ -8,6 +8,11 @@ export function isPlainProcessReplayData(value) {
   if (isProxy(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   if (Array.isArray(value) ? prototype !== Array.prototype : ![Object.prototype, null].includes(prototype)) return false;
-  return Object.values(Object.getOwnPropertyDescriptors(value)).every(row =>
-    Object.hasOwn(row, "value") && isPlainProcessReplayData(row.value));
+  // Read one descriptor at a time. Include non-enumerable names without
+  // constructing a second property table for each object in the journal.
+  for (const key of Object.getOwnPropertyNames(value)) {
+    const row = Object.getOwnPropertyDescriptor(value, key);
+    if (!row || !Object.hasOwn(row, "value") || !isPlainProcessReplayData(row.value)) return false;
+  }
+  return true;
 }

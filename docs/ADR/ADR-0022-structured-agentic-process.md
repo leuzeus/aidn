@@ -122,6 +122,12 @@ authority survives the invocation. This avoids rehashing every model at every
 ancestor lookup and refuses model mutation during a reader callback. All source
 receipt/input/output checks and subsequent service authority/CAS fences remain.
 
+Within private synchronous replay, the reducer can reuse the identity table's
+root digest when the instance contains only plain data and the entire model is
+frozen. The reader in that path is internal. Mutable models, replacement roots
+and public readers still require a fresh digest. No digest crosses a replay
+boundary.
+
 This is an executable source candidate pending exact-source qualification.
 Published STANDARD extraction, complete lifecycle coverage, ordinary-entry
 qualification and Native/Human/Provider/installed acceptance remain incomplete.
