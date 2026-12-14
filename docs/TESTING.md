@@ -435,8 +435,9 @@ and its prompt hash matches retained provenance. The prework counterexample
 accepts code punctuation in the transport schema but refuses it in a safe-prose
 field of the complete schema, naming the field without echoing its value.
 The same selector checks source-bound R05 evidence pairs at the actual
-controlled turn boundary. It expands the shared item rules in the instruction
-text and compares the full host schema. Single-reference and objective-only
+controlled turn boundary. It expands the instruction's `enum` of complete pairs
+with the shared item rules and compares the full host schema. Reversing the
+order of keys in a valid pair preserves acceptance. Single-reference and objective-only
 instructions retain their original form. Malformed digests, missing or extra
 fields, foreign names, crossed pairs and changed context are rejected.
 Duplicate references still fail the host semantic check. The hosted

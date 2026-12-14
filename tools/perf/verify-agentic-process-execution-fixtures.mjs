@@ -3821,12 +3821,16 @@ if (process.argv[2] === "--mixed-continue") {
     assert(JSON.stringify(compact).length < JSON.stringify(full).length);
     // Expand the common constraints and compare the entire original schema.
     const expanded = structuredClone(compact), evidence = expanded.properties.report.anyOf[1].properties.evidence_refs;
-    const { anyOf, ...common } = evidence.items;
-    evidence.items = { anyOf: anyOf.map(({ properties }) => ({ ...common, properties: {
-      ref: { ...common.properties.ref, ...properties.ref },
-      sha256: { ...common.properties.sha256, ...properties.sha256 },
+    const { enum: pairs, ...common } = evidence.items;
+    assert.deepEqual(pairs, refs);
+    evidence.items = { anyOf: pairs.map(({ ref, sha256 }) => ({ ...common, properties: {
+      ref: { ...common.properties.ref, const: ref },
+      sha256: { ...common.properties.sha256, const: sha256 },
     } })) };
     assert.deepEqual(expanded, full);
+    const reordered = { ...valid, report: { ...valid.report, evidence_refs: refs.map(({ ref, sha256 }) => ({ sha256, ref })) } };
+    assert.deepEqual(validateJsonSchema(reordered, textSchema, "$", { contractKind: "workflow-definition" }), []);
+    assertNativeActivityAnswer(reordered, contract, contextHash, bindings);
     const single = nativeActivityOutputBindings(contract, context, [refs[0]]);
     assert.deepEqual(prompted(single), nativeActivityAnswerSchema(contract, contextHash, single));
     for (const evidence of [

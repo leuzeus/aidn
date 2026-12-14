@@ -1097,8 +1097,9 @@ pair in its private answer schema. The provider transport retains these
 const/anyOf pairs even though it omits the generic hash pattern. The full host
 schema, semantic checks and fresh canonical evidence comparison remain
 mandatory. For multiple R05 references, the instruction text states the common
-object constraints once and lists each exact pair under `anyOf`. Host validation
-and the provider schema retain the expanded form. The historical objective-only
+object constraints once and lists complete reference and digest pairs under
+`enum`. Host validation and the provider schema retain the expanded form.
+The historical objective-only
 binding remains readable. A rejected answer remains unchanged and cannot
 trigger an automatic retry.
 
