@@ -1398,8 +1398,8 @@ their failed measurements remain distinct from uninstrumented qualification.
 
 The Windows DUAL writer case `artifact-disposition-recorded` exercises
 activation, Git scope, process creation identity and the artifact fence. The Git
-head fixture advances the branch while the real FILES reader opens
-`CURRENT-STATE.md` and verifies that the host observes the new commit.
+head fixture advances the branch as the SQLite reader returns the canonical
+`CURRENT-STATE.md` row and verifies that the host observes the new commit.
 It also covers branch changes, detached and unborn HEAD. The owner
 fixture checks a live process's immutable creation identity and freshly
 checks the termination of other processes. The project artifact fixture
@@ -1589,8 +1589,8 @@ The new internal diagnostic port is read-only and grants no reconciliation or
 resume authority. Native and human actors remain fixtures; this scenario does
 not establish published STANDARD execution or business-resource disposition.
 
-Run `verify-standard-drift-session-scope-fixtures.mjs --mode=files`, `--mode=dual`
-and `--mode=db-only` separately under recorded bounds. Each new disposable corpus
+Run `verify-standard-drift-session-scope-fixtures.mjs --mode=dual` and
+`--mode=db-only` separately under recorded bounds. Each new disposable corpus
 explicitly starts with absent canonical baseline history, captures its fence,
 then creates it through the artifact CAS port during an await. The test requires
 the original fence to refuse. Database cases keep its projection absent until
@@ -5973,8 +5973,8 @@ later PR/post-merge path still require their own full acceptance evidence.
 
 ### R05 scope after canonical baseline completion
 
-`node tools/perf/verify-standard-drift-session-scope-fixtures.mjs` checks files;
-use `--mode=dual` and `--mode=db-only` for canonical DB behavior. The fixture seeds
+`node tools/perf/verify-standard-drift-session-scope-fixtures.mjs` defaults to
+SQLite dual. Use `--mode=db-only` for the other SQLite profile. The fixture seeds
 baseline completion postimages explicitly, including a missing canonical INDEX,
 and checks actual audit references/content hashes, complete known scope, unchanged
 canonical metadata and detection of an unrelated path. Inspection must not create
