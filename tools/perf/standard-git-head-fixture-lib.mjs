@@ -3,6 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { createHash } from "node:crypto";
+import { StatementSync } from "node:sqlite";
+import { createArtifactStore } from "../../src/adapters/runtime/artifact-store.mjs";
+import { resolveRuntimeSqliteFile } from "../../src/application/runtime/runtime-persistence-service.mjs";
 import { execFileSync } from "node:child_process";
 import { fixturePhysicalStat } from "./fixture-physical-stat-lib.mjs";
 import { diagnosticFixtureWitness } from "./standard-terminal-diagnostic-fixture-lib.mjs";
@@ -60,30 +63,32 @@ export function verifyStandardGitHead() {
     git(["switch", "-c", "fixture-next"]); assert.equal(observed().branch, "fixture-next");
     for (const value of ["", "a".repeat(40), "a".repeat(40) + "\nrefs/tags/foreign\n", "a".repeat(40) + "\nHEAD\nextra\n"])
       assert.throws(() => readStandardGitHead(() => value), { code: "STANDARD_DRIFT_GIT_OBSERVATION_FAILED" });
-    // Change only the current ref as the real FILES reader opens its canonical
-    // document. A HEAD sampled during activation would return the old commit.
+    // Advance the ref as SQLite returns the canonical state. An observation
+    // reused from project activation would still contain the old commit.
     prepareActivationFixture(root);
-    const currentState = path.join(root, "docs", "audit", "CURRENT-STATE.md");
-    fs.mkdirSync(path.dirname(currentState), { recursive: true });
-    fs.writeFileSync(currentState, "active_session: none\n");
+    const store = createArtifactStore({ sqliteFile: resolveRuntimeSqliteFile({ targetRoot: root }) });
+    const currentState = "CURRENT-STATE.md";
+    try { store.upsertArtifact({ path: currentState, content: "active_session: none\n" }); }
+    finally { store.close(); }
     const previous = git(["rev-parse", "HEAD"]).trim();
     const next = git(["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
       "commit-tree", "HEAD^{tree}", "-p", previous, "-m", "advance during canonical read"]).trim();
     const operations = createStandardWorkflowOperations({ targetRoot: root });
-    const open = fs.openSync;
+    const get = StatementSync.prototype.get;
     let changed = false;
     try {
-      fs.openSync = (file, ...args) => {
-        if (!changed && file === currentState) {
-          changed = true;
+      StatementSync.prototype.get = function (...args) {
+        const row = get.apply(this, args);
+        if (!changed && args[0] === currentState && row?.path === currentState) {
           git(["update-ref", "HEAD", next, previous]);
+          changed = true;
         }
-        return open(file, ...args);
+        return row;
       };
       const scope = operations.observeScope();
       assert.equal(changed, true);
       assert.equal(scope.head, next);
-    } finally { fs.openSync = open; }
+    } finally { StatementSync.prototype.get = get; }
     return { checks: 19, exact_bigint_identity: true, fresh_per_invocation: true, current_after_document_read: true, unchanged_read_witnesses: true, native_started: false };
   } finally {
     const resolved = fs.realpathSync(root);

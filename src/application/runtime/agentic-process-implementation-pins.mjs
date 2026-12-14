@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { createHash } from "node:crypto";
+import { hash as hashBytes } from "node:crypto";
 import { shadowHash } from "../../core/workflow/shadow-json.mjs";
 
 // Bounded direct implementation closure. Existing runtime dependencies retain
@@ -373,10 +373,10 @@ files.push('src/application/runtime/standard-session-pr-record-history.mjs', 'sr
 files.push('src/application/runtime/standard-retained-session-integration-source.mjs', 'src/core/workflow/standard-retained-session-integration.mjs',
   'src/core/contracts/workflow-definition/standard-retained-session-integration-entry.v1.schema.json', 'src/core/contracts/workflow-definition/standard-retained-session-integration-proof.v1.schema.json',
   'src/core/contracts/workflow-definition/standard-workflow-entry-selection-output.v11.schema.json', 'src/core/contracts/workflow-definition/standard-session-branch-integrate-input.v2.schema.json');
+const sources = files.map(name => ({ name, href: new URL(`../../../${name}`, import.meta.url).href }));
 export function agenticProcessImplementationPins() {
-  const source = files.map(name => {
-    const data = fs.readFileSync(new URL(`../../../${name}`, import.meta.url));
-    return { path: name, sha256: createHash("sha256").update(data).digest("hex") };
-  });
+  const source = sources.map(({ name, href }) => ({
+    path: name, sha256: hashBytes("sha256", fs.readFileSync(new URL(href)), "hex"),
+  }));
   return { files: source, sha256: shadowHash(source), coverage: "direct distributed process implementation plus package manifest/version; dependency lock and installed versions require separate pins" };
 }

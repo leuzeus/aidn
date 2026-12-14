@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadStandardWorkflowStartupAssets } from "../../src/application/runtime/standard-workflow-startup-composition.mjs";
 import { standardWorkflowOperationBindings, assertStandardWorkflowImplementation } from "../../src/application/runtime/standard-workflow-operations.mjs";
@@ -57,6 +59,31 @@ test(relative + " bytes are direct fresh standard and process pins", () => {
     assert.notEqual(agenticProcessImplementationPins().sha256, before.sha256);
   } finally { fs.readFileSync = original; }
   assertStandardWorkflowImplementation(); assert.equal(agenticProcessImplementationPins().sha256, before.sha256);
+});
+test("source manifests reopen every address and hash the original ordered bytes", () => {
+  const original = fs.readFileSync, base = fileURLToPath(root);
+  function observe(check) {
+    const rows = [];
+    try {
+      fs.readFileSync = function(file, ...args) {
+        const bytes = Reflect.apply(original, this, [file, ...args]);
+        rows.push({ path: path.relative(base, fileURLToPath(file)).replaceAll("\\", "/"),
+          sha256: createHash("sha256").update(bytes).digest("hex") });
+        // A mutable address returned to the reader must never redirect a later observation.
+        file.pathname += ".stale";
+        return bytes;
+      };
+      return { result: check(), rows };
+    } finally { fs.readFileSync = original; }
+  }
+  const first = observe(assertStandardWorkflowImplementation);
+  assert.equal(shadowHash(first.rows), standardWorkflowOperationBindings()[0].implementation_sha256);
+  assert.deepEqual(observe(assertStandardWorkflowImplementation).rows, first.rows);
+  const { result, rows } = observe(agenticProcessImplementationPins);
+  assert.deepEqual(result.files, rows);
+  assert.equal(result.sha256, shadowHash(rows));
+  result.files[0].path = "changed";
+  assert.deepEqual(observe(agenticProcessImplementationPins).rows, rows);
 });
 test("published startup JSON is executable through the common IR contract and fixed registry", () => {
   const input = fresh(); assert.deepEqual(verifyStandardWorkflowStartupAssets(input), assets.source);
@@ -131,4 +158,33 @@ test("package-relative loading does not depend on the caller working directory",
   const source = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", code], { cwd: os.tmpdir(), encoding: "utf8", windowsHide: true }));
   assert.deepEqual(source, assets.source);
 });
+// Loading a recovery module records its own bytes and the already loaded
+// STANDARD fingerprint. Invoking it must observe the files again, even when
+// a prior request already checked them in this process.
+for (const [kind, entry] of [["session", "runStandardSessionRecoveryEntry"], ["validation", "runStandardValidationRecoveryEntry"]]) {
+  const module = new URL(`src/application/runtime/standard-${kind}-recovery-entry.mjs`, root);
+  await import(module.href); // Resolve dependencies before measuring the entry itself.
+  const watched = new URL("src/application/runtime/standard-workflow-operations.mjs", root);
+  let scans = 0, baseline = 0, changed = false;
+  const original = fs.readFileSync;
+  try {
+    fs.readFileSync = function(file, ...args) {
+      const data = Reflect.apply(original, this, [file, ...args]);
+      if (file?.href === module.href) baseline++;
+      if (file?.href !== watched.href) return data;
+      scans++;
+      return changed ? Buffer.concat([data, Buffer.from(" ")]) : data;
+    };
+    const run = (await import(module.href + "?observation"))[entry];
+    assert.equal(baseline, 1);
+    assert.equal(scans, 0);
+    await assert.rejects(run({ request: {} }), { code: `STANDARD_${kind.toUpperCase()}_RECOVERY_REQUEST_INVALID` });
+    assert.equal(scans, 1);
+    changed = true;
+    await assert.rejects(run({ request: {} }), { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+    assert.equal(scans, 2);
+  } finally { fs.readFileSync = original; }
+  checks++;
+  process.stdout.write(`PASS ${kind} recovery checks STANDARD on use and observes subsequent changes\n`);
+}
 console.log(JSON.stringify({ status: "PASS", checks, evidence: "published-startup-component-and-authority-validation", full_standard_workflow: "NOT_YET_DELIVERED", native: "NOT_RUN", installed_archive: "NOT_RUN" }));

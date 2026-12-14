@@ -435,9 +435,13 @@ and its prompt hash matches retained provenance. The prework counterexample
 accepts code punctuation in the transport schema but refuses it in a safe-prose
 field of the complete schema, naming the field without echoing its value.
 The same selector checks source-bound R05 evidence pairs at the actual
-controlled turn boundary. Malformed digests, foreign names, crossed pairs and
-changed context refuse; duplicate references still fail the host semantic
-check. The hosted composition requires the supplied evidence, while historical
+controlled turn boundary. It expands the instruction's `enum` of complete pairs
+with the shared item rules and compares the full host schema. Reversing the
+order of keys in a valid pair preserves acceptance. Single-reference and objective-only
+instructions retain their original form. Malformed digests, missing or extra
+fields, foreign names, crossed pairs and changed context are rejected.
+Duplicate references still fail the host semantic check. The hosted
+composition requires the supplied evidence, while historical
 objective-only bindings keep their reader. Refused producer bytes remain
 unchanged and no retry is started.
 These checks make no genuine Native call and do not establish the cause of
@@ -1394,8 +1398,8 @@ their failed measurements remain distinct from uninstrumented qualification.
 
 The Windows DUAL writer case `artifact-disposition-recorded` exercises
 activation, Git scope, process creation identity and the artifact fence. The Git
-head fixture advances the branch while the real FILES reader opens
-`CURRENT-STATE.md` and verifies that the host observes the new commit.
+head fixture advances the branch as the SQLite reader returns the canonical
+`CURRENT-STATE.md` row and verifies that the host observes the new commit.
 It also covers branch changes, detached and unborn HEAD. The owner
 fixture checks a live process's immutable creation identity and freshly
 checks the termination of other processes. The project artifact fixture
@@ -1585,8 +1589,8 @@ The new internal diagnostic port is read-only and grants no reconciliation or
 resume authority. Native and human actors remain fixtures; this scenario does
 not establish published STANDARD execution or business-resource disposition.
 
-Run `verify-standard-drift-session-scope-fixtures.mjs --mode=files`, `--mode=dual`
-and `--mode=db-only` separately under recorded bounds. Each new disposable corpus
+Run `verify-standard-drift-session-scope-fixtures.mjs --mode=dual` and
+`--mode=db-only` separately under recorded bounds. Each new disposable corpus
 explicitly starts with absent canonical baseline history, captures its fence,
 then creates it through the artifact CAS port during an await. The test requires
 the original fence to refuse. Database cases keep its projection absent until
@@ -5395,6 +5399,21 @@ IR execution require separate evidence.
 Changes to the shared pre-write implementation also change fixed-operation
 implementation pins. Run `verify-standard-workflow-model-fixtures.mjs` for that
 consumer even when the edited skill is not a node in the published components.
+The source manifest test compares ordered paths and SHA-256 digests against
+fresh byte reads, including repeated entries. It mutates the addresses exposed
+to the reader and a returned pin to verify that a later check resolves the
+original locations again. The manifest stores only module-relative locations.
+The session and validation recovery entries bind their own source bytes to
+the loaded STANDARD digest at import. The fixture verifies that importing
+these entries avoids a second STANDARD scan and that each recovery request
+still detects changed bytes. Both writers also check at preparation and
+before the protected write. Stale recovery plans require a fresh preview.
+The ordinary entry fixture counts activation Git lookups for the built-in
+mixed executor. Its scope and persistence share one fresh startup observation
+when target and default environment match. A new preview checks activation
+again and refuses an unavailable repository. The host reuses only the digests
+of its privately frozen model and source and returns independent policy maps.
+Different targets, custom environments and legacy ports retain separate reads.
 Refresh reviewed component bindings explicitly during source authoring, producing
 a new model/catalog revision; runtime loading must continue to refuse stale
 pins. Admission-only and pack-topology checks do not establish model loading.
@@ -5974,8 +5993,8 @@ later PR/post-merge path still require their own full acceptance evidence.
 
 ### R05 scope after canonical baseline completion
 
-`node tools/perf/verify-standard-drift-session-scope-fixtures.mjs` checks files;
-use `--mode=dual` and `--mode=db-only` for canonical DB behavior. The fixture seeds
+`node tools/perf/verify-standard-drift-session-scope-fixtures.mjs` defaults to
+SQLite dual. Use `--mode=db-only` for the other SQLite profile. The fixture seeds
 baseline completion postimages explicitly, including a missing canonical INDEX,
 and checks actual audit references/content hashes, complete known scope, unchanged
 canonical metadata and detection of an unrelated path. Inspection must not create

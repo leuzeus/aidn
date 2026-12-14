@@ -30,13 +30,20 @@ export function readWorkflowProjectExecutionAuthority({ targetRoot, env = proces
   return { project: projectAuthority(root, activation), persistence };
 }
 
+// The mixed host supplies only its fixed identity. The caller must resolve
+// the actual target and persistence together at this observation.
+export function mixedExecutionScopeId(project, persistence, host) {
+  if (project.stateMode !== host.state_mode) fail("STANDARD_PROCESS_AUTHORITY_CHANGED");
+  return shadowHash({ project: project.scope, persistence: persistence.binding_sha256, process_host: host });
+}
+
 function projectAuthority(root, activation) {
-  const mode = () => resolveConfigStateMode(readAidnProjectConfig(root).data) ?? "dual";
   if (!activation.active || activation.state !== "active" || activation.authorization?.status !== "authorized") fail("WORKFLOW_INSTANCE_ACTIVATION_REQUIRED");
   const context = resolveRuntimeProjectContext({ targetRoot: root });
-  return { stateMode: mode(), productVersion: readAgentRunFile(fileURLToPath(new URL("../../../VERSION", import.meta.url)), { json: false }).value.toString("utf8").trim(),
+  const config = readAidnProjectConfig(root).data;
+  return { stateMode: resolveConfigStateMode(config) ?? "dual", productVersion: readAgentRunFile(fileURLToPath(new URL("../../../VERSION", import.meta.url)), { json: false }).value.toString("utf8").trim(),
     scope: { target_sha256: shadowHash(process.platform === "win32" ? root.toLowerCase() : root), runtime_scope_id: context.runtime_scope_id,
-      persistence_sha256: shadowHash(readAidnProjectConfig(root).data?.runtime?.persistence ?? { backend: "sqlite" }),
+      persistence_sha256: shadowHash(config?.runtime?.persistence ?? { backend: "sqlite" }),
       activation: { authority_id: activation.authorization.authority_id, revision: activation.authorization.revision } } };
 }
 
