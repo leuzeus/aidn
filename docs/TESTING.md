@@ -5399,6 +5399,12 @@ the loaded STANDARD digest at import. The fixture verifies that importing
 these entries avoids a second STANDARD scan and that each recovery request
 still detects changed bytes. Both writers also check at preparation and
 before the protected write. Stale recovery plans require a fresh preview.
+The ordinary entry fixture counts activation Git lookups for the built-in
+mixed executor. Its scope and persistence share one fresh startup observation
+when target and default environment match. A new preview checks activation
+again and refuses an unavailable repository. The host reuses only the digests
+of its privately frozen model and source and returns independent policy maps.
+Different targets, custom environments and legacy ports retain separate reads.
 Refresh reviewed component bindings explicitly during source authoring, producing
 a new model/catalog revision; runtime loading must continue to refuse stale
 pins. Admission-only and pack-topology checks do not establish model loading.

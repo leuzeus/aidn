@@ -44,7 +44,7 @@ import { PR_TRIAGE_CONTRACT } from "../../core/workflow/standard-pr-triage.mjs";
 import { buildStandardPrTriageContext } from "./standard-pr-triage-context.mjs";
 import { CYCLE_AUDIT_CONTRACT } from "../../core/workflow/standard-cycle-audit.mjs";
 import { buildStandardCycleAuditContext } from "./standard-cycle-audit-context.mjs";
-import { readWorkflowProjectAuthority, readWorkflowProjectExecutionAuthority } from "./workflow-instance-composition.mjs";
+import { mixedExecutionScopeId, readWorkflowProjectAuthority, readWorkflowProjectExecutionAuthority } from "./workflow-instance-composition.mjs";
 import { createStandardWorkflowOperations, standardWorkflowOperationBindings, assertStandardWorkflowImplementation } from "./standard-workflow-operations.mjs";
 import { createStandardWorkflowArtifacts } from "./standard-workflow-artifacts.mjs";
 import { artifactContentHash } from "../../core/workflow/artifact-compare-swap.mjs";
@@ -120,6 +120,11 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
   const source = modelSource === null ? null : freezeShadow(structuredClone(assertStandardWorkflowModelSource(modelSource, model)));
   if (source) assertStandardWorkflowActivityOutputs(source, model, configuration.activity_outputs);
   const signer = createOperationJournalSigner(readSigningKey), initial = readWorkflowProjectAuthority({ targetRoot: configuration.target_root });
+  // These inputs belong to this host's private, deeply frozen model. The
+  // binding table, source files and activation remain live observations.
+  const policyPins = Object.freeze(agenticPolicyPins(model));
+  const host = Object.freeze({ version: 1, profile: "standard-mixed.v1", state_mode: initial.stateMode, key_id: signer.keyId,
+    model_sha256: shadowHash(model), model_source_sha256: source === null ? null : shadowHash(source) });
   const options = { targetRoot: configuration.target_root, stateMode: initial.stateMode, env: environment };
   const operations = createStandardWorkflowOperations({ targetRoot: configuration.target_root }), artifacts = createStandardWorkflowArtifacts({ targetRoot: configuration.target_root });
   const bindings = new Map(standardWorkflowOperationBindings().map(row => [row.id, row]));
@@ -155,14 +160,17 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     assertCurrentBindings();
     return readAuthorityObservation();
   }
+  function describeExecutionHost(targetRoot) {
+    if (targetRoot !== configuration.target_root || environment !== process.env) return null;
+    assertCurrentBindings();
+    assertStandardWorkflowImplementation();
+    return host;
+  }
   function readAuthorityObservation() {
     assertStandardWorkflowImplementation();
     const { project, persistence } = readWorkflowProjectExecutionAuthority({ targetRoot: configuration.target_root, env: environment });
-    if (project.stateMode !== initial.stateMode) fail("STANDARD_PROCESS_AUTHORITY_CHANGED");
-    return { persistence, authority: { scope_id: shadowHash({ project: project.scope, persistence: persistence.binding_sha256,
-      process_host: { version: 1, profile: "standard-mixed.v1", state_mode: project.stateMode, key_id: signer.keyId,
-        model_sha256: shadowHash(model), model_source_sha256: source === null ? null : shadowHash(source) } }),
-      model_sha256: shadowHash(model), policy_pins: agenticPolicyPins(model) } };
+    return { persistence, authority: { scope_id: mixedExecutionScopeId(project, persistence, host),
+      model_sha256: host.model_sha256, policy_pins: { ...policyPins } } };
   }
   function snapshot(productSha256 = readProductSha256?.()) {
     if (!/^[a-f0-9]{64}$/.test(productSha256 ?? "")) fail("STANDARD_PROCESS_PRODUCT_OBSERVATION_REQUIRED");
@@ -1964,7 +1972,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       const record = operationStore.read(id).record; signer.verify(record); return record; } }).input,
     readNativeActivity: readPreworkNativeActivity,
   });
-  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
+  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
     inspectRefusedClosureAudit,
     readRetainedValidationSessionStart, verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,
     selectOwnedCyclePlanning, selectCyclePrework, evaluateCyclePrework, evaluateCyclePlan, readCyclePlanEvaluation, observeCyclePlanContext, evaluateCycleReadiness, readCycleReadinessEvaluation, observeCycleReadinessContext, evaluateCycleWork, readCycleWorkEvaluation, inspectRetainedCycleTaskWork, readCycleValidationExecution, readCycleVerificationExecution, inspectRetainedCycleVerification, observeCycleAuditContext, observeCycleCloseContext, readCycleAuditActivity, readCycleCloseValidation, evaluateCycleTaskSelection, selectCycleExecutionSource, evaluateCycleTaskWork: (instance, input) => evaluateCycleWork(instance, input, CYCLE_TASK_WORK_CONTRACT), observeCanonicalResumeProduct, observeCycleVerificationContext, observeDriftContext, modelSource: source });
