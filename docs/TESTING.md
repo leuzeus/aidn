@@ -5390,6 +5390,10 @@ IR execution require separate evidence.
 Changes to the shared pre-write implementation also change fixed-operation
 implementation pins. Run `verify-standard-workflow-model-fixtures.mjs` for that
 consumer even when the edited skill is not a node in the published components.
+The source manifest test compares ordered paths and SHA-256 digests against
+fresh byte reads, including repeated entries. It mutates the addresses exposed
+to the reader and a returned pin to verify that a later check resolves the
+original locations again. The manifest stores only module-relative locations.
 Refresh reviewed component bindings explicitly during source authoring, producing
 a new model/catalog revision; runtime loading must continue to refuse stale
 pins. Admission-only and pack-topology checks do not establish model loading.

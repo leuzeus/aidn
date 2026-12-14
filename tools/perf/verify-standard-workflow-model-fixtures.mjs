@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadStandardWorkflowStartupAssets } from "../../src/application/runtime/standard-workflow-startup-composition.mjs";
 import { standardWorkflowOperationBindings, assertStandardWorkflowImplementation } from "../../src/application/runtime/standard-workflow-operations.mjs";
@@ -57,6 +59,31 @@ test(relative + " bytes are direct fresh standard and process pins", () => {
     assert.notEqual(agenticProcessImplementationPins().sha256, before.sha256);
   } finally { fs.readFileSync = original; }
   assertStandardWorkflowImplementation(); assert.equal(agenticProcessImplementationPins().sha256, before.sha256);
+});
+test("source manifests reopen every address and hash the original ordered bytes", () => {
+  const original = fs.readFileSync, base = fileURLToPath(root);
+  function observe(check) {
+    const rows = [];
+    try {
+      fs.readFileSync = function(file, ...args) {
+        const bytes = Reflect.apply(original, this, [file, ...args]);
+        rows.push({ path: path.relative(base, fileURLToPath(file)).replaceAll("\\", "/"),
+          sha256: createHash("sha256").update(bytes).digest("hex") });
+        // A mutable address returned to the reader must never redirect a later observation.
+        file.pathname += ".stale";
+        return bytes;
+      };
+      return { result: check(), rows };
+    } finally { fs.readFileSync = original; }
+  }
+  const first = observe(assertStandardWorkflowImplementation);
+  assert.equal(shadowHash(first.rows), standardWorkflowOperationBindings()[0].implementation_sha256);
+  assert.deepEqual(observe(assertStandardWorkflowImplementation).rows, first.rows);
+  const { result, rows } = observe(agenticProcessImplementationPins);
+  assert.deepEqual(result.files, rows);
+  assert.equal(result.sha256, shadowHash(rows));
+  result.files[0].path = "changed";
+  assert.deepEqual(observe(agenticProcessImplementationPins).rows, rows);
 });
 test("published startup JSON is executable through the common IR contract and fixed registry", () => {
   const input = fresh(); assert.deepEqual(verifyStandardWorkflowStartupAssets(input), assets.source);

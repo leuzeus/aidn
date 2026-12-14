@@ -2,7 +2,7 @@ import { runCloseSessionAdmitUseCase } from "./close-session-admit-use-case.mjs"
 import { analyzeStructuredArtifact } from "../../lib/workflow/structured-artifact-parser-lib.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { createHash } from "node:crypto";
+import { hash as hashBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createStandardWorkflowArtifacts, standardFail as fail } from "./standard-workflow-artifacts.mjs";
@@ -152,7 +152,7 @@ const files = [
   "close-session-hook-use-case.mjs", "session-close-objective-completion.mjs", "session-delivery-postimages.mjs",
   "standard-session-pr-merge-observe.mjs", "standard-session-pr-review-source.mjs", "standard-session-pr-review-effects.mjs", "standard-workflow-human-decisions.mjs", "standard-workflow-control-inbox.mjs", "standard-session-pr-review-control-source.mjs",
   "workflow-transition-lib.mjs", "workflow-transition-constants.mjs", "workflow-continuity-context-service.mjs", "pre-write-admit-use-case.mjs"];
-function implementation() {
+function implementationPaths() {
   const refs = [
     new URL("standard-retained-verification-source.mjs", import.meta.url),
     new URL("standard-retained-audit-source.mjs", import.meta.url),
@@ -367,7 +367,15 @@ new URL("standard-cycle-implementation.mjs", import.meta.url), new URL("../../co
   refs.push(...["native-interrupted-audit.mjs", "../../adapters/runtime/interrupted-audit-owner.mjs"].map(name => new URL(name, import.meta.url)));
   refs.push(...["native-startup-scope-failure.mjs","standard-native-owner-disposition.mjs","local-native-owner-retirement.mjs","../../core/workflow/native-owner-disposition.mjs","../../core/contracts/workflow-definition/native-owner-disposition-plan.v2.schema.json","../../core/contracts/workflow-definition/native-owner-disposition-authorization-request.v2.schema.json","../../core/contracts/workflow-definition/native-owner-disposition-receipt.v2.schema.json","../../core/contracts/workflow-definition/native-owner-disposition-record.v2.schema.json","../../core/contracts/workflow-definition/native-owner-disposition-plan.v1.schema.json","../../core/contracts/workflow-definition/native-owner-disposition-record.v1.schema.json","../../core/contracts/workflow-definition/native-owner-disposition-receipt.v1.schema.json","../../core/contracts/workflow-definition/native-owner-disposition-authorization-request.v1.schema.json","standard-native-allocation-assessment.mjs","../../core/workflow/native-allocation-assessment.mjs","../../core/contracts/workflow-definition/native-allocation-assessment.v1.schema.json"].map(name => new URL(name, import.meta.url)));
   const packageRoot = fileURLToPath(new URL("../../../", import.meta.url));
-  return shadowHash(refs.map(url => ({ path: path.relative(packageRoot, fileURLToPath(url)).replaceAll("\\", "/"), sha256: createHash("sha256").update(fs.readFileSync(url)).digest("hex") })));
+  return refs.map(url => ({ href: url.href, name: path.relative(packageRoot, fileURLToPath(url)).replaceAll("\\", "/") }));
+}
+// Only the ordered names and module-relative addresses are fixed. A fresh
+// URL and a full byte read are required for every entry on every check.
+const implementationSources = implementationPaths();
+function implementation() {
+  return shadowHash(implementationSources.map(({ name, href }) => ({
+    path: name, sha256: hashBytes("sha256", fs.readFileSync(new URL(href)), "hex"),
+  })));
 }
 const loadedImplementation = implementation();
 export function assertStandardWorkflowImplementation() {
