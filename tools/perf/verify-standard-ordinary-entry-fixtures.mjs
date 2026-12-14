@@ -1,4 +1,9 @@
 import assert from "node:assert/strict";
+import childProcess from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+import { resolveStandardWorkflowConfiguration } from "../../src/application/runtime/standard-workflow-entry.mjs";
+import { createStandardProcessAuthority } from "../../src/application/runtime/standard-process-authority.mjs";
+import { createProjectAgenticProcessExecution, readAgenticProductSnapshot } from "../../src/application/runtime/agentic-process-execution-composition.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -36,6 +41,39 @@ const request = { contract_version: "standard-workflow-execution.v1", execution:
       log_dir: directories.control, sqlite_home: directories.control } } },
   parameters: { session: { session_id: "S001", session_branch: "S001-ordinary", objective: "Ordinary STANDARD entry qualification" },
     cycle: { cycle_id: "C001", cycle_type: "FEATURE", title: "Unused cycle", objective: "No cycle in prefix" } } };
+// Both startup values use one live observation. A subsequent preview must
+// observe activation again, even when only the Git identity has changed.
+{
+  const { configuration, modelSource } = resolveStandardWorkflowConfiguration(request);
+  const authority = createStandardProcessAuthority({ configuration, model: loadStandardWorkflowAssets().model,
+    modelSource, readSigningKey: () => Buffer.alloc(32, 7),
+    readProductSha256: () => shadowHash(readAgenticProductSnapshot(configuration.product_root, configuration.product_files)) });
+  const first = authority.read(), expected = structuredClone(first);
+  first.policy_pins.changed = "local";
+  assert.deepEqual(authority.read(), expected);
+  const original = childProcess.spawnSync;
+  let activations = 0, unavailable = false;
+  try {
+    childProcess.spawnSync = function(command, args, options) {
+      if (command === "git" && args.includes("--git-common-dir")) {
+        activations++;
+        if (unavailable) return { status: 1, stdout: "" };
+      }
+      return original(command, args, options);
+    };
+    syncBuiltinESMExports();
+    const executor = createProjectAgenticProcessExecution(configuration, { processAuthority: authority });
+    assert.equal(activations, 1);
+    assert.equal(executor.preview().scope_id, expected.scope_id);
+    assert.equal(activations, 2);
+    unavailable = true;
+    assert.throws(() => executor.preview(), { code: "PROCESS_EXECUTION_PERSISTENCE_AUTHORITY_UNAVAILABLE" });
+    assert.equal(activations, 3);
+  } finally {
+    childProcess.spawnSync = original;
+    syncBuiltinESMExports();
+  }
+}
 const config = path.join(base, "configuration.json"), actionFile = path.join(base, "action.json"); fs.writeFileSync(config, JSON.stringify(request));
 const cli = fileURLToPath(new URL("../../bin/aidn.mjs", import.meta.url));
 const environment = { ...process.env, AIDN_STANDARD_HOST_HOME: directories.authority };
