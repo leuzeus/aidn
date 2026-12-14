@@ -13,7 +13,7 @@ import { createAgenticCodexSessions } from "../../adapters/agents/agentic-codex-
 import { CYCLE_PREWORK_CONTRACT } from "../../core/workflow/standard-cycle-prework.mjs";
 import { DRIFT_REPORT_CONTRACT, nativeActivityOutputSkill, nativeActivityOutputInstructions, nativeActivityAnswerInstructions, nativeActivityTransportSchema, nativeActivityOutputBindings } from "../../core/workflow/native-activity-output.mjs";
 import { CYCLE_WORK_CONTRACT, CYCLE_TASK_WORK_CONTRACT, isStandardCycleWorkContract } from "../../core/workflow/standard-cycle-work.mjs";
-import { readWorkflowProjectExecutionAuthority } from "./workflow-instance-composition.mjs";
+import { mixedExecutionScopeId, readWorkflowProjectExecutionAuthority } from "./workflow-instance-composition.mjs";
 import { agenticPolicyPins, assertAgenticProcessModel, processId, processFail as fail } from "../../core/workflow/agentic-process-model.mjs";
 import { isNativeResponseLimit } from "../../core/workflow/native-authorization-epoch.mjs";
 import { shadowHash, checkShadowJson } from "../../core/workflow/shadow-json.mjs";
@@ -169,8 +169,12 @@ export function createProjectAgenticProcessExecution(configuration, { rpcFactory
   const authorities = Object.fromEntries(Object.entries(config.authorities).map(([id, ref]) => [id, pinned(ref, [productRoot, reviewRoot]).toString("utf8")]));
   const skills = Object.fromEntries(Object.entries(config.skills ?? {}).map(([id, ref]) => [id, pinned(ref, [productRoot, reviewRoot]).toString("utf8")]));
   for (const role of processModels(model).flatMap(component => component.roles)) if (role.skills.some(skill => !Object.hasOwn(skills, skill))) fail("PROCESS_EXECUTION_SKILL_MISSING");
+  // Derive both startup values from one live project observation. No host
+  // port can supply or bypass the target's activation or persistence here.
+  const mixedHost = environment === process.env ? processAuthority?.describeExecutionHost?.(targetRoot) : null;
   const { project: authorityAtCreation, persistence } = readWorkflowProjectExecutionAuthority({ targetRoot, env: environment });
-  const scopeId = processAuthority ? processAuthority.read().scope_id : shadowHash({ project: authorityAtCreation.scope, persistence: persistence.binding_sha256 });
+  const scopeId = mixedHost ? mixedExecutionScopeId(authorityAtCreation, persistence, mixedHost)
+    : processAuthority ? processAuthority.read().scope_id : shadowHash({ project: authorityAtCreation.scope, persistence: persistence.binding_sha256 });
   function readAuthority() {
     // A mixed instance delegates project authority to its common host port.
     // Re-reading the same activation here would duplicate that live observation.

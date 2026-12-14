@@ -5390,6 +5390,21 @@ IR execution require separate evidence.
 Changes to the shared pre-write implementation also change fixed-operation
 implementation pins. Run `verify-standard-workflow-model-fixtures.mjs` for that
 consumer even when the edited skill is not a node in the published components.
+The source manifest test compares ordered paths and SHA-256 digests against
+fresh byte reads, including repeated entries. It mutates the addresses exposed
+to the reader and a returned pin to verify that a later check resolves the
+original locations again. The manifest stores only module-relative locations.
+The session and validation recovery entries bind their own source bytes to
+the loaded STANDARD digest at import. The fixture verifies that importing
+these entries avoids a second STANDARD scan and that each recovery request
+still detects changed bytes. Both writers also check at preparation and
+before the protected write. Stale recovery plans require a fresh preview.
+The ordinary entry fixture counts activation Git lookups for the built-in
+mixed executor. Its scope and persistence share one fresh startup observation
+when target and default environment match. A new preview checks activation
+again and refuses an unavailable repository. The host reuses only the digests
+of its privately frozen model and source and returns independent policy maps.
+Different targets, custom environments and legacy ports retain separate reads.
 Refresh reviewed component bindings explicitly during source authoring, producing
 a new model/catalog revision; runtime loading must continue to refuse stale
 pins. Admission-only and pack-topology checks do not establish model loading.
