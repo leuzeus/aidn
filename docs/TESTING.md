@@ -216,6 +216,16 @@ claim that the historical Native journal was closed. Authentication of the real
 signed source, current subject and physical retirement requires separate host
 evidence; these fixture cases call no model and grant no business effect.
 
+## Read-only dispatch return
+
+Run `node tools/perf/verify-standard-operation-disposition-fixtures.mjs dual --case=return-context`
+and repeat with `db-only`. A successful read uses the preview as its expected
+context and makes two live checks around the journal write. The fixture
+changes the context before and after recording the return, verifies signed
+records and rejects a second dispatch. It also exercises a blocked result,
+a write and an injected observer. Use `--case=effect_returned` and
+`--case=redelivery` separately for interrupted dispatch and recovery.
+
 ## Human decision previews
 
 In the STANDARD post-merge recovery fixture, the pending dispatch must return

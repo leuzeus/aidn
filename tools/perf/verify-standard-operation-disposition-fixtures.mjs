@@ -6,6 +6,7 @@ import { fork } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createStandardWorkflowFixture } from "./standard-workflow-fixture-lib.mjs";
+import { createStandardOperationDisposition } from "../../src/application/runtime/standard-operation-disposition.mjs";
 import { createStandardWorkflowOperationHost } from "../../src/application/runtime/standard-workflow-operation-host.mjs";
 import { createStandardWorkflowArtifacts } from "../../src/application/runtime/standard-workflow-artifacts.mjs";
 import { standardWorkflowOperationBindings } from "../../src/application/runtime/standard-workflow-operations.mjs";
@@ -78,7 +79,7 @@ if (process.argv.includes("--worker")) {
 }
 export async function verifyStandardOperationDisposition(mode = "dual", report = name => process.stdout.write(JSON.stringify({ pass: name }) + "\n"), only = null) {
   if (!["dual", "db-only"].includes(mode)) throw Error("FIXTURE_MODE_INVALID");
-  const cases = ["dispatch_reserved", "effect_returned", "redelivery", "disposition_recorded", "disposition_receipted", "concurrency", "foreign-fence", "fence-lost-after-write", ...WRITE_DISPOSITION_CASES, "prefix-change-during-grant", "disposition_control_reserved", "disposition_fence_acquired", "control-expired", "control-revoked", "acquired-revoked", "audit-revoked", ...WRITE_OWNER_INTENTION_CASES];
+  const cases = ["return-context", "dispatch_reserved", "effect_returned", "redelivery", "disposition_recorded", "disposition_receipted", "concurrency", "foreign-fence", "fence-lost-after-write", ...WRITE_DISPOSITION_CASES, "prefix-change-during-grant", "disposition_control_reserved", "disposition_fence_acquired", "control-expired", "control-revoked", "acquired-revoked", "audit-revoked", ...WRITE_OWNER_INTENTION_CASES];
   if (only !== null && !cases.includes(only)) throw Error("FIXTURE_CASE_INVALID");
   const selected = name => only === null || only === name;
   const owned = [], retained = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aidn-disposition-evidence-"));
@@ -123,6 +124,42 @@ export async function verifyStandardOperationDisposition(mode = "dual", report =
   const prepare = (host, config) => host.prepareOperationDisposition(config.operation_id, { expectedSha256: host.inspect("disposition").record.instance_sha256 });
   const apply = (host, plan) => host.applyOperationDisposition(plan, { write: true, expectedPlanSha256: shadowHash(plan) });
   try {
+    if (selected("return-context")) {
+      const root = createStandardWorkflowFixture(mode, owned), artifacts = createStandardWorkflowArtifacts({ targetRoot: root });
+      const store = createProcessDispatchRecordStore({ targetRoot: root, stateMode: mode });
+      const signer = createOperationJournalSigner(() => Buffer.alloc(32, 7));
+      for (const test of ["ordinary", "changed", "afterSave", "observed", "effect_returned", "dispatch_returned", "blocked", "write"]) {
+        const id = "op_" + shadowHash(test).slice(0, 40), snapshot = { revision: 1 };
+        const record = { operation_id: id, owner: { pid: process.pid }, instance_id: "return-context",
+          intent: { instance_id: "return-context", scope_id: H, model_sha256: H },
+          preview: { binding: { effect_class: test === "write" ? "mutating" : "read-only" }, snapshot } };
+        let current = snapshot, reads = 0, runs = 0;
+        const onBoundary = ["observed", "effect_returned", "dispatch_returned"].includes(test)
+          ? async phase => { if (phase === test) current = { revision: 2 }; } : undefined;
+        const port = createStandardOperationDisposition({ targetRoot: root, stateMode: mode, artifacts, signer,
+          observeBoundary: () => ({ authority: {}, context: snapshot }), onBoundary,
+          readContext() { return ++reads === 2 && test === "afterSave" ? { revision: 2 } : current; } });
+        const effect = async () => {
+          runs++;
+          if (test === "changed" || test === "write") current = { revision: 2 };
+          return { contract_version: "standard-operation-output.v1", operation_ref: test === "write" ? "session_initialize" : "context_reload",
+            outcome: test === "blocked" ? "blocked" : "completed", effect_status: test === "write" ? "confirmed" : "no_effect",
+            facts: {}, observations: {}, evidence_refs: [] };
+        };
+        if (["changed", "afterSave", "effect_returned", "dispatch_returned"].includes(test))
+          await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
+        else await port.run(record, effect);
+        const capsule = store.read(id).record;
+        signer.verify(capsule);
+        const returned = !["changed", "effect_returned"].includes(test);
+        assert.equal(capsule.phase, returned ? "returned" : "running", test);
+        assert.equal(capsule.context_after_sha256, returned ? shadowHash(test === "write" ? current : snapshot) : null, test);
+        assert.equal(reads, { ordinary: 2, changed: 1, afterSave: 2, observed: 3, effect_returned: 2, dispatch_returned: 3, blocked: 3, write: 3 }[test], test);
+        await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_ALREADY_DECLARED" });
+        assert.equal(runs, 1);
+        pass(mode + " return context " + test);
+      }
+    }
     for (const boundary of ["dispatch_reserved", "effect_returned"]) {
       if (!selected(boundary)) continue;
       const config = await setup(boundary); await crash(config, boundary);
@@ -292,7 +329,7 @@ export async function verifyStandardOperationDisposition(mode = "dual", report =
     for (const name of WRITE_OWNER_INTENTION_CASES) {
       if (selected(name)) checks += await verifyStandardOperationWriteDisposition(mode, report, name);
     }
-    process.stdout.write(JSON.stringify({ status: "PASS", checks, retained, mode, selected_case: only, full_selector: only === null, scope: "actual public one-operation host/read-only return; production artifact writer component; real child termination; fixture consent",
+    process.stdout.write(JSON.stringify({ status: "PASS", checks, retained, mode, selected_case: only, full_selector: only === null, scope: only === "return-context" ? "dispatch component with fixture effects and signed journal" : "actual public one-operation host/read-only return; production artifact writer component; real child termination; fixture consent",
       artifact_postimage_profile: only === null || WRITE_DISPOSITION_CASES.includes(only) ? "PASS_COMPONENT" : "NOT_RUN", full_standard: "NOT_RUN", native_human_provider_closure: "NOT_RUN", all_resource_disposition: "INCOMPLETE" }) + "\n");
     return checks;
   } finally {

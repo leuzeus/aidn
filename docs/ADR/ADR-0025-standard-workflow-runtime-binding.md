@@ -1000,6 +1000,17 @@ fences. The local VCS adapter joins the standard implementation hash inputs.
 Source pins are authored explicitly; exact-source qualification remains
 required. No causal performance gain or complete STANDARD/L4 claim follows.
 
+## Read-only dispatch return, 2026-12-15
+
+For a completed read-only operation with no effect and no injected dispatch
+observer, the host checks the live snapshot against the authenticated preview
+after dispatch. The journal uses that preview as its expected context. It
+still reads the live context immediately before and after recording the
+return. A change during the intervening await must fail the comparison even
+when the new context stays stable. Writes, other outcomes and injected
+observers retain the separate post-operation observation. No observation
+survives the operation or substitutes for a fresh authority check.
+
 ## Single fresh execution-authority observation, 2026-11-05
 
 The ordinary operation host uses the existing trusted execution-authority port
