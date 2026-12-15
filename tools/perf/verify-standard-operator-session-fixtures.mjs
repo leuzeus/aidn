@@ -193,7 +193,7 @@ try {
   const record = JSON.parse(fs.readFileSync(path.join(historical.target, "docs/audit/workflows/operation-records", q.operation_id + ".json")));
   assert.equal(record.results.length, 1);
   assert(record.results[0].output.evidence_refs.some(e => e.ref === awaited.evidence.ref && e.sha256 === selector.content_sha256));
-  console.log(JSON.stringify({ status: "PASS", proof: "independently signed fixture message through public STANDARD FILES with installed authorization",
+  console.log(JSON.stringify({ status: "PASS", proof: "independently signed fixture message through public STANDARD SQLite dual with installed authorization",
     receipts: 1, prompts: 0, cold_recovery: true, retained_after_revocation: true, genuine_codex_attestation: "SKIP" }));
 } finally {
   for (const dir of [historical.base, ...historical.owned]) fs.rmSync(dir, { recursive: true, force: true });
