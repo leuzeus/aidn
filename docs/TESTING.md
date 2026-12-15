@@ -8018,20 +8018,18 @@ are real disposable ports; no Native client or installed archive is exercised.
 ### Physical analysis handoff preparation candidate
 
 `node tools/perf/verify-standard-handoff-preparation-fixtures.mjs` creates fresh
-source-installed FILES, DUAL and DB-only projects, initializes actual v2 session
-metadata and runs the real start hook. Explicit fixture actor capabilities feed
-the application ports; they do not establish Human/control authentication. The
-checks exercise summary preview/CAS, the fixed four-path Git checkpoint with the
+source-installed SQLite projects in dual and db-only modes, initializes actual
+v2 session metadata and runs the real start hook. The summary and checkpoint
+share the session metadata Git port, as in the operation host. The fixture
+provides the actor capabilities. Human and control authentication remain
+outside its scope. The checks exercise summary preview/CAS, the fixed four-path Git checkpoint with the
 accepted initializer witness, strict handoff hook and hydration, non-importing
 synchronization, canonical runtime refresh and owner release. A stale visible
-projection is refused before any import/repair write. Optional FILES prerequisites
-are reported as skipped and their absent diagnostics are omitted from required
-runtime reads. Revocation during awaited summary/checkpoint preparation refuses
-before canonical or diagnostic effects and releases the owner. A HEAD change
-during the final post-write authorization
-retains UNKNOWN with its owner and no success facts. Closed successful disposable
-projects are removed only after resolved-path ownership checks; expected UNKNOWN
-and failed cases retain their original projects.
+projection is refused before any import/repair write. Revoking permission
+during summary or checkpoint preparation stops the operation before any
+canonical or diagnostic write and releases the owner. The fixture checks
+ownership and resolved paths before removing successful disposable projects.
+Failed cases retain their original projects.
 
 The required catalog has 384 ordered commands and preserves the exact original382
 prefix. Preparation remains at index381; the following process-discovery command

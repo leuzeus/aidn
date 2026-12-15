@@ -11,6 +11,7 @@ import { createStandardWorkflowArtifacts } from '../../src/application/runtime/s
 import { createStandardHandoffPreparation } from '../../src/application/runtime/standard-handoff-preparation.mjs';
 import { createStandardWorkflowGitCheckpoint } from '../../src/application/runtime/standard-workflow-git-checkpoint.mjs';
 import { runSyncDbFirstSelectiveUseCase } from '../../src/application/runtime/sync-db-first-selective-use-case.mjs';
+import { createLocalWorkflowGitCheckpoint } from '../../src/adapters/runtime/local-workflow-git-checkpoint.mjs';
 import { createLocalGitAdapter } from '../../src/adapters/runtime/local-git-adapter.mjs';
 import { createLocalProcessAdapter } from '../../src/adapters/runtime/local-process-adapter.mjs';
 import { assertModeWorkDecisionOutput } from '../../src/core/workflow/standard-mode-work-continuation.mjs';
@@ -47,7 +48,8 @@ export async function verifyStandardHandoffPreparationPorts({ modes = ['dual', '
     accepted.set(decisionId, { binding: 'mode_work_continue_decision', record: { operation_id: decisionId, preview: { prepared: { current_context: { session_id: 'S001' }, review: { session_id: 'S001' } } } }, output: decisionOutput });
     const readAccepted = (_instance, id, binding) => { if (revokeDuringCheckpoint) authorityRevoked = true; const found = accepted.get(id); assert(found, 'retained source'); assert.equal(found.binding, binding); return structuredClone(found); };
     let decisionContext = { session_id: "S001" };
-    const preparation = createStandardHandoffPreparation({ targetRoot: target, readAccepted, readCurrent: () => instance, readDecisionContext: () => { if (revokeDuringSummary) authorityRevoked = true; return structuredClone(decisionContext); }, observeScope: ops.observeScope });
+    const gitPort = createLocalWorkflowGitCheckpoint({ targetRoot: artifacts.root }, { profile: 'session-metadata-snapshot' });
+    const preparation = createStandardHandoffPreparation({ targetRoot: target, inspectGit: gitPort.inspect, readAccepted, readCurrent: () => instance, readDecisionContext: () => { if (revokeDuringSummary) authorityRevoked = true; return structuredClone(decisionContext); }, observeScope: ops.observeScope });
     const canonical = () => artifacts.readMany(handoffPreparationPaths('S001'), { includeMetadata: true }).map(({ path, sha256, metadata_sha256 }) => ({ path, sha256, metadata_sha256 }));
     const original = canonical(), status = git(target, 'status', '--porcelain');
     const input = { session_id: 'S001', decision_operation_id: decisionId }, summary = await preparation.prepareSummary(instance, input, summaryId);
@@ -69,7 +71,7 @@ export async function verifyStandardHandoffPreparationPorts({ modes = ['dual', '
     accepted.set(summaryId, { binding: 'handoff_summary_prepare', record: { operation_id: summaryId, preview: { input, prepared: summary } }, output: summaryOutput });
     const checkpoint = createStandardWorkflowGitCheckpoint({ targetRoot: target, readCurrent: () => instance, readContext: () => ({
       context_plan: summary.plan, context_output: summaryOutput, start_operation_id: op(mode + ':start'), start_output: startOutput,
-      initialization: { operation_id: op(mode + ':initialize'), plan: initialized.plan, output: initializedOutput } }) }, { handoff: true });
+      initialization: { operation_id: op(mode + ':initialize'), plan: initialized.plan, output: initializedOutput } }) }, { gitPort, handoff: true });
     const gitInput = { summary_operation_id: summaryId }, gitPlan = await checkpoint.prepare(instance, gitInput, gitId);
     assert.equal(gitPlan.can_apply, true, JSON.stringify(gitPlan));
     check(mode + ': Git scope is exactly four canonical metadata documents', H(gitPlan.plan.documents.map(row => row.path)) === H(handoffPreparationPaths('S001')));
