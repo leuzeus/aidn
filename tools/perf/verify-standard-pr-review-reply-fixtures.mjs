@@ -1900,10 +1900,12 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
       assert.notEqual((await start()).action, 'create_session_allowed');
       assert.notEqual((await runPrOrchestrateAdmitUseCase({ targetRoot })).action, 'post_merge_sync_complete',
         'a visible completion marker must not replace unaccepted canonical R09 history');
-      // The configured SQL fixture keeps the canonical OPEN record despite
-      // this deliberately forged visible completion marker.
-      assert.equal((await cycle()).reason_code, scenario === 'fast-forward-aged'
-        ? 'CYCLE_CREATE_SESSION_PR_OPEN' : 'CYCLE_CREATE_POST_MERGE_SYNC_REQUIRED');
+      // Every scenario here uses the same dual fixture. A forged visible
+      // completion cannot replace the canonical opening before acceptance.
+      const blocked = await cycle();
+      assert.equal(blocked.continuity_context_source, 'runtime-canonical-sqlite');
+      assert.equal(blocked.action, 'stop_pr_continuity');
+      assert.equal(blocked.reason_code, 'CYCLE_CREATE_SESSION_PR_OPEN');
     } finally { fs.writeFileSync(sessionFile, original); }
     if (advanced !== merged) {
       git(bare, 'update-ref', tip, merged, advanced);
