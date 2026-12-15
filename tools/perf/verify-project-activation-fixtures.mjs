@@ -200,6 +200,32 @@ try {
   });
   const recordFiles = [path.join(root, ".aidn/install/receipt.json"), path.join(packageRoot, "VERSION"),
     path.join(packageRoot, binding.entry), path.join(root, `.aidn/install/transactions/${json(root, ".aidn/install/receipt.json").last_transaction}.json`)];
+  const markers = ["global-migration.json", "pending.json"].map(name => path.join(root, ".aidn/install", name));
+  check("absent migration and installation markers are checked once without an observer", () => {
+    const before = snapshot(temp);
+    for (const beforeObserve of [undefined, null]) {
+      const observed = countRecordLeafScans(markers, () => readActivation({ targetRoot: root, beforeObserve }));
+      assert.equal(observed.result.state, "active");
+      assert.deepEqual(observed.scans, [1, 1]);
+    }
+    assert.deepEqual(snapshot(temp), before);
+  });
+  check("a pending marker appearing during observation or between reads blocks activation", () => {
+    for (const [index, marker] of markers.entries()) {
+      const reason = index === 0 ? "ACTIVATION_GLOBAL_MIGRATION_PENDING" : "ACTIVATION_INSTALLATION_PENDING";
+      let calls = 0;
+      try {
+        const observed = countRecordLeafScans([marker], () => readActivation({ targetRoot: root, beforeObserve: candidate => {
+          if (candidate === marker && ++calls === 2) fs.writeFileSync(marker, "{}\n", { flag: "wx" });
+        } }));
+        assert.equal(calls, 2);
+        assert.deepEqual(observed.scans, [2]);
+        assert.deepEqual(observed.result.errors, [reason]);
+        assert.deepEqual(readActivation({ targetRoot: root }).errors, [reason]);
+      } finally { if (fs.existsSync(marker)) fs.unlinkSync(marker); }
+      assert.equal(readActivation({ targetRoot: root }).state, "active");
+    }
+  });
   check("receipt package and transaction reads retain one complete final scan without observers", () => {
     const before = snapshot(temp);
     for (const beforeObserve of [undefined, null]) {

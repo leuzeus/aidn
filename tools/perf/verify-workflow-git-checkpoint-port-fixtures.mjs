@@ -36,6 +36,21 @@ try {
     assert.equal(f.port.inspect().changes.length, 3); assert.deepEqual(fs.readFileSync(path.join(f.root, ".git/index")), before);
     assert.equal(git(f.root, "rev-parse", "HEAD"), head);
   });
+  await test("handoff inspection sees a changed session checkout and refuses stale effects", async () => {
+    const { root, plan } = fixture();
+    const port = createLocalWorkflowGitCheckpoint({ targetRoot: root }, { profile: "session-metadata-snapshot" });
+    const inspectGit = port.inspect;
+    assert.deepEqual(inspectGit(), plan.observed);
+    git(root, "switch", "-c", "another-session");
+    git(root, "commit", "--allow-empty", "-m", "fixture head");
+    const current = inspectGit();
+    assert.equal(current.branch, "another-session");
+    assert.notEqual(current.head, plan.observed.head);
+    await assert.rejects(port.commit(plan, { assertAuthorized() {} }), { code: "WORKFLOW_GIT_PRECONDITION_CHANGED", effect_status: "no_effect" });
+    git(root, "config", "filter.other.required", "false");
+    assert.throws(inspectGit, { code: "WORKFLOW_GIT_FILTER_CONTEXT_CHANGED" });
+    assert.equal(git(root, "rev-parse", "HEAD"), current.head);
+  });
   await test("fresh inspection refuses unborn and detached HEAD without changing the index", () => {
     const f = fixture(), indexPath = path.join(f.root, ".git/index"), index = fs.readFileSync(indexPath);
     git(f.root, "symbolic-ref", "HEAD", "refs/heads/unborn");

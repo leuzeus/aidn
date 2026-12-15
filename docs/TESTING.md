@@ -216,6 +216,14 @@ claim that the historical Native journal was closed. Authentication of the real
 signed source, current subject and physical retirement requires separate host
 evidence; these fixture cases call no model and grant no business effect.
 
+## Human decision previews
+
+In the STANDARD post-merge recovery fixture, the pending dispatch must return
+the exact question and digest of the same authenticated operation record. A
+later read must reject the disposed question, including after a lost receipt
+acknowledgement. Decision submission still authenticates the current operation
+and the signed answer independently of the preview.
+
 ## Operator review documents and session closure form
 
 `tools/perf/verify-codex-decision-channel-fixtures.mjs` includes the review-document
@@ -1277,6 +1285,14 @@ snapshot input with individual document reads and count artifact worker
 calls. Change a required document in a disposable target and verify that both
 read paths observe the new hash.
 
+## Pending installation and migration markers
+
+The project activation fixture checks both absent markers on an active installation.
+Each read without an observer scans the entire path once, including the missing
+leaf. An observer keeps its two leaf callbacks and both scans. Creating a marker
+at the second callback must block activation with the specific migration or
+installation error. A new read must see that marker and then see its removal.
+
 ## Adjacent installation-record scans, 2026-11-06
 
 The activation fixture retains all earlier assertions and adds four checks for
@@ -1953,7 +1969,9 @@ Use `--empty-review` to check the R08 read-only selection and verification
 path with an empty accepted review. The fixture counts authentications and
 fresh queries, injects a new thread, changed head, incomplete pagination and a
 changed host binding between reads, and checks that a retained reader cannot
-start another request. An open thread still requires a reply and the ordinary
+start another request. The required-checks case verifies a new authentication
+for each empty review, both surrounding CI samples, and refusal of a changed
+run on the same commit. An open thread still requires a reply and the ordinary
 three authentications. Live GitHub latency, Native calls and merge execution
 remain outside this offline check.
 
@@ -4274,7 +4292,13 @@ generation switch and checks that an idle connection holds no operation
 lease. These remain fixture results.
 
 The operator-session fixture installs a scoped Codex form issuer policy
-and exercises the public STANDARD FILES host with a fixture MCP client.
+and exercises the public STANDARD host with a fixture MCP client on SQLite
+in dual mode. When the connector decides again after an interrupted delivery,
+the fresh question preview also locates the retained answer. The fixture
+requires one question read, one decision preview and one application, with
+one prompt and one canonical receipt. A change of question at the decision
+preview must refuse before application. Preparing an offer alone must leave
+the retained answer pending.
 Run `npm run perf:verify-standard-operator-session`. It checks the wrong chat,
 altered evidence, direct launch outside the desktop, cold resume, and a
 single accepted receipt. The stdio fixture in
@@ -5725,6 +5749,12 @@ repositories. It checks a metadata-only local object/ref/index checkpoint,
 read-only inspection, foreign/index/postimage/authorization refusals and
 post-ref uncertainty. `inspectCommit` distinguishes an observed commit from a
 fully reconciled index; replaying the effect is not recovery.
+
+One STANDARD operation host binds the session checkpoint and handoff checkpoint
+to the same local session metadata port. Handoff preparation receives only its
+inspection function. No Git observation is shared across inspections. The port
+fixture checks that a second inspection sees a new branch and HEAD, rejects
+the earlier plan, and detects a changed filter configuration.
 
 The port samples the repository root, gitdir, index path and HEAD in one Git
 invocation per inspection. The port fixture covers the existing unborn and
@@ -7988,20 +8018,18 @@ are real disposable ports; no Native client or installed archive is exercised.
 ### Physical analysis handoff preparation candidate
 
 `node tools/perf/verify-standard-handoff-preparation-fixtures.mjs` creates fresh
-source-installed FILES, DUAL and DB-only projects, initializes actual v2 session
-metadata and runs the real start hook. Explicit fixture actor capabilities feed
-the application ports; they do not establish Human/control authentication. The
-checks exercise summary preview/CAS, the fixed four-path Git checkpoint with the
+source-installed SQLite projects in dual and db-only modes, initializes actual
+v2 session metadata and runs the real start hook. The summary and checkpoint
+share the session metadata Git port, as in the operation host. The fixture
+provides the actor capabilities. Human and control authentication remain
+outside its scope. The checks exercise summary preview/CAS, the fixed four-path Git checkpoint with the
 accepted initializer witness, strict handoff hook and hydration, non-importing
 synchronization, canonical runtime refresh and owner release. A stale visible
-projection is refused before any import/repair write. Optional FILES prerequisites
-are reported as skipped and their absent diagnostics are omitted from required
-runtime reads. Revocation during awaited summary/checkpoint preparation refuses
-before canonical or diagnostic effects and releases the owner. A HEAD change
-during the final post-write authorization
-retains UNKNOWN with its owner and no success facts. Closed successful disposable
-projects are removed only after resolved-path ownership checks; expected UNKNOWN
-and failed cases retain their original projects.
+projection is refused before any import/repair write. Revoking permission
+during summary or checkpoint preparation stops the operation before any
+canonical or diagnostic write and releases the owner. The fixture checks
+ownership and resolved paths before removing successful disposable projects.
+Failed cases retain their original projects.
 
 The required catalog has 384 ordered commands and preserves the exact original382
 prefix. Preparation remains at index381; the following process-discovery command

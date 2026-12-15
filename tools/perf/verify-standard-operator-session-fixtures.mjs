@@ -89,7 +89,23 @@ try {
   otherClaim.evidence_refs = [codexFormEvidence(threadId, requestId, q, otherClaim)];
   const otherAnswer = signed({ ...body, authority_id: other.authority_id, payload: otherClaim }, secondOperator.privateKey);
   await assert.rejects(cold.submit(otherAnswer), /OPERATOR_ANSWER_ALREADY_RECORDED/);
-  const received = await cold.resume();
+  const decideAgain = enter => createCodexDecisionChannel({
+    session: session({ enter }), formIssuer, formSupported: () => true,
+    elicit: async () => assert.fail("must not prompt for the retained answer"),
+  }).decide({ threadId });
+  assert.equal((await cold.prepareFormOffer()).status, "retained");
+  await assert.rejects(decideAgain(options => {
+    assert(!options.execute);
+    if (!options.decisionSource) return runStandardWorkflowEntry(options);
+    return { preview: { kind: "decision", payload: { operation_id: q.operation_id, question: { ...q, changed: true } } } };
+  }), /OPERATOR_QUESTION_CHANGED/);
+  const stages = [];
+  const received = await decideAgain(options => {
+    stages.push(options.execute ? "apply" : options.decisionSource ? "decision" : "question");
+    return runStandardWorkflowEntry(options);
+  });
+  assert.deepEqual(stages, ["question", "decision", "apply"]);
+  assert.equal(answerCount, 1);
   assert.equal(received.choice, "COMMITTING"); assert.equal(received.outcome, "completed"); assert(received.receipt_id);
   assert.equal((await session().resume()).status, "workflow"); assert.deepEqual(session().session().last_receipt, received);
   await assert.rejects(session().submit(lastAnswer), /OPERATOR_QUESTION_CHANGED/);
@@ -104,7 +120,7 @@ try {
   assert.equal(operatorOffer(merge, "test-merge").subject_sha256, consent.subject_sha256);
   assertOperatorClaim(consent, merge, "test-merge");
   assert.throws(() => assertOperatorClaim(consent, { ...merge, subject: { ...subject, head_oid: "b".repeat(40) } }, "test-merge"), /OPERATOR_DECISION_CHANGED/);
-  console.log(JSON.stringify({ status: "PASS", proof: "installed Codex form issuer policy, fixture client and public STANDARD FILES host",
+  console.log(JSON.stringify({ status: "PASS", proof: "installed Codex form issuer policy, fixture client and public STANDARD SQLite dual host",
     answers: answerCount, receipts: 1, cold_resume: true, changed_merge_head_refused: true,
     wrong_conversation_refused: true, changed_form_evidence_refused: true, windows_live_client: "SKIP" }));
 } finally {
@@ -177,7 +193,7 @@ try {
   const record = JSON.parse(fs.readFileSync(path.join(historical.target, "docs/audit/workflows/operation-records", q.operation_id + ".json")));
   assert.equal(record.results.length, 1);
   assert(record.results[0].output.evidence_refs.some(e => e.ref === awaited.evidence.ref && e.sha256 === selector.content_sha256));
-  console.log(JSON.stringify({ status: "PASS", proof: "independently signed fixture message through public STANDARD FILES with installed authorization",
+  console.log(JSON.stringify({ status: "PASS", proof: "independently signed fixture message through public STANDARD SQLite dual with installed authorization",
     receipts: 1, prompts: 0, cold_recovery: true, retained_after_revocation: true, genuine_codex_attestation: "SKIP" }));
 } finally {
   for (const dir of [historical.base, ...historical.owned]) fs.rmSync(dir, { recursive: true, force: true });

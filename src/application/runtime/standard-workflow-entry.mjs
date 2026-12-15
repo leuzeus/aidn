@@ -211,8 +211,9 @@ export async function runStandardWorkflowAction({ request, configuration, parame
       }
     }
     if (next.kind === "operation_preview") return { kind: "operation", payload: { preview: next.preview } };
-    if (["human_wait", "operation_wait"].includes(next.kind)) return { kind: "dispatch", payload: { operation_id: next.operation_id,
-      journal_sha256: shadowHash(host.readOperation(next.operation_id)), ...(next.kind === "human_wait" ? { question: host.prepareDecision(next.operation_id) } : {}) } };
+    if (next.kind === "human_wait") return { kind: "dispatch", payload: host.prepareDecisionDispatch(next.operation_id) };
+    if (next.kind === "operation_wait") return { kind: "dispatch", payload: { operation_id: next.operation_id,
+      journal_sha256: shadowHash(host.readOperation(next.operation_id)) } };
     if (next.kind === "native_preview") {
       const epoch = prepareStandardNativeEpoch(host, authorization);
       if (epoch) return epoch;
