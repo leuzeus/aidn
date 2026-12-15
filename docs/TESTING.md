@@ -5726,6 +5726,12 @@ read-only inspection, foreign/index/postimage/authorization refusals and
 post-ref uncertainty. `inspectCommit` distinguishes an observed commit from a
 fully reconciled index; replaying the effect is not recovery.
 
+One STANDARD operation host binds the session checkpoint and handoff checkpoint
+to the same local session metadata port. Handoff preparation receives only its
+inspection function. No Git observation is shared across inspections. The port
+fixture checks that a second inspection sees a new branch and HEAD, rejects
+the earlier plan, and detects a changed filter configuration.
+
 The port samples the repository root, gitdir, index path and HEAD in one Git
 invocation per inspection. The port fixture covers the existing unborn and
 detached HEAD refusals, and `verify-retained-workflow-git-binding-fixtures.mjs`
