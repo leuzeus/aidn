@@ -1342,7 +1342,8 @@ async function qualifyQuestionRecovery({ base, scenario, git, bare, tip, merged,
   const live = await f.entry();
   assert.equal(live.preview.kind, 'dispatch');
   assert.equal(live.can_apply, false);
-  assert.deepEqual(live.preview.payload.question, question);
+  assert.deepEqual(live.preview.payload, { operation_id: id, journal_sha256: shadowHash(staged.record), question });
+  assert.deepEqual(f.host.prepareDecisionDispatch(id), live.preview.payload);
   if (scenario === 'recover-expired') assert.equal(await prepare(), null);
   assert.equal(f.journal.read(id).content_sha256, staged.content_sha256);
   assertClosed();
@@ -1384,11 +1385,15 @@ async function qualifyQuestionRecovery({ base, scenario, git, bare, tip, merged,
   f.allow(shadowHash(plan));
   const persisted = await apply(plan);
   const disposed = f.host.readJournal(id);
+  assert.throws(() => f.host.prepareDecisionDispatch(id), { code: 'STANDARD_PR_POST_MERGE_QUESTION_DISPOSED' });
   assert.deepEqual(disposed.preview, staged.record.preview);
   assert.deepEqual(disposed.intent, staged.record.intent);
   assert.deepEqual(disposed.grant, staged.record.grant);
   assert.equal(disposed.results.length, 1);
-  assert.deepEqual(disposed.results[0].receipt.facts, {});
+  // An aligned checkout completes without authorizing a fast-forward.
+  // Deferred recoveries must not select a route.
+  assert.deepEqual(disposed.results[0].receipt.facts, scenario === 'recover-aligned'
+    ? { session_pr_post_merge_fast_forward: false } : {});
   assert.equal(disposed.results[0].output.observations.choice, undefined);
   assertClosed();
   assert.equal(f.inspect().record.instance_sha256, expectedSha256);
@@ -1898,10 +1903,12 @@ async function qualifyPostMergeFetch(prefix, scenario = 'reconcile') {
       assert.notEqual((await start()).action, 'create_session_allowed');
       assert.notEqual((await runPrOrchestrateAdmitUseCase({ targetRoot })).action, 'post_merge_sync_complete',
         'a visible completion marker must not replace unaccepted canonical R09 history');
-      // The configured SQL fixture keeps the canonical OPEN record despite
-      // this deliberately forged visible completion marker.
-      assert.equal((await cycle()).reason_code, scenario === 'fast-forward-aged'
-        ? 'CYCLE_CREATE_SESSION_PR_OPEN' : 'CYCLE_CREATE_POST_MERGE_SYNC_REQUIRED');
+      // Every scenario here uses the same dual fixture. A forged visible
+      // completion cannot replace the canonical opening before acceptance.
+      const blocked = await cycle();
+      assert.equal(blocked.continuity_context_source, 'runtime-canonical-sqlite');
+      assert.equal(blocked.action, 'stop_pr_continuity');
+      assert.equal(blocked.reason_code, 'CYCLE_CREATE_SESSION_PR_OPEN');
     } finally { fs.writeFileSync(sessionFile, original); }
     if (advanced !== merged) {
       git(bare, 'update-ref', tip, merged, advanced);
