@@ -925,6 +925,15 @@ a productive STANDARD workflow, general UNKNOWN reconciliation or installation.
 The distributed STANDARD model remains partial until an extracted component and
 all remaining paths have their own traceability and execution evidence.
 
+## Installation and migration markers during activation
+
+The two pending markers use the local record reader during activation. Each
+marker is checked independently on every call, before trusting the receipt.
+With no observer, lexical validation leads directly to the final physical path
+scan. With an observer the original two scans and callback order remain. A
+missing marker is never remembered. Git resolution, revocation, recovery
+inspection and the order and reasons for refusal stay the same.
+
 ## Adjacent installation-record scan candidate, 2026-11-06
 
 Four activation reads previously called localPath immediately before readBytes:

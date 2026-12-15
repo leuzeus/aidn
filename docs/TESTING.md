@@ -1277,6 +1277,14 @@ snapshot input with individual document reads and count artifact worker
 calls. Change a required document in a disposable target and verify that both
 read paths observe the new hash.
 
+## Pending installation and migration markers
+
+The project activation fixture checks both absent markers on an active installation.
+Each read without an observer scans the entire path once, including the missing
+leaf. An observer keeps its two leaf callbacks and both scans. Creating a marker
+at the second callback must block activation with the specific migration or
+installation error. A new read must see that marker and then see its removal.
+
 ## Adjacent installation-record scans, 2026-11-06
 
 The activation fixture retains all earlier assertions and adds four checks for
