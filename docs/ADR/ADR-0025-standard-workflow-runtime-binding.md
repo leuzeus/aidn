@@ -4481,7 +4481,15 @@ actor and repository are fenced by the same protected transport used by the
 review readers.
 
 Two bounded inventories on the exact HEAD bracket a fresh review effects
-read. Each includes a final PR identity and open-state read. Full first pages
+read. Each includes a final PR identity and open-state read. When the base is
+unchanged and the accepted review has neither threads nor dispositions, the
+three reads inside this review may share one fresh provider authentication.
+Both CI inventories still authenticate separately. Each new qualification,
+including the one immediately before merge, repeats the entire sequence.
+A target advance or review with discussion retains separate authentications.
+The read scope never authorizes a write.
+
+Full first pages
 and ambiguous names, including collisions between the two kinds, are refused.
 Check runs must be completed and successful. Commit statuses must be
 successful on that exact commit. A rerun with a new identity changes the

@@ -126,7 +126,11 @@ export function createStandardPrReviewResolution({ readAcceptedResolutions, ...p
         fail('STANDARD_PR_TARGET_ADVANCE_UNPROVEN');
       if (advanced && selection.output.facts.session_pr_resolution_exception_required === true)
         fail('STANDARD_PR_RESOLUTION_EXCEPTION_BASE_CHANGED');
-      const observed = await inspect(instance, source, input, signal, { openBaseOid: advanced ? baseOid : undefined });
+      // The two independent CI inventories bracket this fresh, read-only review.
+      // Keep the ordinary reads when the target has advanced.
+      const observed = await inspect(instance, source, input, signal, {
+        openBaseOid: advanced ? baseOid : undefined, emptyReviewRead: !advanced,
+      });
       if (observed.reason) fail(observed.reason);
       let accepted, qualificationProof, expires = null;
       if (observed.exceptionRequired) {
