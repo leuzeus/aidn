@@ -136,19 +136,22 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     }
     return prior;
   }
-  function offerState(question, includePrior = false) {
+  function offerState(question, resumeRetained = false) {
     const slot = slotFor(question);
+    // Only decide can opt in on a fresh dispatch. The decision preview below
+    // still checks the current subject before the exact plan can be executed.
+    if (slot.envelope && resumeRetained) return receiveAnswer({ q: question, slot });
     if (slot.envelope) return { status: "retained", question_sha256: shadowHash(question) };
     return { status: "question", offer: { ...operatorOffer(question, slot.ref), repository: repositoryFor(question) },
-      ...(includePrior ? { prior_questions: priorFormQuestions(question) } : {}) };
+      prior_questions: priorFormQuestions(question) };
   }
-  async function prepareFormOffer(presented) {
+  async function prepareFormOffer(presented, { resumeRetained = false } = {}) {
     const planned = await run({}), action = planned.preview;
     if (action.kind === "dispatch" && action.payload.question) {
       const question = action.payload.question;
       if (question.expires_at_ms !== undefined && question.expires_at_ms <= Date.now()) return { status: "expired" };
       if (presented && !sameFormDecisionSubject(presented.question, question)) fail("OPERATOR_QUESTION_CHANGED");
-      return offerState(question, true);
+      return offerState(question, !presented && resumeRetained);
     }
     if (action.kind !== "question_recovery") return { status: "workflow", next: action.kind };
     const plan = action.payload.recovery_plan, original = postMergeQuestionRecord(plan.operation_id);
@@ -166,7 +169,7 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
     const question = staged.result?.details?.question;
     if (!question || shadowHash(postMergeQuestionRecord(question.operation_id).question) !== shadowHash(question)
       || !sameFormDecisionSubject(original.question, question)) fail("OPERATOR_QUESTION_CHANGED");
-    return offerState(question, true);
+    return offerState(question);
   }
   function verifyInputBinding(binding, answer, question) {
     const principal = authority.humanPrincipals().find(row => row.authority_id === answer.authority_id);
@@ -246,6 +249,9 @@ export function createStandardOperatorSession({ targetRoot, configuration, envir
       if (envelope) fail("OPERATOR_QUESTION_CHANGED");
       return state;
     }
+    return receiveAnswer(state, { planned, envelope, origin, inputBinding });
+  }
+  async function receiveAnswer(state, { planned, envelope, origin, inputBinding } = {}) {
     const { q, slot } = state;
     const answer = envelope ?? slot.envelope;
     if (!answer) return { status: "awaiting" };

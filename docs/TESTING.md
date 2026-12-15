@@ -4274,7 +4274,13 @@ generation switch and checks that an idle connection holds no operation
 lease. These remain fixture results.
 
 The operator-session fixture installs a scoped Codex form issuer policy
-and exercises the public STANDARD FILES host with a fixture MCP client.
+and exercises the public STANDARD host with a fixture MCP client on SQLite
+in dual mode. When the connector decides again after an interrupted delivery,
+the fresh question preview also locates the retained answer. The fixture
+requires one question read, one decision preview and one application, with
+one prompt and one canonical receipt. A change of question at the decision
+preview must refuse before application. Preparing an offer alone must leave
+the retained answer pending.
 Run `npm run perf:verify-standard-operator-session`. It checks the wrong chat,
 altered evidence, direct launch outside the desktop, cold resume, and a
 single accepted receipt. The stdio fixture in

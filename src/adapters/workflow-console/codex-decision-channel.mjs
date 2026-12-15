@@ -42,7 +42,8 @@ export function createCodexDecisionChannel({ session, elicit, formSupported, for
       const current = session.session();
       let principal = enrolled(current.principals);
       if (!principal || current.project_authorization && !formIssuer) fail("CODEX_DECISION_CHANNEL_NOT_ENROLLED");
-      const state = session.prepareFormOffer ? await session.prepareFormOffer() : await session.question();
+      const state = session.prepareFormOffer
+        ? await session.prepareFormOffer(undefined, { resumeRetained: true }) : await session.question();
       if (state.status === "retained") return session.resume();
       if (state.status !== "question") return state;
       let { offer } = state;
