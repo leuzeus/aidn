@@ -4301,6 +4301,15 @@ with the accepted response body, published after the review and triage fence.
 Every observed thread must be resolved. A successful receipt binds the exact
 subject, time interval and proof digests to the accepted triage and update.
 
+With no accepted review threads and no triage dispositions, each of reply
+selection, resolution selection and effect verification may authenticate the
+GitHub actor and repository once for its own read sequence. Each sequence
+still brackets a fresh review inventory with two thread observations. The
+protected host checks its manifest, profile, credentials, executables and
+repository at each transport boundary. The reader expires when that sequence
+ends. A later operation, write or merge cannot reuse this authentication.
+A change to the review still stops progression before merge.
+
 An outstanding correction, missing provider, absent reply, unresolved thread,
 unsupported top-level reply or changed review keeps the occurrence waiting.
 A provider or local authority refusal yields a blocked receipt. The existing

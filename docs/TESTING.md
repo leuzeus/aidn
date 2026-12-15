@@ -1938,7 +1938,7 @@ forgery assertion independently requires the envelope still be fresh. Invocation
 timings are descriptive wall times under the reported concurrent load.
 
 `node tools/perf/verify-standard-ordinary-github-fixtures.mjs` uses the same
-application entry as the CLI and console on a fresh FILES project. Only the
+application entry as the CLI and console on a fresh dual SQLite project. Only the
 external GitHub subprocess transports are doubled. Exact initialization reads
 the expected actor and repository. A mismatched actor and a changed manifest
 refuse before the instance write. The fixture also checks ambiguous origin,
@@ -1948,6 +1948,15 @@ real merge adapter protocol with the same transport double. The effect ports
 refuse missing grants before transport, and both named review waits retain
 their instance when the dedicated event source is absent. The ordinary entry
 also binds the explicit reviewer into the exact host trust digest.
+
+Use `--empty-review` to check the R08 read-only selection and verification
+path with an empty accepted review. The fixture counts authentications and
+fresh queries, injects a new thread, changed head, incomplete pagination and a
+changed host binding between reads, and checks that a retained reader cannot
+start another request. An open thread still requires a reply and the ordinary
+three authentications. Live GitHub latency, Native calls and merge execution
+remain outside this offline check.
+
 The review event component (`--review-event-only`) starts at a bounded event
 wait with fixture-seeded signed business context. It exercises the same
 private host and fixed GitHub query with a small pinned transport fixture and
