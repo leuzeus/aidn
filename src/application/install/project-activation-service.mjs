@@ -254,8 +254,8 @@ export function readActivation({ targetRoot = process.cwd(), beforeObserve } = {
     identity = resolveActivationTarget({ targetRoot, beforeObserve });
     authorization = readAuthority(identity, beforeObserve).document;
     if (authorization?.status === "revoked") return { state: "revoked", active: false, identity, authorization, receipt, errors };
-    if (readBytes(localPath(identity.target_root, ".aidn/install/global-migration.json", beforeObserve)) !== null) fail("ACTIVATION_GLOBAL_MIGRATION_PENDING");
-    if (readBytes(localPath(identity.target_root, ".aidn/install/pending.json", beforeObserve)) !== null) fail("ACTIVATION_INSTALLATION_PENDING");
+    if (readLocalRecord(identity.target_root, ".aidn/install/global-migration.json", beforeObserve) !== null) fail("ACTIVATION_GLOBAL_MIGRATION_PENDING");
+    if (readLocalRecord(identity.target_root, ".aidn/install/pending.json", beforeObserve) !== null) fail("ACTIVATION_INSTALLATION_PENDING");
     receipt = validateReceipt(identity, { beforeObserve });
     if (receipt?.activation && !authorization) fail("ACTIVATION_AUTHORITY_MISSING");
     if (!receipt || !Object.keys(receipt.assets).length) state = authorization ? "unprepared" : "absent";
