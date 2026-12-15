@@ -1953,7 +1953,9 @@ Use `--empty-review` to check the R08 read-only selection and verification
 path with an empty accepted review. The fixture counts authentications and
 fresh queries, injects a new thread, changed head, incomplete pagination and a
 changed host binding between reads, and checks that a retained reader cannot
-start another request. An open thread still requires a reply and the ordinary
+start another request. The required-checks case verifies a new authentication
+for each empty review, both surrounding CI samples, and refusal of a changed
+run on the same commit. An open thread still requires a reply and the ordinary
 three authentications. Live GitHub latency, Native calls and merge execution
 remain outside this offline check.
 

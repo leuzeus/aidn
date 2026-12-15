@@ -11,6 +11,8 @@ import { createStandardHostAuthority } from "../../src/adapters/runtime/standard
 import { createStandardWorkflowOperationHost } from "../../src/application/runtime/standard-workflow-operation-host.mjs";
 import { CODEX_STARTUP_ENVIRONMENT_PROFILES } from "../../src/core/agents/codex-startup-arguments.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
+import { createStandardPrMergeConsent } from "../../src/application/runtime/standard-session-pr-merge-consent.mjs";
+import { createStandardPrReviewResolution } from "../../src/application/runtime/standard-session-pr-review-resolution.mjs";
 import { createStandardPrReviewEffectsReader } from "../../src/application/runtime/standard-session-pr-review-effects.mjs";
 
 const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aidn-ordinary-github-"));
@@ -203,7 +205,7 @@ console.log("PASS host authenticates the dedicated read-only review effects prot
 if (process.argv.includes("--empty-review")) {
   const reviewPort = host.githubProvider.sessionReviewPort, instance = { instance_id: "prior", instance_sha256: "a".repeat(64) };
   let eventReads = 0;
-  const source = { sha256: "b".repeat(64), preMergeObservedUntil: 0, review: { threads: effects, evidence: { reviews: [] } },
+  const source = { updateId: "op_" + "c".repeat(40), sha256: "b".repeat(64), preMergeObservedUntil: 0, review: { threads: effects, evidence: { reviews: [] } },
     pullRequest: { ...effects.pull_request, url: "https://github.com/fixture/repository/pull/7", repository_id: "R_fixture",
       head_branch: "topic", base_branch: "dev" },
     triage: { record: { operation_id: replyOperation, preview: { prepared_at_ms: 0 } }, output: { observations: { dispositions: [] } } } };
@@ -216,13 +218,47 @@ if (process.argv.includes("--empty-review")) {
   };
   const authCount = () => calls.filter(args => args[0] === "auth").length;
   const count = authCount(), first = calls.length;
-  assert.equal((await observe(() => {})).unresolved, false);
+  const accepted = await observe(() => {});
+  assert.equal(accepted.unresolved, false);
   assert.equal(authCount() - count, 1);
   assert.equal(calls.slice(first).filter(args => args[1] === "graphql").length, 8);
   assert.equal(threadReads, 2);
   assert.equal(eventReads, 2);
   await observe(undefined, false);
-  assert.equal(authCount() - count, 4, "merge and write guards use ordinary reads");
+  assert.equal(authCount() - count, 4, "unscoped reads authenticate each collection");
+  // Exercise the check/consent boundary with an accepted empty review.
+  // The inventory before the review and the one after it remain independent.
+  const input = { triage_operation_id: replyOperation };
+  const gateInstance = { ...instance, events: [] };
+  const proof = { ...input, source_sha256: reader.source(instance, input).sha256, reply_proof_sha256: shadowHash([]),
+    thread_observation_sha256: accepted.last.observation_sha256, review_evidence_sha256: accepted.evidence.evidence_sha256 };
+  const record = { operation_id: "op_" + "b".repeat(40), preview: { input }, results: [{ receipt: { outcome: "completed" } }] };
+  const gate = createStandardPrReviewResolution({ reviewPort, readRetainedReview: () => source, readCurrent: () => gateInstance,
+    verifyEvent: async () => { eventReads++; }, readAcceptedResolutions: () => [],
+    readRetainedLatest: (_, binding) => {
+      if (binding === "session_pr_review_resolution_select")
+        return { record, output: { facts: { session_pr_threads_observed_resolved: true } } };
+      assert.equal(binding, "session_pr_review_effects_verify");
+      return { record, output: { facts: { session_pr_review_effects_verified: true }, observations: { proof } } };
+    } });
+  const samples = [];
+  const consent = createStandardPrMergeConsent({ resolution: gate, readCurrent: () => gateInstance, now: Date.now,
+    reviewPort: { async observeRequiredChecks() {
+      samples.push(authCount());
+      return { actor_id: binding.actor.node_id, policy_sha256: "a".repeat(64),
+        checks: [{ name: "build", kind: "check_run", producer_id: "APP_ci", result_id: samples.length === 4 ? "CI_rerun" : "CI_first",
+          result_sha256: "c".repeat(64) }] };
+    } } });
+  const firstGate = authCount(), queries = calls.length;
+  const checked = await consent.acceptChecks(gateInstance, input);
+  assert.equal(checked.outcome, "completed", checked.observations.reason_code);
+  assert.equal(checked.effect_status, "no_effect");
+  assert.equal(calls.slice(queries).filter(args => args[1] === "graphql").length, 8);
+  const rerun = await consent.acceptChecks(gateInstance, input);
+  assert.equal(rerun.observations.reason_code, "STANDARD_PR_CHECK_EVIDENCE_CHANGED");
+  assert.deepEqual(samples, [firstGate, firstGate + 1, firstGate + 1, firstGate + 2]);
+  assert.equal(eventReads, 8);
+  console.log("PASS each empty gate authenticates its own fresh review between two CI samples and rejects a rerun");
   await assert.rejects(observe((pr, n) => { if (n === 2) pr.headRefOid = tip; }), { code: "GITHUB_PR_SOURCE_CHANGED" });
   await assert.rejects(observe(pr => { pr.reviewThreads.totalCount = 1; }), { code: "GITHUB_PR_PAGINATION_INVALID" });
   const changed = await observe((pr, n) => {
