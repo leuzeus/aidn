@@ -1390,7 +1390,10 @@ async function qualifyQuestionRecovery({ base, scenario, git, bare, tip, merged,
   assert.deepEqual(disposed.intent, staged.record.intent);
   assert.deepEqual(disposed.grant, staged.record.grant);
   assert.equal(disposed.results.length, 1);
-  assert.deepEqual(disposed.results[0].receipt.facts, {});
+  // An aligned checkout completes without authorizing a fast-forward.
+  // Deferred recoveries must not select a route.
+  assert.deepEqual(disposed.results[0].receipt.facts, scenario === 'recover-aligned'
+    ? { session_pr_post_merge_fast_forward: false } : {});
   assert.equal(disposed.results[0].output.observations.choice, undefined);
   assertClosed();
   assert.equal(f.inspect().record.instance_sha256, expectedSha256);
