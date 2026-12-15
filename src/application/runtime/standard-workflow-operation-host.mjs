@@ -69,6 +69,7 @@ import { assertStandardPrCorrectionPlan } from "../../core/workflow/standard-ope
 import { createStandardSessionPrReviewObservation, createStandardSessionPrReviewContentObservation } from "./standard-session-pr-review-observe.mjs";
 import { createStandardSessionPrRedeliveryAuthority } from "./standard-session-pr-redelivery-authority.mjs";
 import { createLocalWorkflowBranchIntegration } from "../../adapters/runtime/local-workflow-branch-integration.mjs";
+import { createLocalWorkflowGitCheckpoint } from "../../adapters/runtime/local-workflow-git-checkpoint.mjs";
 import { createStandardSessionPrSuccessorAuthority } from "./standard-session-pr-successor-authority.mjs";
 import { createStandardSessionPrCheckpoint } from "./standard-session-pr-checkpoint.mjs";
 import { createStandardSessionPrUpdatePush } from "./standard-session-pr-update-push.mjs";
@@ -1043,6 +1044,9 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     readCurrent: id => current(id).record }) : null;
   const prCorrectionReview = prCorrectionCheckpoint ? createStandardPrCorrectionReview({ readCheckpoint: prCorrectionCheckpoint.readCompleted,
     readCycleInventory: () => artifacts.cycles().map(row => ({ cycle_id: row.cycle_id, path: row.path, sha256: row.sha256, metadata_sha256: artifacts.metadataHash(row.path) })) }) : null;
+  // Bind the session and handoff to the same repository and filter policy.
+  // Each inspection still reads the live binding, HEAD, index and worktree.
+  const gitPort = createLocalWorkflowGitCheckpoint({ targetRoot: artifacts.root }, { profile: "session-metadata-snapshot" });
   const sessionGitCheckpoint = processModels(model).some(component => component.nodes.some(node => node.binding_ref === "session_git_checkpoint")) ? createStandardWorkflowGitCheckpoint({ targetRoot, now, readCurrent: id => current(id).record,
     readContext(instance, input) {
       const context = acceptedForPromotion(instance, input.context_operation_id, "cycle_context_refresh", "STANDARD_GIT_ACCEPTED_CONTEXT_REQUIRED");
@@ -1055,8 +1059,8 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       if (initialized && initialized.record.preview.input.session_id !== context.record.preview.prepared.plan.input.session_id) fail("STANDARD_GIT_ACCEPTED_START_REQUIRED");
       return { context_plan: context.record.preview.prepared.plan, context_output: context.output, start_operation_id: startId, start_output: start.output,
         ...(initialized ? { initialization: { operation_id: initializationId, plan: initialized.record.preview.prepared.plan, output: initialized.output } } : {}) };
-    } }) : null;
-  const handoffPreparation = createStandardHandoffPreparation({ targetRoot, now, observeScope: operations.observeScope,
+    } }, { gitPort }) : null;
+  const handoffPreparation = createStandardHandoffPreparation({ targetRoot, now, observeScope: operations.observeScope, inspectGit: gitPort.inspect,
     readDecisionContext(instance, id) { const selected = acceptedForPromotion(instance, id, "mode_work_continue_decision", "STANDARD_HANDOFF_EXPLICIT_DECISION_REQUIRED");
       if (!processAuthority) fail("STANDARD_MODE_WORK_AUTHORITY_REQUIRED");
       return processAuthority.prepareModeWorkContinuation(instance, selected.record.preview.input, { version: 2 }).current_context; },
@@ -1073,7 +1077,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       if (start.record.preview.input.session_id !== id || initialized.record.preview.input.session_id !== id) fail("STANDARD_GIT_ACCEPTED_START_REQUIRED");
       return { context_plan: summary.record.preview.prepared.plan, context_output: summary.output, start_operation_id: startId, start_output: start.output,
         initialization: { operation_id: initializationId, plan: initialized.record.preview.prepared.plan, output: initialized.output } };
-    } }, { handoff: true });
+    } }, { gitPort, handoff: true });
   const promotionAuthority = processAuthority ? createStandardBaselinePromotionAuthority({ targetRoot,
     readAcceptedOperation: acceptedForPromotion, readTerminalRecord: readAcceptedTerminalRecord,
     readRetainedClosure: async (instance, input) => {
@@ -1890,6 +1894,10 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     sessionPrReviewReceiver, sessionPrUpdatePush, sessionPrecloseCheckpoint, sessionPush, snapshot,
     spike, terminalCheckpoint, verifyGrant, verifyGrantCurrent,
   })]);
+  function decisionQuestion(record) {
+    if (postMergeRecoveryResult(record)) fail("STANDARD_PR_POST_MERGE_QUESTION_DISPOSED");
+    return structuredClone(human.question(record));
+  }
   const operationHost = {
     initialize(input) {
       if (input.facts && Object.keys(input.facts).length) fail("STANDARD_HOST_AUTHENTICATED_FACTS_REQUIRED");
@@ -1933,10 +1941,11 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     prepareAcceptedOperationControl: (id, input) => disposition.previewAcceptedControl(id, input),
     applyOperationDisposition: (plan, input) => disposition.apply(plan, input),
     inspectDiagnostic,
-    prepareDecision(id) {
+    prepareDecision: id => decisionQuestion(retained(id).record),
+    prepareDecisionDispatch(id) {
+      // Bind both fields of this read-only preview to one authenticated journal version.
       const { record } = retained(id);
-      if (postMergeRecoveryResult(record)) fail("STANDARD_PR_POST_MERGE_QUESTION_DISPOSED");
-      return structuredClone(human.question(record));
+      return { operation_id: id, journal_sha256: shadowHash(record), question: decisionQuestion(record) };
     },
     async prepareQuestionRecovery(id, { expectedSha256, signal } = {}) {
       const target = recoveryTarget(id, expectedSha256);

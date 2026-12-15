@@ -925,6 +925,15 @@ a productive STANDARD workflow, general UNKNOWN reconciliation or installation.
 The distributed STANDARD model remains partial until an extracted component and
 all remaining paths have their own traceability and execution evidence.
 
+## Installation and migration markers during activation
+
+The two pending markers use the local record reader during activation. Each
+marker is checked independently on every call, before trusting the receipt.
+With no observer, lexical validation leads directly to the final physical path
+scan. With an observer the original two scans and callback order remain. A
+missing marker is never remembered. Git resolution, revocation, recovery
+inspection and the order and reasons for refusal stay the same.
+
 ## Adjacent installation-record scan candidate, 2026-11-06
 
 Four activation reads previously called localPath immediately before readBytes:
@@ -4481,7 +4490,15 @@ actor and repository are fenced by the same protected transport used by the
 review readers.
 
 Two bounded inventories on the exact HEAD bracket a fresh review effects
-read. Each includes a final PR identity and open-state read. Full first pages
+read. Each includes a final PR identity and open-state read. When the base is
+unchanged and the accepted review has neither threads nor dispositions, the
+three reads inside this review may share one fresh provider authentication.
+Both CI inventories still authenticate separately. Each new qualification,
+including the one immediately before merge, repeats the entire sequence.
+A target advance or review with discussion retains separate authentications.
+The read scope never authorizes a write.
+
+Full first pages
 and ambiguous names, including collisions between the two kinds, are refused.
 Check runs must be completed and successful. Commit statuses must be
 successful on that exact commit. A rerun with a new identity changes the

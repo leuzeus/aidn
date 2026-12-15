@@ -61,10 +61,20 @@ function runJson(script, args, env = {}) {
   return JSON.parse(stdout);
 }
 
+function seedSqlite(root) {
+  runJson("tools/perf/index-sync.mjs", [
+    "--target", root,
+    "--store", "sqlite",
+    "--with-content",
+    "--json",
+  ], {
+    AIDN_STATE_MODE: "db-only",
+    AIDN_INDEX_STORE_MODE: "sqlite",
+  });
+}
+
 function copyFixture(sourceRoot) {
-  const stamp = new Date().toISOString().replace(/[-:.]/g, "").replace("T", "T").replace("Z", "Z");
-  const tmpRoot = path.join(process.cwd(), "tests", "fixtures", `tmp-handoff-packet-${stamp}`);
-  fs.rmSync(tmpRoot, { recursive: true, force: true });
+  const tmpRoot = fs.mkdtempSync(path.join(process.cwd(), "tests", "fixtures", "tmp-handoff-packet-"));
   fs.cpSync(sourceRoot, tmpRoot, {
     recursive: true,
     filter(source) {
@@ -85,6 +95,7 @@ function main() {
     const script = path.resolve(repoRoot, "tools", "runtime", "project-handoff-packet.mjs");
 
     const runScenario = (scenarioRoot, extraArgs = [], env = {}) => {
+      seedSqlite(scenarioRoot);
       const outFile = path.join(scenarioRoot, "docs", "audit", "HANDOFF-PACKET.md");
       const before = digestOrNull(outFile);
       const result = spawnSync(process.execPath, [
@@ -201,15 +212,7 @@ function main() {
     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aidn-handoff-packet-"));
     const filelessRepo = path.join(tempRoot, "db-only-fileless");
     fs.cpSync(path.resolve(repoRoot, "tests/fixtures/perf-handoff/ready"), filelessRepo, { recursive: true });
-    runJson("tools/perf/index-sync.mjs", [
-      "--target", filelessRepo,
-      "--store", "sqlite",
-      "--with-content",
-      "--json",
-    ], {
-      AIDN_STATE_MODE: "db-only",
-      AIDN_INDEX_STORE_MODE: "sqlite",
-    });
+    seedSqlite(filelessRepo);
     fs.rmSync(path.join(filelessRepo, "docs", "audit", "CURRENT-STATE.md"), { force: true });
     fs.rmSync(path.join(filelessRepo, "docs", "audit", "RUNTIME-STATE.md"), { force: true });
     fs.rmSync(path.join(filelessRepo, "docs", "audit", "sessions", "S101-alpha.md"), { force: true });
@@ -271,21 +274,13 @@ function main() {
   } catch (error) {
     console.error(`ERROR: ${error.message}`);
     printUsage();
-    process.exit(1);
+    process.exitCode = 1;
   } finally {
     if (tempRoot && fs.existsSync(tempRoot)) {
       removePathWithRetry(tempRoot);
     }
     for (const targetTempRoot of tempRoots) {
       if (targetTempRoot && fs.existsSync(targetTempRoot)) {
-        removePathWithRetry(targetTempRoot);
-      }
-    }
-    const targetTempRoots = fs.readdirSync(path.join(process.cwd(), "tests", "fixtures"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("tmp-handoff-packet-"))
-      .map((entry) => path.join(process.cwd(), "tests", "fixtures", entry.name));
-    for (const targetTempRoot of targetTempRoots) {
-      if (fs.existsSync(targetTempRoot)) {
         removePathWithRetry(targetTempRoot);
       }
     }

@@ -123,6 +123,7 @@ export function createStandardWorkflowMixedHost({ configuration: suppliedConfigu
     acceptOperation: (id, input) => operations.accept(id, input),
     readOperation: id => operations.readJournal(id),
     prepareDecision: id => operations.prepareDecision(id),
+    prepareDecisionDispatch: id => operations.prepareDecisionDispatch(id),
     applyQuestionRecovery: (plan, input) => operations.applyQuestionRecovery(plan, input),
     receiveDecision: (id, input) => operations.receiveDecision(id, input),
     prepareControl: input => operations.prepareControl({ ...input, instanceId: configuration.instance_id }),

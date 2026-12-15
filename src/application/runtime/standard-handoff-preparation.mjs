@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStandardWorkflowArtifacts } from './standard-workflow-artifacts.mjs';
-import { createLocalWorkflowGitCheckpoint } from '../../adapters/runtime/local-workflow-git-checkpoint.mjs';
 import { createLocalGitAdapter } from '../../adapters/runtime/local-git-adapter.mjs';
 import { createLocalProcessAdapter } from '../../adapters/runtime/local-process-adapter.mjs';
 import { createCodexAgentAdapter } from '../../adapters/codex/codex-agent-adapter.mjs';
@@ -48,10 +47,9 @@ function summarize(text, input, at) {
 }
 // Fixed package capabilities. JSON inputs select accepted operation identities;
 // they supply neither an executor nor an import/repair permission.
-export function createStandardHandoffPreparation({ targetRoot, readAccepted, readCurrent, readDecisionContext, observeScope, now = Date.now }) {
-  if ([readAccepted, readCurrent, readDecisionContext, observeScope].some(value => typeof value !== 'function')) fail('STANDARD_HANDOFF_PREPARATION_CAPABILITY_REQUIRED');
+export function createStandardHandoffPreparation({ targetRoot, readAccepted, readCurrent, readDecisionContext, observeScope, inspectGit, now = Date.now }) {
+  if ([readAccepted, readCurrent, readDecisionContext, observeScope, inspectGit].some(value => typeof value !== 'function')) fail('STANDARD_HANDOFF_PREPARATION_CAPABILITY_REQUIRED');
   const artifacts = createStandardWorkflowArtifacts({ targetRoot }), root = artifacts.root;
-  const git = createLocalWorkflowGitCheckpoint({ targetRoot: root }, { profile: 'session-metadata-snapshot' });
   const physical = relative => agentRunPhysicalPath(path.join(root, relative), { missing: true });
   const active = signal => { if (signal?.aborted) fail('STANDARD_HANDOFF_PREPARATION_ABORTED'); };
   const rows = id => artifacts.readMany(handoffPreparationPaths(id), { required: handoffPreparationPaths(id), includeMetadata: true });
@@ -82,7 +80,7 @@ export function createStandardHandoffPreparation({ targetRoot, readAccepted, rea
     if (!acquired && artifacts.ownerPending()) return blocked('STANDARD_EFFECT_OWNER_RECONCILIATION_REQUIRED');
     const source = decision(instance, input), decisionContext = await readDecisionContext(instance, input.decision_operation_id);
     if (H(decisionContext) !== source.output.observations.current_context_sha256) fail("STANDARD_HANDOFF_DECISION_CONTEXT_CHANGED");
-    const documents = rows(input.session_id), state = identity(documents, input.session_id), scope = observeScope(), view = git.inspect();
+    const documents = rows(input.session_id), state = identity(documents, input.session_id), scope = observeScope(), view = inspectGit();
     if (!['none', '(none)', ''].includes(String(state.active_backlog ?? 'none').toLowerCase())) return blocked('STANDARD_HANDOFF_SHARED_PLANNING_REFRESH_REQUIRED');
     if (state.session_branch !== view.branch || scope.branch !== view.branch || scope.head !== view.head) fail('STANDARD_HANDOFF_PREPARATION_SCOPE_CHANGED');
     if (!view.index_clean || view.lock_present || view.changes.some(row => !documents.some(doc => 'docs/audit/' + doc.path === row.path)))
@@ -104,7 +102,7 @@ export function createStandardHandoffPreparation({ targetRoot, readAccepted, rea
     const plan = assertHandoffPreparationPlan(summary.record.preview.prepared.plan), checkpoint = readAccepted(instance, input.git_operation_id, 'handoff_git_checkpoint');
     if (checkpoint.record.preview.input.summary_operation_id !== input.summary_operation_id || checkpoint.output.outcome !== 'completed'
       || checkpoint.output.facts.handoff_git_checkpoint_completed !== true || !['confirmed', 'no_effect'].includes(checkpoint.output.effect_status)) fail('STANDARD_HANDOFF_GIT_CHECKPOINT_REQUIRED');
-    const id = plan.input.session_id, documents = rows(id), state = identity(documents, id), view = git.inspect(), scope = observeScope();
+    const id = plan.input.session_id, documents = rows(id), state = identity(documents, id), view = inspectGit(), scope = observeScope();
     if (H(pins(documents)) !== H(summary.output.observations.documents) || state.mode !== plan.mode) fail('STANDARD_HANDOFF_SUMMARY_CHANGED');
     const expectedHead = checkpoint.output.observations.git.commit_sha ?? checkpoint.output.observations.git.head;
     if (view.head !== expectedHead || view.branch !== plan.branch || !view.index_clean || view.lock_present || view.changes.length) fail('STANDARD_HANDOFF_GIT_CHECKPOINT_CHANGED');
