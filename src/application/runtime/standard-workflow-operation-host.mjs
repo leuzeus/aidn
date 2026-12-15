@@ -1890,6 +1890,10 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     sessionPrReviewReceiver, sessionPrUpdatePush, sessionPrecloseCheckpoint, sessionPush, snapshot,
     spike, terminalCheckpoint, verifyGrant, verifyGrantCurrent,
   })]);
+  function decisionQuestion(record) {
+    if (postMergeRecoveryResult(record)) fail("STANDARD_PR_POST_MERGE_QUESTION_DISPOSED");
+    return structuredClone(human.question(record));
+  }
   const operationHost = {
     initialize(input) {
       if (input.facts && Object.keys(input.facts).length) fail("STANDARD_HOST_AUTHENTICATED_FACTS_REQUIRED");
@@ -1933,10 +1937,11 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     prepareAcceptedOperationControl: (id, input) => disposition.previewAcceptedControl(id, input),
     applyOperationDisposition: (plan, input) => disposition.apply(plan, input),
     inspectDiagnostic,
-    prepareDecision(id) {
+    prepareDecision: id => decisionQuestion(retained(id).record),
+    prepareDecisionDispatch(id) {
+      // Bind both fields of this read-only preview to one authenticated journal version.
       const { record } = retained(id);
-      if (postMergeRecoveryResult(record)) fail("STANDARD_PR_POST_MERGE_QUESTION_DISPOSED");
-      return structuredClone(human.question(record));
+      return { operation_id: id, journal_sha256: shadowHash(record), question: decisionQuestion(record) };
     },
     async prepareQuestionRecovery(id, { expectedSha256, signal } = {}) {
       const target = recoveryTarget(id, expectedSha256);

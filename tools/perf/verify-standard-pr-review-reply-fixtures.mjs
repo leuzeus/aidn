@@ -1342,7 +1342,8 @@ async function qualifyQuestionRecovery({ base, scenario, git, bare, tip, merged,
   const live = await f.entry();
   assert.equal(live.preview.kind, 'dispatch');
   assert.equal(live.can_apply, false);
-  assert.deepEqual(live.preview.payload.question, question);
+  assert.deepEqual(live.preview.payload, { operation_id: id, journal_sha256: shadowHash(staged.record), question });
+  assert.deepEqual(f.host.prepareDecisionDispatch(id), live.preview.payload);
   if (scenario === 'recover-expired') assert.equal(await prepare(), null);
   assert.equal(f.journal.read(id).content_sha256, staged.content_sha256);
   assertClosed();
@@ -1384,6 +1385,7 @@ async function qualifyQuestionRecovery({ base, scenario, git, bare, tip, merged,
   f.allow(shadowHash(plan));
   const persisted = await apply(plan);
   const disposed = f.host.readJournal(id);
+  assert.throws(() => f.host.prepareDecisionDispatch(id), { code: 'STANDARD_PR_POST_MERGE_QUESTION_DISPOSED' });
   assert.deepEqual(disposed.preview, staged.record.preview);
   assert.deepEqual(disposed.intent, staged.record.intent);
   assert.deepEqual(disposed.grant, staged.record.grant);

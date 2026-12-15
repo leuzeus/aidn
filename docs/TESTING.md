@@ -216,6 +216,14 @@ claim that the historical Native journal was closed. Authentication of the real
 signed source, current subject and physical retirement requires separate host
 evidence; these fixture cases call no model and grant no business effect.
 
+## Human decision previews
+
+In the STANDARD post-merge recovery fixture, the pending dispatch must return
+the exact question and digest of the same authenticated operation record. A
+later read must reject the disposed question, including after a lost receipt
+acknowledgement. Decision submission still authenticates the current operation
+and the signed answer independently of the preview.
+
 ## Operator review documents and session closure form
 
 `tools/perf/verify-codex-decision-channel-fixtures.mjs` includes the review-document
