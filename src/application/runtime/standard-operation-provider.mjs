@@ -69,6 +69,7 @@ export function createStandardOperationProvider({
     };
     assertCurrent();
     const point = standardEntryPoint(parameters);
+    if (point === "session") return selectStandardEntry(parameters);
     if (point === 'retained_merge_consent') {
       const continuation = await processAuthority.retainedMergeConsentEntry(instance, parameters); assertCurrent();
       return selectStandardEntry(parameters, null, continuation);
@@ -112,8 +113,9 @@ export function createStandardOperationProvider({
       const continuation = await retainedCompletionEntry(instance, parameters); assertCurrent();
       return selectStandardEntry(parameters, null, continuation);
     }
-    const admission = point !== "session"
-      ? await operations.admitCycleEntry({ contract_version: "standard-cycle-entry-input.v1", session_id: parameters.session?.session_id, cycle_id: null }) : null;
+    const admission = await operations.admitCycleEntry({
+      contract_version: "standard-cycle-entry-input.v1", session_id: parameters.session?.session_id, cycle_id: null,
+    });
     assertCurrent();
     const continuation = admission?.outcome === "completed" && admission.facts.cycle_entry_resume_allowed
       ? await (point === "retained_closure" ? retainedClosureEntry(instance, parameters, admission) : point === "retained_audit" ? processAuthority.retainedAuditEntry(instance, parameters, admission) : point === "retained_verification" ? processAuthority.retainedVerificationEntry(instance, parameters, admission) : point === "retained_validation" ? processAuthority.retainedValidationEntry(instance, parameters, admission)
