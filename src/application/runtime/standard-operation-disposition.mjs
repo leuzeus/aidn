@@ -101,9 +101,11 @@ const ownerPlanSha = record => record.intent.binding_ref === prIncidentCloseOper
   ? record.preview.prepared?.plan?.closure_plan_sha256 : record.intent.binding_ref === handoffPublicationOperation
     ? record.preview.prepared?.plan?.packet_plan_sha256 : record.preview.prepared?.plan_sha256;
 
+const noBoundary = async () => {};
+
 export function createStandardOperationDisposition({ targetRoot, stateMode, signer, artifacts, readOperation,
   readInstance, readAuthority, readContext, observeBoundary, inventory, dispositionSource, appendResult, makeReceipt, confirmPrCheckpoint, confirmPrIncidentClose, confirmHandoffPublication, prepareHandoffContinuation, applyHandoffContinuation, confirmHandoffContinuation, prepareHandoffBeforeEffect, applyHandoffBeforeEffect, confirmHandoffBeforeEffect, preparePrIncidentContinuation, applyPrIncidentContinuation, confirmPrIncidentContinuation, confirmInterruptedReopen,
-  onBoundary = async () => {}, onLocalResource = () => {}, now = Date.now }) {
+  onBoundary = noBoundary, onLocalResource = () => {}, now = Date.now }) {
   const dispatches = createProcessDispatchRecordStore({ targetRoot, stateMode });
   const acceptance = new AsyncLocalStorage();
   const dispositions = createWorkflowRecordStore({ targetRoot, stateMode, descriptor: { pathForId: dispositionPath,
@@ -945,7 +947,11 @@ export function createStandardOperationDisposition({ targetRoot, stateMode, sign
       });
       const output = await withStandardDispatchContext(capability, effect);
       assertStandardOperationOutput(output);
-      const contextAfter = shadowHash(readContext());
+      // The host just matched a successful read to the signed preview. Keep
+      // both live checks around the journal write bound to that same subject.
+      const unchanged = onBoundary === noBoundary && record.preview.binding?.effect_class === "read-only"
+        && output.outcome === "completed" && output.effect_status === "no_effect";
+      const contextAfter = shadowHash(unchanged ? record.preview.snapshot : readContext());
       await onBoundary("effect_returned", record.operation_id);
       if (shadowHash(readContext()) !== contextAfter) fail("PROCESS_DISPATCH_CONTEXT_CHANGED");
       saveDispatch(readDispatch(record.operation_id, record), { phase: "returned", output, output_sha256: shadowHash(output), context_after_sha256: contextAfter });

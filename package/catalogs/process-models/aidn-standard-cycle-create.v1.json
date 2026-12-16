@@ -1,7 +1,7 @@
 {
   "contract_version": "agentic-process-model.v2",
   "model_id": "aidn-standard-cycle-create",
-  "revision": 557,
+  "revision": 558,
   "participants": [
     {
       "id": "project"
@@ -11,11 +11,11 @@
   "policies": [],
   "entry": "cycle_create",
   "operation_pins": {
-    "cycle_context_refresh": "ab151cf9e3425424f414a8cb5a61511cd2a487223b95ded6e84b2a05a888dd89",
-    "cycle_admit": "9f97581da1eaa9ccee18027e55420b5de18b0b5790a60691f6d9d9c340d9c3ae",
-    "cycle_initialize": "e804d576fe73da951d1118ee6ec61d8f60955b5a251565e976d61798841c8659",
-    "branch_cycle_audit": "77fc13ac21d3bda0918857dd0276d1c51871b1643594234caa47cf7353447a95",
-    "cycle_checkpoint_finalize": "f619673475f47ef241b77d2b968368a86bb336bbf246cf74226605e3d4e0c792"
+    "cycle_context_refresh": "90302996e3a029a7a9a6931b5fd083569d9a5b65b2021c3005ee071b3dad4cae",
+    "cycle_admit": "288df5536d4c23943f8a683e0996b9bb4f4f84cfff7f0a7ee12a8173048e55db",
+    "cycle_initialize": "596b97cb3b97c2c616754178991acc59e5ee3c9f35ab30cd09d2120555fd9609",
+    "branch_cycle_audit": "30b465eda25f88564e90a02092fd152f87a9a28d13ba31b4389efbf9d3aed52e",
+    "cycle_checkpoint_finalize": "4c40f650bfca10009fb20408836762f16219a9cc27f2dee0c7f295723b4e7dcd"
   },
   "nodes": [
     {

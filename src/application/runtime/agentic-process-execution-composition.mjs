@@ -80,7 +80,13 @@ export function assertNativeResponseLimitEnforceable(maxResponses, controlledFix
   if (maxResponses !== null && controlledFixture !== true) fail("PROCESS_EXECUTION_RESPONSE_LIMIT_UNENFORCEABLE");
 }
 
-export function createProjectAgenticProcessExecution(configuration, { rpcFactory, artifactStoreFactory, environment = process.env, allocationAuthority, processAuthority } = {}) {
+export function createProjectAgenticProcessExecution(configuration, options) {
+  return composeProjectAgenticProcessExecution(configuration, options).executor;
+}
+
+// The journal and the executor must select the same stores. Keep this local
+// composition detail out of the executor port and the public preview.
+export function composeProjectAgenticProcessExecution(configuration, { rpcFactory, artifactStoreFactory, environment = process.env, allocationAuthority, processAuthority } = {}) {
   if (allocationAuthority != null && typeof allocationAuthority.admit !== "function") fail("PROCESS_EXECUTION_ALLOCATION_AUTHORITY_INVALID");
   if (processAuthority != null && (processAuthority.profile !== "standard-mixed.v1" || typeof processAuthority.read !== "function")) fail("PROCESS_EXECUTION_PROCESS_AUTHORITY_INVALID");
   if (checkShadowJson(configuration) || configuration.contract_version !== "agentic-process-execution.v1") fail("PROCESS_EXECUTION_CONFIGURATION_INVALID");
@@ -199,7 +205,7 @@ export function createProjectAgenticProcessExecution(configuration, { rpcFactory
     return { scope_id: scopeId, model_sha256: shadowHash(model), policy_pins: agenticPolicyPins(model) };
   }
   function productSnapshot(root = productRoot) { return readAgenticProductSnapshot(root, config.product_files); }
-  return Object.freeze({
+  const executor = Object.freeze({
     preview() { readAuthority(); return { contract_version: "agentic-process-execution-preview.v1", scope_id: scopeId,
       model_sha256: shadowHash(model), criteria_sha256: config.criteria.sha256, product_sha256: shadowHash(productSnapshot()), persistence, native_started: false, written: false }; },
     async run({ execute = false, authorization, signal, persistenceBinding = persistence.binding_sha256 } = {}) {
@@ -562,4 +568,5 @@ export function createProjectAgenticProcessExecution(configuration, { rpcFactory
       return result;
     },
   });
+  return { executor, stateMode: authorityAtCreation.stateMode };
 }

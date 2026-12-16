@@ -10,7 +10,7 @@ import { createStandardWorkflowMixedHost } from "../../src/application/runtime/s
 import { createAgenticProcessStore } from "../../src/adapters/runtime/agentic-process-store.mjs";
 import { standardWorkflowOperationBindings } from "../../src/application/runtime/standard-workflow-operations.mjs";
 import { readWorkflowProjectExecutionAuthority } from "../../src/application/runtime/workflow-instance-composition.mjs";
-import { createOperationJournalSigner, operationJournalId, operationJournalPath, operationOutputRef } from "../../src/core/workflow/process-operation-journal.mjs";
+import { createOperationJournalSigner, operationJournalId, operationOutputRef } from "../../src/core/workflow/process-operation-journal.mjs";
 import { createProcessOperationJournalStore } from "../../src/adapters/runtime/process-operation-journal-store.mjs";
 import { createNativeAllocationJournalStore } from "../../src/adapters/runtime/native-allocation-journal-store.mjs";
 import { nativeJournalId, assertNativeCheckpointEvidence } from "../../src/core/workflow/native-allocation-journal.mjs";
@@ -66,7 +66,8 @@ try {
   const open = (config = configuration, readSigningKey = () => key) => createStandardProcessAuthority({ configuration: config, model, readSigningKey,
     readProductSha256: () => { throw Error("HISTORICAL_DIAGNOSTIC_PRODUCT_READ_UNEXPECTED"); } });
   const authority = open();
-  createAgenticProcessStore({ targetRoot: root, stateMode: "dual" }).compareAndSwap(instance, null);
+  const instances = createAgenticProcessStore({ targetRoot: root, stateMode: "dual" });
+  instances.compareAndSwap(instance, null);
   let authorizations = 0, nativeControllers = 0;
   const host = createStandardWorkflowMixedHost({ configuration, readSigningKey: () => key,
     authorize: async () => { authorizations++; throw Error("UNEXPECTED_AUTHORIZATION"); } },
@@ -96,15 +97,26 @@ try {
     () => host.dispatchOperation(journals[0].operation_id, { write: true, diagnostic: true }),
     () => host.acceptOperation(journals[0].operation_id, { write: true, diagnostic: true })]) await assert.rejects(action);
   test("public effect and dispatch ports retain current binding fences", () => assert.deepEqual({ authorizations, nativeControllers }, { authorizations: 0, nativeControllers: 0 }));
-  const file = path.join(root, "docs/audit", operationJournalPath(journals[0].operation_id));
+  // Diagnostic readers authenticate canonical records even when dual projections are absent.
+  function withSubstitution(records, id, replacement, verify) {
+    const original = records.read(id);
+    records.compareAndSwap(replacement, original.content_sha256);
+    const changed = records.read(id);
+    try {
+      assert.deepEqual(changed.record, replacement);
+      verify();
+    } finally {
+      records.compareAndSwap(original.record, changed.content_sha256);
+    }
+    assert.deepEqual(records.read(id), original);
+  }
   function changedRecord(name, mutate, expected) {
     test(name, () => {
-      const bytes = fs.readFileSync(file);
-      try {
-        const value = JSON.parse(bytes); mutate(value); fs.writeFileSync(file, JSON.stringify(value));
+      const value = structuredClone(journals[0]);
+      mutate(value);
+      withSubstitution(store, journals[0].operation_id, value, () => {
         for (const read of [() => authority.inspectDiagnostic(instance), () => host.inspectDiagnostic()]) assert.throws(read, expected);
-      }
-      finally { fs.writeFileSync(file, bytes); }
+      });
     });
   }
   changedRecord("a forged historical journal fails HMAC", row => { row.preview.prepared_at_ms++; }, { code: "PROCESS_JOURNAL_NOT_AUTHENTICATED" });
@@ -155,13 +167,11 @@ try {
     finally { fs.writeFileSync(checkpointFile, bytes); }
   });
   test("the retained signed configuration cannot be replaced by caller options", () => assert.throws(() => open({ ...configuration, product_root: configuration.review_root }).inspectDiagnostic(instance), { code: "STANDARD_PROCESS_NATIVE_HISTORY_CHANGED" }));
-  const instanceFile = path.join(root, "docs/audit/workflows/process-instances/history.json");
   test("the public diagnostic port rejects a structurally valid foreign scope", () => {
-    const bytes = fs.readFileSync(instanceFile);
-    try {
-      fs.writeFileSync(instanceFile, JSON.stringify(createAgenticProcess({ instanceId: "history", scopeId: "f".repeat(64), model, policyPins: agenticPolicyPins(model) })));
+    const foreign = createAgenticProcess({ instanceId: "history", scopeId: "f".repeat(64), model, policyPins: agenticPolicyPins(model) });
+    withSubstitution(instances, instance.instance_id, foreign, () => {
       assert.throws(() => host.inspectDiagnostic(), { code: "STANDARD_PROCESS_AUTHORITY_CHANGED" });
-    } finally { fs.writeFileSync(instanceFile, bytes); }
+    });
   });
   const final = diagnosticFixtureWitness(configuration); authority.inspectDiagnostic(instance); host.inspectDiagnostic();
   test("checkpoint history authentication is read-only", () => assert.deepEqual(diagnosticFixtureWitness(configuration), final));

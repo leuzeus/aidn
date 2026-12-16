@@ -1,11 +1,10 @@
-import { normalizeArtifact, mapArtifactRow } from './artifact-store.mjs';
+import { normalizeArtifact, mapArtifactRow } from './artifact-row.mjs';
 import { buildRuntimeHeadRows } from '../../application/runtime/runtime-relational-projection-service.mjs';
 import { analyzeStructuredArtifact, extractStructuredField } from '../../lib/workflow/structured-artifact-parser-lib.mjs';
 import { POSTGRES_RUNTIME_RELATIONAL_TARGET_SCHEMA_VERSION } from '../../application/runtime/postgres-runtime-persistence-contract-service.mjs';
 import { guardCanonicalMutation } from './agent-execution-fence.mjs';
 import { assertArtifactCompareDelete, assertArtifactCompareDeleteRequest, assertArtifactCompareSwap } from '../../core/workflow/artifact-compare-swap.mjs';
 import { prepareLockedArtifactReplacement } from '../../lib/workflow/artifact-replacement-lib.mjs';
-import { projectReconciliationArtifacts } from '../../core/workflow/reconciliation-artifact-projection.mjs';
 
 // All identifiers below are internal constants; values always use parameters.
 async function upsert(client, table, row, keys) {
@@ -51,6 +50,9 @@ export async function executePostgresArtifactCommand(client, scopes, action, opt
   const paths = action === 'get-many' ? artifactPaths(options.paths, options.auditRoot) : null;
   const artifactPath = ['list', 'list-markdown', 'list-paths', 'list-reconciliation'].includes(action) || paths ? null
     : validateArtifactPath(['upsert', 'compare-and-swap'].includes(action) ? options.artifact?.path : options.path, options.auditRoot);
+  // Only reconciliation needs the journal validators. Load them before opening the transaction.
+  const projection = action === 'list-reconciliation'
+    ? await import('../../core/workflow/reconciliation-artifact-projection.mjs') : null;
   await client.query(writing ? 'BEGIN' : 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
   try {
     await client.query("SET LOCAL statement_timeout = '15000ms'");
@@ -83,7 +85,7 @@ export async function executePostgresArtifactCommand(client, scopes, action, opt
     } else if (action === 'list' || action === 'list-reconciliation') {
       const limit = Math.max(1, Math.min(10000, Math.floor(Number(options.limit) || 50)));
       result = (await client.query('SELECT * FROM aidn_runtime.v_materializable_artifacts WHERE scope_key=$1 ORDER BY updated_at DESC, path LIMIT $2', [scope, limit])).rows.map(mapped);
-      if (action === 'list-reconciliation') result = projectReconciliationArtifacts(result, options.instanceId);
+      if (action === 'list-reconciliation') result = projection.projectReconciliationArtifacts(result, options.instanceId);
     } else if (action === 'get') {
       result = mapped((await client.query('SELECT * FROM aidn_runtime.v_materializable_artifacts WHERE scope_key=$1 AND path=$2', [scope, artifactPath])).rows[0]);
     } else if (paths) {

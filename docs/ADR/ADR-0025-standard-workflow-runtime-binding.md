@@ -1000,6 +1000,17 @@ fences. The local VCS adapter joins the standard implementation hash inputs.
 Source pins are authored explicitly; exact-source qualification remains
 required. No causal performance gain or complete STANDARD/L4 claim follows.
 
+## Read-only dispatch return, 2026-12-15
+
+For a completed read-only operation with no effect and no injected dispatch
+observer, the host checks the live snapshot against the authenticated preview
+after dispatch. The journal uses that preview as its expected context. It
+still reads the live context immediately before and after recording the
+return. A change during the intervening await must fail the comparison even
+when the new context stays stable. Writes, other outcomes and injected
+observers retain the separate post-operation observation. No observation
+survives the operation or substitutes for a fresh authority check.
+
 ## Single fresh execution-authority observation, 2026-11-05
 
 The ordinary operation host uses the existing trusted execution-authority port
@@ -1010,6 +1021,12 @@ verdict is reused across calls or awaits; later effect and acceptance fences
 remain independent. Instrumented crash diagnostics identified repeated activation
 Git calls, but include measurement overhead and establish no uninstrumented
 performance gain or complete STANDARD qualification.
+
+The Native journal selects its stores and projection policy from the executor's
+locally resolved project mode during synchronous construction. Selecting those
+stores needs no separate Git discovery. The mode is private to composition.
+The initial preview and each later observation still check live authority.
+No activation receipt or authorization is cached.
 
 ## Historical diagnostic authentication, 2026-11-05
 
@@ -6239,6 +6256,12 @@ Native renewal nor resumption. Current code cannot execute historical bindings.
 The entry supplies no Native or business executor and creates no new store.
 
 ### Reconciliation artifact projection
+
+The PostgreSQL worker imports the shared row conversions directly. Only
+`list-reconciliation` loads the projection and journal validators, before
+opening its read-only transaction. SQLite keeps its synchronous projection.
+Both paths check each new inventory. The separate write process, permissions
+and deadlines are unchanged.
 
 Reconciliation retains a complete canonical artifact identity and metadata
 inventory while transferring only the bodies its instance reader consumes.
