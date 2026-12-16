@@ -3059,6 +3059,42 @@ if (process.argv[2] === "--mixed-continue") {
     const blocked = await createStandardWorkflowOperations({ targetRoot: f.configuration.target_root }).prepareSession({ session_id: "S002", session_branch: "S002-other", objective: "Uncertain predecessor" });
     assert.equal(blocked.reason_code, "STANDARD_EFFECT_OWNER_RECONCILIATION_REQUIRED");
   });
+  await check("host resource activity: ready operation preview authenticates once and staging checks again", async () => {
+    const f = mixedFixture("dual"), host = f.open(), initial = host.initialize({ write: false });
+    const expectedInstanceSha256 = initial.record.instance_sha256;
+    host.initialize({ write: true, expectedResultSha256: expectedInstanceSha256 });
+    const watched = new URL("../../src/application/runtime/standard-workflow-operations.mjs", import.meta.url);
+    const read = fs.readFileSync;
+    let scans = 0, changed = false;
+    try {
+      fs.readFileSync = function(file, ...args) {
+        const bytes = Reflect.apply(read, this, [file, ...args]);
+        if (file?.href !== watched.href) return bytes;
+        scans++;
+        return changed ? Buffer.concat([bytes, Buffer.from(" ")]) : bytes;
+      };
+      const result = await host.step({ expectedInstanceSha256 });
+      assert.equal(result.kind, "operation_preview");
+      const { preview } = result, stepScans = scans;
+      const request = { expectedSha256: expectedInstanceSha256, occurrenceId: preview.occurrence_id };
+      scans = 0;
+      const direct = await host.prepareOperation(request);
+      const directScans = scans;
+      assert.deepEqual(preview.binding, direct.binding);
+      assert.deepEqual(preview.input, direct.input);
+      assert.equal(preview.instance_sha256, expectedInstanceSha256);
+      await assert.rejects(host.step({ expectedInstanceSha256: "0".repeat(64) }), { code: "STANDARD_ENTRY_PRECONDITIONS_CHANGED" });
+      changed = true;
+      await assert.rejects(host.step(), { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+      await assert.rejects(host.prepareOperation(request), { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+      await assert.rejects(host.stageOperation(preview, { write: true, expectedPreviewSha256: shadowHash(preview) }),
+        { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+      assert.ok(directScans > 0);
+      assert.equal(stepScans, directScans, "selecting a ready operation repeated the implementation scan");
+    } finally { fs.readFileSync = read; }
+    assert.equal(host.inspect().record.instance_sha256, expectedInstanceSha256);
+    assert.equal(f.t.sessions.length, 0);
+  });
   await check("host resource activity: journal startup binds the executor mode and rechecks it on preview", async () => {
     const f = mixedFixture("dual");
     let actor;
