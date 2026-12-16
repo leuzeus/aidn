@@ -164,6 +164,15 @@ fixed historical reader separately on authenticated preserved evidence, then
 the installed public continuation; neither fixture result substitutes for
 that qualification or a complete P0 run.
 
+## PostgreSQL artifact worker startup
+
+Run `node tools/perf/verify-project-artifact-store-fixtures.mjs` to cover shared
+row conversion, SQLite and the PostgreSQL command adapter. The reconciliation
+fixture presents a changed foreign body after an ordinary list. Reconciliation
+must refuse it and roll back. Measure cold worker imports separately from
+public-command timing. Retain the separate write process and compare receipts
+and effects against the same initial PostgreSQL state.
+
 ## Canonical Markdown topology without execution-journal bodies
 
 Run `node tools/perf/verify-project-artifact-store-fixtures.mjs`. The fixed

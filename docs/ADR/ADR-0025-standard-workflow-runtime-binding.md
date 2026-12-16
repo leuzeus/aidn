@@ -6240,6 +6240,12 @@ The entry supplies no Native or business executor and creates no new store.
 
 ### Reconciliation artifact projection
 
+The PostgreSQL worker imports the shared row conversions directly. Only
+`list-reconciliation` loads the projection and journal validators, before
+opening its read-only transaction. SQLite keeps its synchronous projection.
+Both paths check each new inventory. The separate write process, permissions
+and deadlines are unchanged.
+
 Reconciliation retains a complete canonical artifact identity and metadata
 inventory while transferring only the bodies its instance reader consumes.
 The additive project-artifact port performs this fixed projection inside the
