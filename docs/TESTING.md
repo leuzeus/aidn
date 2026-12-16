@@ -3325,12 +3325,12 @@ approval, R05 completion, mixed native resume or the full standard workflow.
 
 
 `verify-standard-workflow-cycle-fixtures.mjs` consumes the separately distributed
-cycle scaffold JSON through real canonical files/SQLite, admission, Git, CAS,
+cycle scaffold JSON through SQLite in dual and db-only modes, admission, Git, CAS,
 audit, checkpoint hook and projector ports. It requires real dirty-work waiting, explicit external
 Git reconciliation, a refused grant, authenticated receipt acceptance in a new
 Node process, a native product-patch denial in OPEN/NOT_READY, and exact replay /
-simulation with the execution reducer. Files/dual/db-only plus db-only EXPLORING
-are offline checks. Installer Codex discovery and host identity/grants are fixture
+simulation with the execution reducer. Both modes exercise COMMITTING offline.
+The db-only fixture also covers EXPLORING. Installer Codex discovery and host identity/grants are fixture
 capabilities. Completing this component does not complete DoR, cycle readying,
 the standard workflow, native identity or exact installed-archive
 qualification. A real SQLite trigger also refuses the last cycle CAS after ten
@@ -3341,9 +3341,9 @@ effects, then a real external legacy drift hook establishes a test precondition
 before retry. This external precondition is not the full modeled/native analysis
 graph. The actual cycle hook must prove a non-skipped clear gate and a fresh
 correlated checkpoint event. Denied authorization writes no checkpoint event.
-The checkpoint-partial selection loses event observation after the real hook;
-its effects remain unknown, ownership retained and another invocation refused.
-The files selection dispatches the ready checkpoint in a fresh Node process
+The checkpoint-partial case in dual mode loses event observation after the
+real hook. Its effects remain unknown, ownership is retained and another
+invocation is refused. The dual case dispatches the ready checkpoint in a fresh Node process
 after the R05 wait, then accepts and retains its receipt without another hook.
 An old direct-port preview also cannot repeat the checkpoint after its event
 append. A branch change during authorization must refuse before hook effects.
