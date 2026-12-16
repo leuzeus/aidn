@@ -166,6 +166,12 @@ that qualification or a complete P0 run.
 
 ## PostgreSQL artifact worker startup
 
+The project artifact fixtures compare explicit project and workspace IDs with
+full resolution, including changed values, partial and blank pairs, locator
+precedence and a malformed locator. On a disposable PostgreSQL scope, check
+the worker with and without both environment IDs. Verify scope selection,
+legacy fallback and stale-write refusal separately from Git process counts.
+
 Run `node tools/perf/verify-project-artifact-store-fixtures.mjs` to cover shared
 row conversion, SQLite and the PostgreSQL command adapter. The reconciliation
 fixture presents a changed foreign body after an ordinary list. Reconciliation
