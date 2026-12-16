@@ -8315,6 +8315,12 @@ actual Git locks, live worker processes, Native calls or parent verification
 ports prevent closure. UNKNOWN business outcomes and original Native accounting
 remain DATA; no preparation age, refund, retry, grant or budget is introduced.
 
+The focused execution checks below also compare a mixed READY step with a
+direct preview of the same occurrence. Both must read the implementation and
+the step must add no scan for selection. A changed instance digest must be
+rejected. Changing the observed implementation bytes after the preview must
+stop a new step, a direct preview and staging without advancing the instance.
+
 The existing required handoff-resource command includes the physical fixed-host
 source checks. The handoff-operation fixtures verify actual pending-dispatch
 lifetimes. The existing execution command also checks live Native call counters

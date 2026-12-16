@@ -1013,6 +1013,13 @@ survives the operation or substitutes for a fresh authority check.
 
 ## Single fresh execution-authority observation, 2026-11-05
 
+A mixed step selects its READY operation from the cursor it has just authenticated.
+Selection is synchronous and reads only that cursor and the fixed model. The
+operation host starts preparation privately from that same state. No caller can
+supply an authenticated state or reuse it in another step. A blocked or deferred
+retry still performs a fresh preview after selection. Direct previews, staging
+after preparation, dispatch and acceptance keep their own checks.
+
 The ordinary operation host uses the existing trusted execution-authority port
 to describe project and persistence authority from one complete fresh activation
 at each synchronous boundary. It no longer reads installed activation twice
