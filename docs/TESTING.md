@@ -216,6 +216,13 @@ claim that the historical Native journal was closed. Authentication of the real
 signed source, current subject and physical retirement requires separate host
 evidence; these fixture cases call no model and grant no business effect.
 
+## Native journal startup
+
+Run `node tools/perf/verify-agentic-process-execution-fixtures.mjs --host-resource-activity-only`
+to check that a mixed journal rejects a change from dual to db-only on the
+next preview. Restoring the original configuration must recover the same
+empty journal without launching a session or exposing a new preview field.
+
 ## Human decision previews
 
 In the STANDARD post-merge recovery fixture, the pending dispatch must return

@@ -1011,6 +1011,12 @@ remain independent. Instrumented crash diagnostics identified repeated activatio
 Git calls, but include measurement overhead and establish no uninstrumented
 performance gain or complete STANDARD qualification.
 
+The Native journal selects its stores and projection policy from the executor's
+locally resolved project mode during synchronous construction. Selecting those
+stores needs no separate Git discovery. The mode is private to composition.
+The initial preview and each later observation still check live authority.
+No activation receipt or authorization is cached.
+
 ## Historical diagnostic authentication, 2026-11-05
 
 The mixed host's dedicated `inspectDiagnostic` port authenticates retained model, scope, configuration, signed journals, checkpoints and result references using historical binding pins. Retained versioned input schemas and their explicit v1 normalizations validate this history independently of the current operation mapping. Reads neither convert instances nor renew grants, append receipts, release owners or reconcile resources. Current models keep eager native composition validation; historical diagnostics do not construct an executor. Current authority, admission, dispatch and native allocation still require the current implementation bindings. Caller options cannot select the private historical mode.
