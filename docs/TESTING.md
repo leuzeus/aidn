@@ -164,6 +164,15 @@ fixed historical reader separately on authenticated preserved evidence, then
 the installed public continuation; neither fixture result substitutes for
 that qualification or a complete P0 run.
 
+## PostgreSQL artifact worker startup
+
+Run `node tools/perf/verify-project-artifact-store-fixtures.mjs` to cover shared
+row conversion, SQLite and the PostgreSQL command adapter. The reconciliation
+fixture presents a changed foreign body after an ordinary list. Reconciliation
+must refuse it and roll back. Measure cold worker imports separately from
+public-command timing. Retain the separate write process and compare receipts
+and effects against the same initial PostgreSQL state.
+
 ## Canonical Markdown topology without execution-journal bodies
 
 Run `node tools/perf/verify-project-artifact-store-fixtures.mjs`. The fixed
@@ -215,6 +224,23 @@ choice. V1 stays closed. Proof v2 requires the retirement digest and refuses any
 claim that the historical Native journal was closed. Authentication of the real
 signed source, current subject and physical retirement requires separate host
 evidence; these fixture cases call no model and grant no business effect.
+
+## Native journal startup
+
+Run `node tools/perf/verify-agentic-process-execution-fixtures.mjs --host-resource-activity-only`
+to check that a mixed journal rejects a change from dual to db-only on the
+next preview. Restoring the original configuration must recover the same
+empty journal without launching a session or exposing a new preview field.
+
+## Read-only dispatch return
+
+Run `node tools/perf/verify-standard-operation-disposition-fixtures.mjs dual --case=return-context`
+and repeat with `db-only`. A successful read uses the preview as its expected
+context and makes two live checks around the journal write. The fixture
+changes the context before and after recording the return, verifies signed
+records and rejects a second dispatch. It also exercises a blocked result,
+a write and an injected observer. Use `--case=effect_returned` and
+`--case=redelivery` separately for interrupted dispatch and recovery.
 
 ## Human decision previews
 

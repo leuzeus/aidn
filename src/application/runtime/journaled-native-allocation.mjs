@@ -1,9 +1,8 @@
 import { createNativeReconciliationHistoryReader } from "./native-reconciliation-history.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { assertNativeResponseLimitEnforceable, createProjectAgenticProcessExecution } from "./agentic-process-execution-composition.mjs";
+import { assertNativeResponseLimitEnforceable, composeProjectAgenticProcessExecution } from "./agentic-process-execution-composition.mjs";
 import { runOwnedAgenticProcess } from "./agentic-process-owned-run.mjs";
-import { readWorkflowProjectAuthority } from "./workflow-instance-composition.mjs";
 import { createNativeAllocationJournalStore } from "../../adapters/runtime/native-allocation-journal-store.mjs";
 import { createAgenticProcessStore } from "../../adapters/runtime/agentic-process-store.mjs";
 import { createOperationJournalSigner } from "../../core/workflow/process-operation-journal.mjs";
@@ -30,16 +29,17 @@ const json = file => { const data = readAgentRunFile(file, { json: false, maxByt
 export function createJournaledNativeAllocation({ configuration, readSigningKey, environment = process.env, controlSource, processAuthority, nativeAuthorizationSource }, { controllerFactory } = {}) {
   if (checkShadowJson(configuration)) fail("NATIVE_ALLOCATION_CONFIGURATION_INVALID");
   const config = structuredClone(configuration), configurationSha = shadowHash(config);
-  const executor = createProjectAgenticProcessExecution(config, { environment, processAuthority }), preview = executor.preview();
+  const { executor, stateMode } = composeProjectAgenticProcessExecution(config, { environment, processAuthority });
+  const preview = executor.preview();
   const model = json(config.model.path).value;
   if (model.contract_version !== "agentic-process-model.v2") fail("NATIVE_ALLOCATION_PROFILE_UNSUPPORTED");
-  const initial = readWorkflowProjectAuthority({ targetRoot: config.target_root }), signer = createOperationJournalSigner(readSigningKey);
-  const options = { targetRoot: config.target_root, stateMode: initial.stateMode, env: environment };
+  const signer = createOperationJournalSigner(readSigningKey);
+  const options = { targetRoot: config.target_root, stateMode, env: environment };
   const store = createNativeAllocationJournalStore(options), instances = createAgenticProcessStore(options);
   const reconciliationHistory = createNativeReconciliationHistoryReader({ ...options, configuration: config, signer, environment });
   const controlRecords = createProcessControlInboxStore(options);
   const journalId = nativeJournalId({ instance_id: config.instance_id, scope_id: preview.scope_id });
-  const projectionRequired = initial.stateMode === "dual";
+  const projectionRequired = stateMode === "dual";
   function observe() {
     const current = executor.preview();
     if (current.scope_id !== preview.scope_id || current.model_sha256 !== preview.model_sha256) fail("NATIVE_ALLOCATION_AUTHORITY_CHANGED");

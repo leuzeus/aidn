@@ -3059,19 +3059,37 @@ if (process.argv[2] === "--mixed-continue") {
     const blocked = await createStandardWorkflowOperations({ targetRoot: f.configuration.target_root }).prepareSession({ session_id: "S002", session_branch: "S002-other", objective: "Uncertain predecessor" });
     assert.equal(blocked.reason_code, "STANDARD_EFFECT_OWNER_RECONCILIATION_REQUIRED");
   });
+  await check("host resource activity: journal startup binds the executor mode and rechecks it on preview", async () => {
+    const f = mixedFixture("dual");
+    let actor;
+    const processAuthority = createStandardProcessAuthority({ configuration: f.configuration, model: f.model, readSigningKey: () => f.key,
+      readProductSha256: () => actor.preview().product_sha256 });
+    actor = createJournaledNativeAllocation({ configuration: f.configuration, readSigningKey: () => f.key, processAuthority });
+    const before = actor.preview();
+    assert.equal(before.journal_sha256, null);
+    assert.equal(Object.hasOwn(before, "stateMode"), false);
+    const file = path.join(f.configuration.target_root, ".aidn/config.json");
+    const original = fs.readFileSync(file), config = JSON.parse(original);
+    config.runtime.stateMode = "db-only";
+    fs.writeFileSync(file, JSON.stringify(config));
+    assert.throws(() => actor.preview(), { code: "STANDARD_PROCESS_AUTHORITY_CHANGED" });
+    fs.writeFileSync(file, original);
+    assert.deepEqual(actor.preview(), before);
+    assert.equal(f.t.sessions.length, 0);
+  });
   await check("host resource activity: actual Native run lifetime and failure clear the active call", async () => {
     for (const controllerFailure of [false, true]) {
       let seen = false;
-      const f = journalFixture({ controllerFailure, beforeWorker(value) { const activity = value.actor.observeResourceActivity(); assert.equal(activity.active_runs, 1); seen = true; } });
+      const f = journalFixture({ stateMode: "dual", controllerFailure, beforeWorker(value) { const activity = value.actor.observeResourceActivity(); assert.equal(activity.active_runs, 1); seen = true; } });
       assert.equal(f.actor.observeResourceActivity().active_runs, 0);
       try { await f.actor.run({ execute: true, authorization: f.authorize() }); }
-      catch (cause) { assert(controllerFailure); }
+      catch (cause) { if (!controllerFailure) throw cause; }
       assert(seen); assert.equal(f.actor.observeResourceActivity().active_runs, 0);
       assert.equal(f.actor.observeResourceActivity().human_verification_ports, 0);
     }
   });
   await check("worker mixed private v2 authority stops at an operation boundary without native startup", async () => {
-    const f = mixedFixture("files"), resourceHome = path.join(f.base, "resource-proof-authority"); fs.mkdirSync(resourceHome);
+    const f = mixedFixture("db-only"), resourceHome = path.join(f.base, "resource-proof-authority"); fs.mkdirSync(resourceHome);
     f.configuration.native.protected_roots = [...(f.configuration.native.protected_roots ?? []), resourceHome];
     let actor, observedParentResources = false;
     const processAuthority = createStandardProcessAuthority({ configuration: f.configuration, model: f.model, readSigningKey: () => f.key,
@@ -3080,7 +3098,7 @@ if (process.argv[2] === "--mixed-continue") {
       { controllerFactory: journalController(f, f.t, { realWorker: true, beforeWorker() {
         const live = actor.observeResourceActivity(); assert.equal(live.active_runs, 1); assert.equal(live.human_verification_ports, 1); observedParentResources = true;
       } }) });
-    const result = await actor.run({ execute: true, authorization: f.authorize() });
+    const result = await actor.run({ execute: true, authorization: { ...f.authorize(), max_responses: null } });
     assert.equal(f.worker.status, 0, f.worker.stderr); assert.equal(result.journal_phase, "closed", JSON.stringify(result));
     assert(observedParentResources); assert.equal(actor.observeResourceActivity().active_runs, 0); assert.equal(actor.observeResourceActivity().human_verification_ports, 0);
     assert.equal(f.t.sessions.length, 0); assert.equal(f.t.calls.length, 0);

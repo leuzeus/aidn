@@ -91,6 +91,16 @@ try {
   assert.equal(queries.at(-1).sql, 'COMMIT');
   assert.equal(queries.filter(q => q.sql.includes('v_materializable_artifacts')).length, 1);
   assert.deepEqual(postgres.sort((a,b) => a.path.localeCompare(b.path)), projected.rows);
+  // An ordinary list must not replace validation on the following reconciliation.
+  const corrupt = { async query(sql, values) {
+    if (sql.startsWith('SELECT * FROM')) return { rows: [{ ...foreign, content: foreign.content + ' ' }] };
+    return client.query(sql, values);
+  } };
+  const listed = await executePostgresArtifactCommand(corrupt, ['canonical', 'legacy'], 'list', {});
+  assert.equal(listed[0].content, foreign.content + ' ');
+  await assert.rejects(executePostgresArtifactCommand(corrupt, ['canonical', 'legacy'], 'list-reconciliation', { instanceId: 'inventory' }),
+    /ARTIFACT_RECONCILIATION_INTEGRITY_INVALID/);
+  assert.equal(queries.at(-1).sql, 'ROLLBACK');
   const invalid = { async query(sql, values) {
     if (sql.startsWith('SELECT * FROM')) throw Error('injected read failure');
     return client.query(sql, values);
