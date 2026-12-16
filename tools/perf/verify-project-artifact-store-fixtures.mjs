@@ -9,6 +9,8 @@ import { createArtifactStore } from '../../src/adapters/runtime/artifact-store.m
 import { getDatabaseSync } from '../../src/lib/sqlite/workflow-db-schema-lib.mjs';
 import { artifactContentHash, artifactMetadataHash } from '../../src/core/workflow/artifact-compare-swap.mjs';
 import { createStandardWorkflowArtifacts } from '../../src/application/runtime/standard-workflow-artifacts.mjs';
+import { readExplicitArtifactScopeIds } from '../../src/application/runtime/workspace-resolution-service.mjs';
+import { buildRuntimeScopeId, resolveRuntimeProjectContext } from '../../src/application/runtime/runtime-project-context-service.mjs';
 import { resolveEffectiveRuntimePersistence } from '../../src/application/runtime/runtime-persistence-service.mjs';
 import { createProjectArtifactStore } from '../../src/application/runtime/project-artifact-store-service.mjs';
 import { assertProjectMarkdownArtifactInventory } from '../../src/core/ports/project-artifact-store-port.mjs';
@@ -272,6 +274,30 @@ export async function verifyProjectArtifactCommands() {
     assert.equal(batch[0].metadata_sha256, null); assert.match(batch[1].metadata_sha256, /^[a-f0-9]{64}$/);
     assert.throws(() => files.readMany(['absent.md'], { required: ['absent.md'] }), { code: 'STANDARD_REQUIRED_ARTIFACT_MISSING' });
     assert.equal(fs.existsSync(path.join(target, '.aidn/runtime/index/workflow-index.sqlite')), true); count++;
+
+    const explicit = { AIDN_PROJECT_ID: ' project-a ', AIDN_WORKSPACE_ID: ' space-b ' };
+    for (const ids of [explicit, { ...explicit, AIDN_WORKSPACE_ID: 'space-c' }, { ...explicit, AIDN_PROJECT_ID: 'project-b' }]) {
+      const observed = readExplicitArtifactScopeIds(target, ids);
+      const full = resolveRuntimeProjectContext({ targetRoot: target, env: ids });
+      assert.equal(buildRuntimeScopeId(observed), full.runtime_scope_id);
+      assert.equal(full.legacy_scope_key, target);
+    }
+    for (const key of Object.keys(explicit)) {
+      assert.equal(readExplicitArtifactScopeIds(target, { [key]: 'partial' }), null);
+      assert.equal(readExplicitArtifactScopeIds(target, { ...explicit, [key]: '  ' }), null);
+    }
+    const locator = path.join(target, '.aidn/project/shared-runtime.locator.json');
+    fs.mkdirSync(path.dirname(locator), { recursive: true });
+    fs.writeFileSync(locator, JSON.stringify({ version: 1, projectId: 'local', workspaceId: 'other' }));
+    assert.equal(buildRuntimeScopeId(readExplicitArtifactScopeIds(target, explicit)),
+      resolveRuntimeProjectContext({ targetRoot: target, env: explicit }).runtime_scope_id);
+    fs.writeFileSync(locator, '{');
+    assert.throws(() => readExplicitArtifactScopeIds(target, explicit), /Invalid JSON/);
+    fs.writeFileSync(locator, '{}');
+    // A malformed Git file must still fail even when both IDs are explicit.
+    fs.mkdirSync(path.join(target, '.git/commondir'), { recursive: true });
+    assert.throws(() => readExplicitArtifactScopeIds(target, explicit), { code: 'EISDIR' });
+    count++;
   } finally {
     assert.equal(path.dirname(path.resolve(target)), path.resolve(os.tmpdir())); fs.rmSync(target, { recursive: true, force: true });
   }
