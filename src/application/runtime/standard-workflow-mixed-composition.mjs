@@ -45,7 +45,7 @@ export function createStandardWorkflowMixedHost({ configuration: suppliedConfigu
   if (!processModels(model).some(component => component.nodes.some(node => node.kind === "operation"))) fail("STANDARD_PROCESS_MIXED_MODEL_REQUIRED");
   let native;
   const processAuthority = createStandardProcessAuthority({ configuration, model, modelSource, readSigningKey, humanSource, environment,
-    readProductSha256: () => nativeHost().preview().product_sha256,
+    readProductSha256: () => nativeHost().preview().product_sha256, readNativePreview: () => nativeHost().preview(),
     readProductSnapshot: () => readAgenticProductSnapshot(configuration.product_root, configuration.product_files) });
   function nativeHost() {
     return native ??= createJournaledNativeAllocation({ configuration, readSigningKey, environment, processAuthority, nativeAuthorizationSource }, { controllerFactory });
@@ -135,32 +135,19 @@ export function createStandardWorkflowMixedHost({ configuration: suppliedConfigu
     async step({ write = false, input = {}, authorization, signal, expectedInstanceSha256 = null, decisionSelected = false } = {}) {
       if (typeof write !== "boolean") fail("STANDARD_HOST_EXPLICIT_WRITE_REQUIRED");
       if (model.data_bindings && (checkShadowJson(input) || !input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).length)) fail("PROCESS_INPUT_OVERRIDE_FORBIDDEN");
-      const state = inspect(), cursor = state.cursor;
-      if (expectedInstanceSha256 !== null && state.record.instance_sha256 !== expectedInstanceSha256)
-        fail("STANDARD_ENTRY_PRECONDITIONS_CHANGED");
-      if (["COMPLETED", "FAILED", "CANCELLED"].includes(cursor.status)) return { kind: "terminal", ...state, written: false, status: cursor.status };
-      const call = cursor.occurrences.find(frame => frame.status === "WAITING" && ["call_entry", "call_return"].includes(frame.wait_reason));
-      if (call) return callTransition.step(state, call, write);
-      const ready = cursor.ready.map(id => cursor.occurrences.find(row => row.occurrence_id === id));
-      const operation = ready.find(frame => nodeFor(frame).kind === "operation")
-        // inspect() validates the entire cursor first. Ineligible occurrences
-        // cannot supply this pending operation and need no model lookup here.
-        ?? cursor.occurrences.find(frame => frame.status === "WAITING"
-          && ["blocked", "deferred"].includes(frame.operation?.receipt?.outcome) && nodeFor(frame).kind === "operation");
-      if (operation) {
-        if (operation.operation?.receipt?.outcome === "blocked") {
-          const id = operation.operation.intent.operation_id, record = operations.readJournal(id);
-          if (record.results.at(-1)?.output.observations?.reason_code === "STANDARD_PLAN_EXPIRED")
-            return { kind: "operation_reprepare_required", status: "WAITING", written: false, operation_id: id };
-        }
-        const preview = await operations.preview({ instanceId: configuration.instance_id, expectedSha256: state.record.instance_sha256,
-          occurrenceId: operation.occurrence_id, input, signal });
-        if (!write) return { kind: "operation_preview", status: cursor.status, written: false, preview };
+      const next = operations.prepareStep({ instanceId: configuration.instance_id, expectedInstanceSha256, input, signal });
+      if (next.terminal) return { kind: "terminal", ...next.state, written: false, status: next.state.cursor.status };
+      if (next.call) return callTransition.step(next.state, next.call, write);
+      if (next.expired) return { kind: "operation_reprepare_required", status: "WAITING", written: false, operation_id: next.expired };
+      if (next.preview) {
+        const preview = await next.preview;
+        if (!write) return { kind: "operation_preview", status: next.status, written: false, preview };
         if (preview.binding.id === "handoff_packet_publish" && preview.prepared.can_apply === false)
           return { kind: "operation_wait", status: "WAITING", written: false, preview };
         const staged = await operations.stage(preview, { write: true, expectedPreviewSha256: shadowHash(preview) });
         return finishOperation(staged.operation_id, signal);
       }
+      const { state, ready } = next, { cursor } = state;
       const pending = cursor.occurrences.filter(frame => nodeFor(frame).kind === "operation" && frame.status === "WAITING" && frame.operation && !frame.operation.receipt);
       const deterministic = pending.find(frame => bindings.get(nodeFor(frame).binding_ref).executor_kind !== "human");
       if (deterministic) {

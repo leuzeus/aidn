@@ -111,7 +111,7 @@ function assertHistoricalPreviewInput(preview, model) {
 }
 // New mixed instances have one authority. Legacy operation/native scopes remain
 // unchanged; no caller-authored module, key, scope or history is accepted.
-export function createStandardProcessAuthority({ configuration: suppliedConfiguration, model: supplied, modelSource = null, readSigningKey, humanSource = null, readProductSha256, readProductSnapshot, environment = process.env, nativeReservation = null }) {
+export function createStandardProcessAuthority({ configuration: suppliedConfiguration, model: supplied, modelSource = null, readSigningKey, humanSource = null, readProductSha256, readNativePreview, readProductSnapshot, environment = process.env, nativeReservation = null }) {
   if (checkShadowJson(suppliedConfiguration)) fail("STANDARD_PROCESS_CONFIGURATION_INVALID");
   const configuration = freezeShadow(structuredClone(suppliedConfiguration));
   const model = freezeShadow(structuredClone(supplied)); assertAgenticProcessModel(model);
@@ -168,14 +168,30 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
   }
   function readAuthorityObservation() {
     assertStandardWorkflowImplementation();
-    const { project, persistence } = readWorkflowProjectExecutionAuthority({ targetRoot: configuration.target_root, env: environment });
+    return executionAuthority(readWorkflowProjectExecutionAuthority({ targetRoot: configuration.target_root, env: environment }));
+  }
+  function executionAuthority({ project, persistence }) {
     return { persistence, authority: { scope_id: mixedExecutionScopeId(project, persistence, host),
       model_sha256: host.model_sha256, policy_pins: { ...policyPins } } };
   }
+  function observeBoundary() {
+    if (!readNativePreview || environment !== process.env) return { authority: read(), context: snapshot() };
+    // The journal preview checks the live authority before reading the product.
+    // Check it again with the context, from one new activation after that read.
+    assertCurrentBindings();
+    const preview = readNativePreview();
+    const observed = operations.observeExecutionScope();
+    const { authority } = executionAuthority(observed.authority);
+    if (preview.scope_id !== authority.scope_id || preview.model_sha256 !== authority.model_sha256) fail("STANDARD_PROCESS_AUTHORITY_CHANGED");
+    return { authority, context: snapshotWithScope(preview.product_sha256, observed.context) };
+  }
   function snapshot(productSha256 = readProductSha256?.()) {
+    return snapshotWithScope(productSha256);
+  }
+  function snapshotWithScope(productSha256, context) {
     if (!/^[a-f0-9]{64}$/.test(productSha256 ?? "")) fail("STANDARD_PROCESS_PRODUCT_OBSERVATION_REQUIRED");
     const documentPaths = ["CURRENT-STATE.md", "SPEC.md", "WORKFLOW.md", "WORKFLOW-KERNEL.md", "baseline/current.md", "snapshots/context-snapshot.md"];
-    return { ...(source ? { model_source: source } : {}), context: operations.observeScope(),
+    return { ...(source ? { model_source: source } : {}), context: context ?? operations.observeScope(),
       documents: artifacts.readMany(documentPaths, { required: documentPaths }).map(({ path, sha256 }) => ({ path, sha256 })),
       native: { configuration_sha256: shadowHash(configuration), product_sha256: productSha256 } };
   }
@@ -1973,7 +1989,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       const record = operationStore.read(id).record; signer.verify(record); return record; } }).input,
     readNativeActivity: readPreworkNativeActivity,
   });
-  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
+  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, observeBoundary, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
     inspectRefusedClosureAudit,
     readRetainedValidationSessionStart, verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,
     selectOwnedCyclePlanning, selectCyclePrework, evaluateCyclePrework, evaluateCyclePlan, readCyclePlanEvaluation, observeCyclePlanContext, evaluateCycleReadiness, readCycleReadinessEvaluation, observeCycleReadinessContext, evaluateCycleWork, readCycleWorkEvaluation, inspectRetainedCycleTaskWork, readCycleValidationExecution, readCycleVerificationExecution, inspectRetainedCycleVerification, observeCycleAuditContext, observeCycleCloseContext, readCycleAuditActivity, readCycleCloseValidation, evaluateCycleTaskSelection, selectCycleExecutionSource, evaluateCycleTaskWork: (instance, input) => evaluateCycleWork(instance, input, CYCLE_TASK_WORK_CONTRACT), observeCanonicalResumeProduct, observeCycleVerificationContext, observeDriftContext, modelSource: source });
