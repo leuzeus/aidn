@@ -6300,6 +6300,13 @@ target as the legacy scope. A missing or
 blank ID requires full workspace resolution. Snapshot readers, activation,
 checkout checks and transaction fences keep their own observations.
 
+The command worker loads the persistence selector and PostgreSQL adapter
+directly. The ordinary store and administration paths use the same selector.
+The worker resolves the configured backend for each request, refuses a
+change to SQLite before opening a store, and never imports the SQLite store
+or the administration adapters for these commands. Mutation requests retain
+a dedicated child process, the original deadline and all transaction fences.
+
 ### Reconciliation artifact projection
 
 The PostgreSQL worker imports the shared row conversions directly. Only

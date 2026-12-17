@@ -5,7 +5,7 @@ async function execute(input, readOnly) {
   try {
     const request = JSON.parse(readOnly ? input : fs.readFileSync(0, 'utf8'));
     if (readOnly && !['get', 'get-many', 'list', 'list-markdown', 'list-paths', 'list-reconciliation'].includes(request.action)) throw new Error('ARTIFACT_POSTGRES_READ_ACTION_REQUIRED');
-    const { executeRuntimeArtifactCommand } = await import('./runtime-persistence-service.mjs');
+    const { executeRuntimeArtifactCommand } = await import('./runtime-artifact-command-service.mjs');
     const result = await executeRuntimeArtifactCommand(request);
     return { status: 0, stdout: JSON.stringify({ ok: true, result }) };
   } catch (error) {

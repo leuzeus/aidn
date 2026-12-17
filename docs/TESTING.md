@@ -185,7 +185,11 @@ row conversion, SQLite and the PostgreSQL command adapter. The reconciliation
 fixture presents a changed foreign body after an ordinary list. Reconciliation
 must refuse it and roll back. Measure cold worker imports separately from
 public-command timing. Retain the separate write process and compare receipts
-and effects against the same initial PostgreSQL state.
+and effects against the same initial PostgreSQL state. Exercise a backend
+change through both the read thread and the write child. Both must refuse
+without opening a SQLite database. Compare the worker's cold imports with
+the full persistence service, excluding administration and the SQLite store
+from the command path.
 
 ## Canonical Markdown topology without execution-journal bodies
 

@@ -260,6 +260,15 @@ export async function verifyProjectArtifactCommands() {
     assert.equal(readerProcess.status,0,readerProcess.error?.code);
     assert.equal(readerProcess.stdout,'ARTIFACT_BACKEND_CHANGED');
     assert.equal(readerProcess.stderr,'');assert.deepEqual(fs.readdirSync(target),[]);count++;
+    const writer = createProjectArtifactStore({ backend: 'postgres', targetRoot: target, env });
+    try {
+      // The child must re-read the backend, even when its parent selected PostgreSQL.
+      assert.throws(() => writer.compareAndSwapArtifact({
+        artifact: { path: 'one.md', content: 'unexpected', content_format: 'utf8', kind: 'other' },
+        expectedSha256: null,
+      }), /ARTIFACT_BACKEND_CHANGED/);
+      assert.deepEqual(fs.readdirSync(target), []); count++;
+    } finally { writer.close(); }
     const audit = path.join(target, 'docs/audit'); fs.mkdirSync(audit, { recursive: true });
     fs.writeFileSync(path.join(audit, 'one.md'), 'one');
     const files = createStandardWorkflowArtifacts({ targetRoot: target, env: {} });
