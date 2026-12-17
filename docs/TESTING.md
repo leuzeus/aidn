@@ -1237,7 +1237,8 @@ Streaming SIM uses the common reducer and no effect/model ports. `negative`
 covers unchanged state on wrong types, concurrent CAS, changed witnesses,
 occurrence/author mismatch, distinct refusal/defer/cancel/UNKNOWN and no implicit
 success. `contract` checks closed references, recursion, stale/conflicting/missing
-pins, local tree, 257-node rejection and a frozen historical v1 hash.
+pins, local tree, acceptance of a 288-node v2 call target, rejection at 289
+nodes and a frozen historical v1 hash.
 It also checks declared-return ordering within an enclosing loop, refusal across
 loop/collection/historical-call scopes or parallel branches, and implicit-export
 refusal for data-binding versions 1 through 4. The indirect-recursion fixture
