@@ -1015,6 +1015,18 @@ same SQL statement. Reservation, execution and return keep their separate
 durable records. Both representations and derived heads still commit or
 roll back together under the same scope lock.
 
+## Confirmed session initialization return, 2026-12-17
+
+On a confirmed session initialization with a verified v2 plan and no injected
+dispatch observer, the journal derives the expected context from the signed
+preview. Only the session branch and the planned document hashes change in
+that snapshot. The session writer still checks the new session file, metadata
+and postconditions. The journal compares fresh live observations to the
+expected context before and after it records the return. An unexpected change,
+even if stable at both observations, fails closed. A mismatch never authorizes
+a second dispatch. Legacy plans, other writes, unconfirmed outcomes and
+injected observers keep the separate post-operation observation.
+
 ## Read-only dispatch return, 2026-12-15
 
 For a completed read-only operation with no effect and no injected dispatch
@@ -1022,9 +1034,10 @@ observer, the host checks the live snapshot against the authenticated preview
 after dispatch. The journal uses that preview as its expected context. It
 still reads the live context immediately before and after recording the
 return. A change during the intervening await must fail the comparison even
-when the new context stays stable. Writes, other outcomes and injected
-observers retain the separate post-operation observation. No observation
-survives the operation or substitutes for a fresh authority check.
+when the new context stays stable. Apart from confirmed v2 session initialization
+described above, writes, other outcomes and injected observers retain the
+separate post-operation observation. No observation survives the operation
+or substitutes for a fresh authority check.
 
 ## Single fresh execution-authority observation, 2026-11-05
 

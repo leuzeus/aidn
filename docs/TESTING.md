@@ -277,7 +277,11 @@ and repeat with `db-only`. A successful read uses the preview as its expected
 context and makes two live checks around the journal write. The fixture
 changes the context before and after recording the return, verifies signed
 records and rejects a second dispatch. It also exercises a blocked result,
-a write and an injected observer. Use `--case=effect_returned` and
+a write and an injected observer. For confirmed session initialization it
+checks the planned branch and both document hashes, rejects changes to HEAD,
+project, product or other documents, and checks drift after recording. Legacy
+plans, injected observers and UNKNOWN keep their separate observations.
+Use `--case=effect_returned` and
 `--case=redelivery` separately for interrupted dispatch and recovery.
 
 ## Human decision previews
