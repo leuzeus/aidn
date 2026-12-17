@@ -6288,12 +6288,15 @@ separate receipt grants neither accounting reconciliation, business completion,
 Native renewal nor resumption. Current code cannot execute historical bindings.
 The entry supplies no Native or business executor and creates no new store.
 
-### PostgreSQL artifact command scope
+### Workflow and PostgreSQL artifact command scope
 
-Only the artifact command worker can use the complete environment pair
+The artifact command worker and the workflow project authority need only
+the scope ID. After checking project activation, the workflow can use the
+same shortcut as the worker. Both use the complete environment pair
 `AIDN_PROJECT_ID` and `AIDN_WORKSPACE_ID` to build the current scope without
-launching Git. It checks the workspace files and locator on every such
-request and retains the absolute target as the legacy scope. A missing or
+launching a second Git discovery for that ID. Both check the workspace
+files and locator on every such request. The worker retains the absolute
+target as the legacy scope. A missing or
 blank ID requires full workspace resolution. Snapshot readers, activation,
 checkout checks and transaction fences keep their own observations.
 

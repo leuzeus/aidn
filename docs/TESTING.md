@@ -164,6 +164,14 @@ fixed historical reader separately on authenticated preserved evidence, then
 the installed public continuation; neither fixture result substitutes for
 that qualification or a complete P0 run.
 
+## Workflow scope with explicit project and workspace IDs
+
+Run `node tools/perf/verify-project-activation-fixtures.mjs` on a linked
+worktree fixture. A complete environment pair determines the scope after
+physical activation without a second workspace lookup. Check a changed ID,
+a malformed locator, fallback with a blank ID and authorization revocation.
+Count Git activation and workspace discovery separately on the public CLI.
+
 ## PostgreSQL artifact worker startup
 
 The project artifact fixtures compare explicit project and workspace IDs with
