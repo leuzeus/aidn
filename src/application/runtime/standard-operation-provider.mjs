@@ -62,13 +62,14 @@ export function createStandardOperationProvider({
     else processAuthority.readRetainedExternalMerge(instance);
     return retainedMergeCaptureSelection(captured);
   }
-  async function selectEntry(state) {
+  async function selectEntry(state, claimed = false) {
     const instance = state.record, parameters = instance.initial_parameters ?? {};
-    const assertCurrent = () => {
-      if (current(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail("STANDARD_ENTRY_PROCESS_CHANGED");
+    const assertCurrent = (code = "STANDARD_ENTRY_PROCESS_CHANGED") => {
+      if (current(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail(code);
     };
-    assertCurrent();
+    assertCurrent(claimed ? "STANDARD_HOST_PROCESS_CHANGED" : undefined);
     const point = standardEntryPoint(parameters);
+    if (point === "session") return selectStandardEntry(parameters);
     if (point === 'retained_merge_consent') {
       const continuation = await processAuthority.retainedMergeConsentEntry(instance, parameters); assertCurrent();
       return selectStandardEntry(parameters, null, continuation);
@@ -112,8 +113,9 @@ export function createStandardOperationProvider({
       const continuation = await retainedCompletionEntry(instance, parameters); assertCurrent();
       return selectStandardEntry(parameters, null, continuation);
     }
-    const admission = point !== "session"
-      ? await operations.admitCycleEntry({ contract_version: "standard-cycle-entry-input.v1", session_id: parameters.session?.session_id, cycle_id: null }) : null;
+    const admission = await operations.admitCycleEntry({
+      contract_version: "standard-cycle-entry-input.v1", session_id: parameters.session?.session_id, cycle_id: null,
+    });
     assertCurrent();
     const continuation = admission?.outcome === "completed" && admission.facts.cycle_entry_resume_allowed
       ? await (point === "retained_closure" ? retainedClosureEntry(instance, parameters, admission) : point === "retained_audit" ? processAuthority.retainedAuditEntry(instance, parameters, admission) : point === "retained_verification" ? processAuthority.retainedVerificationEntry(instance, parameters, admission) : point === "retained_validation" ? processAuthority.retainedValidationEntry(instance, parameters, admission)
@@ -444,7 +446,7 @@ export function createStandardOperationProvider({
     [retainedValidationAdmit, async ({ state }) => processAuthority.admitRetainedValidation(state.record)],
     [workPhaseSelect, async ({ state }) => processAuthority.selectWorkPhase(state.record)],
     [retainedTaskWork, async ({ state, record }) => processAuthority.observeRetainedTaskWork(state.record, record.preview.input)],
-    [workflowEntrySelectOperation, async ({ state }) => selectEntry(state)],
+    [workflowEntrySelectOperation, async ({ state, claimed }) => selectEntry(state, Boolean(claimed))],
     ['session_pr_retained_merge_select', async ({ state }) => selectMergeCapture(state)],
     [handoffResourceOperation, async ({ resourceCapture }) => {
       return resourceCapture.output;

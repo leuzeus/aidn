@@ -170,6 +170,27 @@ function controlCheckpoint(instance, eventId) {
   }
   fail("PROCESS_CONTROL_EVENT_UNAVAILABLE");
 }
+// Both mixed-host stepping and ordinary action application use this port.
+export function standardWorkflowCallPort(operations, instanceId) {
+  function dispatch({ transition, occurrence_id, event_id }, { expectedSha256, write, expectedResultSha256 }) {
+    const method = transition === "call_entry" ? "enterCall" : transition === "call_return" ? "returnCall" : null;
+    if (!method) fail("STANDARD_HOST_CALL_TRANSITION_INVALID");
+    return operations[method]({ instanceId, expectedSha256, occurrenceId: occurrence_id, eventId: event_id, write, expectedResultSha256 });
+  }
+  return Object.freeze({
+    async step(state, frame, write) {
+      const transition = { transition: frame.wait_reason, occurrence_id: frame.occurrence_id, event_id: `call_${state.record.revision}` };
+      const changed = await dispatch(transition, { expectedSha256: state.record.instance_sha256, write });
+      return { kind: "call", status: changed.cursor.status, ...changed,
+        transition: { ...transition, result_sha256: changed.record.instance_sha256 } };
+    },
+    apply(transition, { expectedSha256, write }) {
+      if (write !== true || !/^[a-f0-9]{64}$/.test(transition.result_sha256)) fail("STANDARD_HOST_CALL_EXACT_WRITE_REQUIRED");
+      return dispatch(transition, { expectedSha256, write, expectedResultSha256: transition.result_sha256 });
+    },
+  });
+}
+
 // Fixed local business adapters plus the common reducer/store. This host owns
 // neither model routing nor human decisions. Signing/authorization capabilities
 // must come from a trusted outer host, never authored JSON or a model tool.
@@ -1346,8 +1367,9 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       .map(path => { const row = artifacts.read(path, { required: true }); return { path, sha256: row.sha256 }; }) };
   }
   function observeBoundary() {
-    if (processAuthority) return { authority: readAuthority(), context: snapshot() };
+    if (processAuthority && !processAuthority.observeBoundary) return { authority: readAuthority(), context: snapshot() };
     assertCurrentBindings();
+    if (processAuthority) return processAuthority.observeBoundary();
     const observed = operations.observeExecutionScope();
     return { authority: executionAuthority(observed.authority), context: snapshotWithScope(observed.context) };
   }
@@ -1545,12 +1567,8 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       if (current(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail("PROCESS_REVISION_CONFLICT");
     } });
   const current = id => {
+    if (processAuthority) return processAuthority.authenticateOperationHost(store, id, assertCurrentBindings);
     const value = service.inspect(id);
-    if (processAuthority) {
-      assertCurrentBindings();
-      processAuthority.authenticateOperationHost(value.record);
-      return value;
-    }
     scope(value.record);
     return authenticateState(value);
   };
@@ -1898,6 +1916,24 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     if (postMergeRecoveryResult(record)) fail("STANDARD_PR_POST_MERGE_QUESTION_DISPOSED");
     return structuredClone(human.question(record));
   }
+  async function preparePreview(state, { instanceId, expectedSha256, occurrenceId, input = {}, signal }) {
+    if (state.record.instance_sha256 !== expectedSha256) fail("PROCESS_REVISION_CONFLICT");
+    const occurrence = state.cursor.occurrences.find(row => row.occurrence_id === occurrenceId);
+    const node = occurrence && processFrameNode(model, occurrence);
+    const operation = node?.kind === "operation" && providers.resolve(node.binding_ref, processFrameModel(model, occurrence).operation_pins[node.binding_ref]);
+    const binding = operation?.binding;
+    if (node?.reliability) checkOperationWindow(state, occurrenceId, true);
+    if (!binding || !(occurrence.status === "READY" || occurrence.status === "WAITING" && ["blocked", "deferred"].includes(occurrence.operation?.receipt?.outcome))) fail("PROCESS_OPERATION_ORDER_INVALID");
+    const resolved = resolveStandardProcessInput({ instance: state.record, occurrenceId, input, readOperation: id => retained(id).record });
+    input = resolved.input;
+    assertStandardOperationInput(binding.id, input);
+    const prepared = await operation.prepare({ binding, state, occurrenceId, occurrence, input, signal });
+    return signer.seal({ contract_version: "standard-operation-preview.v1", instance_id: instanceId, instance_sha256: expectedSha256,
+      scope_id: state.record.scope_id, model_sha256: state.record.model_sha256, occurrence_id: occurrenceId, binding,
+      input: ["session_initialize", "cycle_initialize"].includes(binding.id) ? prepared?.plan?.input ?? input : input,
+      ...(resolved.input_resolution ? { input_resolution: resolved.input_resolution } : {}), prepared, snapshot: snapshot(), prepared_at_ms: now() });
+  }
+
   const operationHost = {
     initialize(input) {
       if (input.facts && Object.keys(input.facts).length) fail("STANDARD_HOST_AUTHENTICATED_FACTS_REQUIRED");
@@ -1906,6 +1942,35 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     async enterCall(input) { current(input.instanceId); return service.enterCall(input); },
     async returnCall(input) { current(input.instanceId); return service.returnCall(input); },
     inspect: id => current(id),
+    prepareStep({ instanceId, expectedInstanceSha256 = null, input = {}, signal, previewCall = false }) {
+      const state = current(instanceId), { cursor } = state;
+      if (expectedInstanceSha256 !== null && state.record.instance_sha256 !== expectedInstanceSha256)
+        fail("STANDARD_ENTRY_PRECONDITIONS_CHANGED");
+      if (["COMPLETED", "FAILED", "CANCELLED"].includes(cursor.status)) return { state, terminal: true };
+      const call = cursor.occurrences.find(frame => frame.status === "WAITING" && ["call_entry", "call_return"].includes(frame.wait_reason));
+      // Only synchronous selection separates current() from this preview.
+      // The service checks the revision and witnesses. Writes use the host.
+      if (call && previewCall) return { callPreview: standardWorkflowCallPort(service, instanceId).step(state, call, false) };
+      if (call) return { state, call };
+      const ready = cursor.ready.map(id => cursor.occurrences.find(row => row.occurrence_id === id));
+      const operation = ready.find(frame => processFrameNode(model, frame).kind === "operation")
+        // current() validates the entire cursor first. Ineligible occurrences
+        // cannot supply this pending operation and need no model lookup here.
+        ?? cursor.occurrences.find(frame => frame.status === "WAITING"
+          && ["blocked", "deferred"].includes(frame.operation?.receipt?.outcome) && processFrameNode(model, frame).kind === "operation");
+      if (!operation) return { state, ready };
+      const request = { instanceId, expectedSha256: state.record.instance_sha256, occurrenceId: operation.occurrence_id, input, signal };
+      // Only a fresh READY leaf follows directly from this synchronous inspection.
+      // A retry can consult another journal and always goes through preview() again.
+      if (operation.status === "READY" && !operation.operation?.receipt)
+        return { status: cursor.status, preview: preparePreview(state, request) };
+      if (operation.operation?.receipt?.outcome === "blocked") {
+        const id = operation.operation.intent.operation_id, record = operationHost.readJournal(id);
+        if (record.results.at(-1)?.output.observations?.reason_code === "STANDARD_PLAN_EXPIRED")
+          return { expired: id };
+      }
+      return { status: cursor.status, preview: operationHost.preview(request) };
+    },
     async observeInterruptedCorrectionReopen(id, { expectedSha256, signal } = {}) {
       const record = retained(id).record, state = current(record.intent.instance_id);
       if (state.record.instance_sha256 !== expectedSha256) fail("PROCESS_REVISION_CONFLICT");
@@ -2056,22 +2121,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     },
     readControl: id => structuredClone(controls.read(id)),
     async preview({ instanceId, expectedSha256, occurrenceId, input = {}, signal }) {
-      const state = current(instanceId);
-      if (state.record.instance_sha256 !== expectedSha256) fail("PROCESS_REVISION_CONFLICT");
-      const occurrence = state.cursor.occurrences.find(row => row.occurrence_id === occurrenceId);
-      const node = occurrence && processFrameNode(model, occurrence);
-      const operation = node?.kind === "operation" && providers.resolve(node.binding_ref, processFrameModel(model, occurrence).operation_pins[node.binding_ref]);
-      const binding = operation?.binding;
-      if (node?.reliability) checkOperationWindow(state, occurrenceId, true);
-      if (!binding || !(occurrence.status === "READY" || occurrence.status === "WAITING" && ["blocked", "deferred"].includes(occurrence.operation?.receipt?.outcome))) fail("PROCESS_OPERATION_ORDER_INVALID");
-      const resolved = resolveStandardProcessInput({ instance: state.record, occurrenceId, input, readOperation: id => retained(id).record });
-      input = resolved.input;
-      assertStandardOperationInput(binding.id, input);
-      const prepared = await operation.prepare({ binding, state, occurrenceId, occurrence, input, signal });
-      return signer.seal({ contract_version: "standard-operation-preview.v1", instance_id: instanceId, instance_sha256: expectedSha256,
-        scope_id: state.record.scope_id, model_sha256: state.record.model_sha256, occurrence_id: occurrenceId, binding,
-        input: ["session_initialize", "cycle_initialize"].includes(binding.id) ? prepared?.plan?.input ?? input : input,
-        ...(resolved.input_resolution ? { input_resolution: resolved.input_resolution } : {}), prepared, snapshot: snapshot(), prepared_at_ms: now() });
+      return preparePreview(current(instanceId), { instanceId, expectedSha256, occurrenceId, input, signal });
     },
     async reprepareExpiredOperation(id, options = {}) {
       if (!options || Object.keys(options).some(key => !["expectedSha256", "signal"].includes(key)))
@@ -2172,7 +2222,10 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       const output = await disposition.run(claimed, async () => {
       let output;
       try {
-        if (current(record.intent.instance_id).record.instance_sha256 !== state.record.instance_sha256)
+        // Entry selection performs this same check synchronously at dispatch,
+        // before reading any continuation. Other providers need the host check.
+        if (record.intent.binding_ref !== "workflow_entry_select"
+          && current(record.intent.instance_id).record.instance_sha256 !== state.record.instance_sha256)
           throw Object.assign(new Error("STANDARD_HOST_PROCESS_CHANGED"), { code: "STANDARD_HOST_PROCESS_CHANGED", effect_status: "no_effect" });
         output = await providers.resolve(record.intent.binding_ref, record.intent.binding_sha256)
           .dispatch({ record, state, resourceCapture, claimed, id, signal });
