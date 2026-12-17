@@ -1013,6 +1013,18 @@ survives the operation or substitutes for a fresh authority check.
 
 ## Single fresh execution-authority observation, 2026-11-05
 
+During an initial read-only process preview the service reads authority
+once. Constructing the candidate from that observation is synchronous and
+local. The service checks the resulting scope, model, policy pins and expected
+result. Initialization with write intent reads authority again before the
+conditional write. Subsequent previews and transitions obtain fresh authority.
+No observation is supplied by the request or retained by the service.
+
+Each STANDARD implementation check reads every declared source path once.
+Repeated declarations of the same address are removed when authoring the
+manifest. Its ordered digest is republished with the model. Checks separated
+by activation, journal reads, external calls or writes remain independent.
+
 A mixed step selects its READY operation from the cursor it has just authenticated.
 Selection is synchronous and reads only that cursor and the fixed model. The
 operation host starts preparation privately from that same state. No caller can

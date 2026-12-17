@@ -5465,9 +5465,18 @@ Changes to the shared pre-write implementation also change fixed-operation
 implementation pins. Run `verify-standard-workflow-model-fixtures.mjs` for that
 consumer even when the edited skill is not a node in the published components.
 The source manifest test compares ordered paths and SHA-256 digests against
-fresh byte reads, including repeated entries. It mutates the addresses exposed
-to the reader and a returned pin to verify that a later check resolves the
-original locations again. The manifest stores only module-relative locations.
+fresh byte reads. Each STANDARD path occurs once, including the five previously
+repeated adapters and runtime files. The Native manifest retains its declared
+order and multiplicity. The test mutates the addresses exposed to the reader
+and a returned pin to verify that a later check resolves the original locations
+again. The manifest stores only module-relative locations.
+
+Run `node tools/perf/verify-agentic-process-fixtures.mjs` for the initial
+preview. It counts the authority read, changes the model on a second preview
+and again immediately before a write, checks refusal without a stored instance,
+and compares the successful write with the preview. A wrong expected result
+must still fail. This case uses SQLite with no model call.
+
 The session and validation recovery entries bind their own source bytes to
 the loaded STANDARD digest at import. The fixture verifies that importing
 these entries avoids a second STANDARD scan and that each recovery request
