@@ -2420,8 +2420,9 @@ clock and fixture authorization capability. A fresh Node process prepares the
 successor without an authorization call or any checkout-file change, then a
 separate explicit stage obtains a distinct grant. The suite checks the retained
 synthetic no-effect refusal, missing acceptance, stale revision, subject
-override, abort, refused new authorization, changed storage authority, a real
-local effect owner and a conflicting Git branch. After one successful effect,
+override, abort, refused new authorization, switches between dual and db-only,
+the separate refusal of the retired files mode, a real local effect owner and
+a conflicting Git branch. After one successful effect,
 both original and successor receipts remain readable, repeated dispatch retains
 them, and common-reducer replay/simulation reproduces the exact final state.
 The generic signed-host suite includes these checks and separately rejects this

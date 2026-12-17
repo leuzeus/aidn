@@ -106,10 +106,15 @@ export async function verifyStandardExpiredPlans({ includeCurrentValidity = true
       // The actual configured authority is read again; a changed storage scope
       // cannot be substituted beneath the original process or copied plan.
       const configPath = path.join(root, ".aidn/config.json"), configBytes = fs.readFileSync(configPath);
-      const changedConfig = JSON.parse(configBytes); changedConfig.runtime.stateMode = mode === "files" ? "dual" : "files";
-      fs.writeFileSync(configPath, JSON.stringify(changedConfig));
-      await assert.rejects(runtime.reprepareExpiredOperation(id, { expectedSha256: expected }), { code: "STANDARD_HOST_STATE_MODE_CHANGED" });
-      fs.writeFileSync(configPath, configBytes);
+      const changedConfig = JSON.parse(configBytes);
+      try {
+        for (const [other, code] of [[mode === "dual" ? "db-only" : "dual", "STANDARD_HOST_STATE_MODE_CHANGED"],
+          ["files", "AIDN_FILES_STATE_MODE_RETIRED"]]) {
+          changedConfig.runtime.stateMode = other;
+          fs.writeFileSync(configPath, JSON.stringify(changedConfig));
+          await assert.rejects(runtime.reprepareExpiredOperation(id, { expectedSha256: expected }), { code });
+        }
+      } finally { fs.writeFileSync(configPath, configBytes); }
       assert.deepEqual(runtime.readJournal(id), original); assert.equal(git(root, "branch", "--show-current"), "dev");
       await business.withLocalEffectOwner(original.preview.prepared.plan_sha256, async () => {
         await assert.rejects(runtime.reprepareExpiredOperation(id, { expectedSha256: expected }), { code: "STANDARD_EFFECT_OWNER_RECONCILIATION_REQUIRED" });
@@ -176,7 +181,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   } else {
     const includeCurrentValidity = !process.argv.includes("--legacy-reader-only");
     const checks = await verifyStandardExpiredPlans({ includeCurrentValidity });
-    console.log(JSON.stringify({ status: "PASS", checks, clock: "injected", business_ports: "actual except synthetic first legacy-expiry result", stores: "files-and-SQLite",
+    console.log(JSON.stringify({ status: "PASS", checks, clock: "injected", business_ports: "actual except synthetic first legacy-expiry result", stores: "SQLite (dual and db-only)",
       current_aged_session_dispatch: includeCurrentValidity ? "actual" : "NOT_RUN", legacy_expiry_receipt: "synthetic recovery-reader corpus",
       authorizations: "fixture-capability", native_model_calls: 0, full_standard_workflow: "NOT_QUALIFIED", installed_archive: "NOT_RUN" }));
   }
