@@ -170,6 +170,27 @@ function controlCheckpoint(instance, eventId) {
   }
   fail("PROCESS_CONTROL_EVENT_UNAVAILABLE");
 }
+// Both mixed-host stepping and ordinary action application use this port.
+export function standardWorkflowCallPort(operations, instanceId) {
+  function dispatch({ transition, occurrence_id, event_id }, { expectedSha256, write, expectedResultSha256 }) {
+    const method = transition === "call_entry" ? "enterCall" : transition === "call_return" ? "returnCall" : null;
+    if (!method) fail("STANDARD_HOST_CALL_TRANSITION_INVALID");
+    return operations[method]({ instanceId, expectedSha256, occurrenceId: occurrence_id, eventId: event_id, write, expectedResultSha256 });
+  }
+  return Object.freeze({
+    async step(state, frame, write) {
+      const transition = { transition: frame.wait_reason, occurrence_id: frame.occurrence_id, event_id: `call_${state.record.revision}` };
+      const changed = await dispatch(transition, { expectedSha256: state.record.instance_sha256, write });
+      return { kind: "call", status: changed.cursor.status, ...changed,
+        transition: { ...transition, result_sha256: changed.record.instance_sha256 } };
+    },
+    apply(transition, { expectedSha256, write }) {
+      if (write !== true || !/^[a-f0-9]{64}$/.test(transition.result_sha256)) fail("STANDARD_HOST_CALL_EXACT_WRITE_REQUIRED");
+      return dispatch(transition, { expectedSha256, write, expectedResultSha256: transition.result_sha256 });
+    },
+  });
+}
+
 // Fixed local business adapters plus the common reducer/store. This host owns
 // neither model routing nor human decisions. Signing/authorization capabilities
 // must come from a trusted outer host, never authored JSON or a model tool.
@@ -1546,12 +1567,8 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       if (current(instance.instance_id).record.instance_sha256 !== instance.instance_sha256) fail("PROCESS_REVISION_CONFLICT");
     } });
   const current = id => {
+    if (processAuthority) return processAuthority.authenticateOperationHost(store, id, assertCurrentBindings);
     const value = service.inspect(id);
-    if (processAuthority) {
-      assertCurrentBindings();
-      processAuthority.authenticateOperationHost(value.record);
-      return value;
-    }
     scope(value.record);
     return authenticateState(value);
   };
@@ -1925,12 +1942,15 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     async enterCall(input) { current(input.instanceId); return service.enterCall(input); },
     async returnCall(input) { current(input.instanceId); return service.returnCall(input); },
     inspect: id => current(id),
-    prepareStep({ instanceId, expectedInstanceSha256 = null, input = {}, signal }) {
+    prepareStep({ instanceId, expectedInstanceSha256 = null, input = {}, signal, previewCall = false }) {
       const state = current(instanceId), { cursor } = state;
       if (expectedInstanceSha256 !== null && state.record.instance_sha256 !== expectedInstanceSha256)
         fail("STANDARD_ENTRY_PRECONDITIONS_CHANGED");
       if (["COMPLETED", "FAILED", "CANCELLED"].includes(cursor.status)) return { state, terminal: true };
       const call = cursor.occurrences.find(frame => frame.status === "WAITING" && ["call_entry", "call_return"].includes(frame.wait_reason));
+      // Only synchronous selection separates current() from this preview.
+      // The service checks the revision and witnesses. Writes use the host.
+      if (call && previewCall) return { callPreview: standardWorkflowCallPort(service, instanceId).step(state, call, false) };
       if (call) return { state, call };
       const ready = cursor.ready.map(id => cursor.occurrences.find(row => row.occurrence_id === id));
       const operation = ready.find(frame => processFrameNode(model, frame).kind === "operation")

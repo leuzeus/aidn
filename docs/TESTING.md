@@ -170,6 +170,11 @@ Use the agentic process execution fixtures with `--host-resource-activity-only`
 to count one project activation and one STANDARD integrity check during mixed
 journal construction. The first preview must repeat both checks. Change a
 source and remove the activation receipt separately to verify both refusals.
+Check that a substituted store cannot supply a cursor and a changed policy
+digest invalidates a preview. A call preview must leave the instance intact.
+Revoke activation before applying it, restore activation, then apply once and
+confirm the stale retry is refused. Use the reusable call and ordinary call
+action fixtures for witness changes, return transitions and tampered history.
 
 Use the VCS adapter fixtures for branch and HEAD changes, including unborn and
 detached states. Entry selection must reject a stale claimed instance before

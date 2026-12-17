@@ -53,7 +53,7 @@ import { createProcessOperationJournalStore } from "../../adapters/runtime/proce
 import { createProcessControlInboxStore } from "../../adapters/runtime/process-control-inbox-store.mjs";
 import { createProcessDecisionInboxStore } from "../../adapters/runtime/process-decision-inbox-store.mjs";
 import { createNativeAllocationJournalStore } from "../../adapters/runtime/native-allocation-journal-store.mjs";
-import { createAgenticProcessStore } from "../../adapters/runtime/agentic-process-store.mjs";
+import { createAgenticProcessStore, readAgenticProcessStoreInspection } from "../../adapters/runtime/agentic-process-store.mjs";
 import { postMergeRecoveryResult } from "../../core/workflow/standard-pr-post-merge-decision.mjs";
 import { createStandardHumanDecisions } from "./standard-workflow-human-decisions.mjs";
 import { nativeJournalId } from "../../core/workflow/native-allocation-journal.mjs";
@@ -206,16 +206,21 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
   }
   // The operation host checks the same scope tuple as history authentication.
   // Read it here once, with the host's existing scope refusal code.
-  function authenticateOperationHost(instance) {
-    authenticateHistory(instance, {}, false, "STANDARD_HOST_AUTHORITY_CHANGED");
+  function authenticateOperationHost(store, instanceId, assertHostBindings) {
+    // The exact store validates and replays the bytes it reads. Never accept
+    // an instance or cursor supplied by the caller as that inspection.
+    const state = readAgenticProcessStoreInspection(store, instanceId);
+    if (!state) fail("STANDARD_HOST_CONFIGURATION_INVALID");
+    if (!state.record) fail("PROCESS_INSTANCE_NOT_FOUND");
+    assertHostBindings();
+    authenticateHistory(state.record, {}, false, "STANDARD_HOST_AUTHORITY_CHANGED", state.cursor);
+    return state;
   }
   // Only the diagnostic port selects this private mode. Execution options,
   // process JSON, grants and model facts cannot weaken allocation exclusion.
   function authenticateHistory(instance, { reservation = null, productSha256, checkControlContext = false, forNative = false } = {},
-    diagnostic = false, scopeMismatch = "STANDARD_PROCESS_AUTHORITY_CHANGED") {
-    // Inspection validates and replays the supplied prefix. Use that cursor
-    // within this synchronous check, then discard it with the observations.
-    const cursor = inspectAgenticProcess(instance);
+    diagnostic = false, scopeMismatch = "STANDARD_PROCESS_AUTHORITY_CHANGED", inspected = null) {
+    const cursor = inspected ?? inspectAgenticProcess(instance);
     // Diagnostic authentication uses the immutable model and signed historical
     // bindings. Only execution requires that model's pins to match today's code.
     // This private selection is never taken from caller options or process JSON.

@@ -1,7 +1,7 @@
 import { readAgentRunFile } from "./agent-run-configuration-service.mjs";
 import { createStandardProcessAuthority } from "./standard-process-authority.mjs";
 import { readAgenticProductSnapshot } from "./agentic-process-execution-composition.mjs";
-import { createStandardWorkflowOperationHost } from "./standard-workflow-operation-host.mjs";
+import { createStandardWorkflowOperationHost, standardWorkflowCallPort } from "./standard-workflow-operation-host.mjs";
 import { createJournaledNativeAllocation } from "./journaled-native-allocation.mjs";
 import { createStandardHandoffResources } from "./standard-handoff-resources.mjs";
 import { createStandardHandoffContext } from "./standard-handoff-context.mjs";
@@ -15,26 +15,7 @@ import { processModels, processFrameNode } from "../../core/workflow/process-cal
 
 const fail = code => { throw Object.assign(new Error(code), { code }); };
 
-// Both mixed-host stepping and ordinary action application use this port.
-export function standardWorkflowCallPort(operations, instanceId) {
-  function dispatch({ transition, occurrence_id, event_id }, { expectedSha256, write, expectedResultSha256 }) {
-    const method = transition === "call_entry" ? "enterCall" : transition === "call_return" ? "returnCall" : null;
-    if (!method) fail("STANDARD_HOST_CALL_TRANSITION_INVALID");
-    return operations[method]({ instanceId, expectedSha256, occurrenceId: occurrence_id, eventId: event_id, write, expectedResultSha256 });
-  }
-  return Object.freeze({
-    async step(state, frame, write) {
-      const transition = { transition: frame.wait_reason, occurrence_id: frame.occurrence_id, event_id: `call_${state.record.revision}` };
-      const changed = await dispatch(transition, { expectedSha256: state.record.instance_sha256, write });
-      return { kind: "call", status: changed.cursor.status, ...changed,
-        transition: { ...transition, result_sha256: changed.record.instance_sha256 } };
-    },
-    apply(transition, { expectedSha256, write }) {
-      if (write !== true || !/^[a-f0-9]{64}$/.test(transition.result_sha256)) fail("STANDARD_HOST_CALL_EXACT_WRITE_REQUIRED");
-      return dispatch(transition, { expectedSha256, write, expectedResultSha256: transition.result_sha256 });
-    },
-  });
-}
+export { standardWorkflowCallPort };
 // The common reducer owns control flow. This adapter selects a port for the
 // cursor's ready leaf; it contains no standard-workflow routing decisions.
 export function createStandardWorkflowMixedHost({ configuration: suppliedConfiguration, modelSource = null, readSigningKey, authorize, humanSource, controlSource,
@@ -135,8 +116,9 @@ export function createStandardWorkflowMixedHost({ configuration: suppliedConfigu
     async step({ write = false, input = {}, authorization, signal, expectedInstanceSha256 = null, decisionSelected = false } = {}) {
       if (typeof write !== "boolean") fail("STANDARD_HOST_EXPLICIT_WRITE_REQUIRED");
       if (model.data_bindings && (checkShadowJson(input) || !input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).length)) fail("PROCESS_INPUT_OVERRIDE_FORBIDDEN");
-      const next = operations.prepareStep({ instanceId: configuration.instance_id, expectedInstanceSha256, input, signal });
+      const next = operations.prepareStep({ instanceId: configuration.instance_id, expectedInstanceSha256, input, signal, previewCall: !write });
       if (next.terminal) return { kind: "terminal", ...next.state, written: false, status: next.state.cursor.status };
+      if (next.callPreview) return next.callPreview;
       if (next.call) return callTransition.step(next.state, next.call, write);
       if (next.expired) return { kind: "operation_reprepare_required", status: "WAITING", written: false, operation_id: next.expired };
       if (next.preview) {

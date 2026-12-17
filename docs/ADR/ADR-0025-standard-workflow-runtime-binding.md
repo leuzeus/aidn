@@ -1070,6 +1070,22 @@ snapshot carries only the checked product digest. The next observation,
 including a write fence, repeats both checks. A separate environment or
 an authority without the journal preview keeps the independent reads.
 
+The mixed operation authority obtains the instance and validated cursor together
+from the canonical store during each inspection. It uses this cursor to check
+the signed history of those same bytes. A supplied instance or cursor cannot
+replace that read. Input resolution similarly selects the frame and its fields
+from one local replay. Diagnostic and other history readers keep their own
+validation.
+
+For a read-only call preview, the host goes directly from authenticated frame
+selection to the process service. That service still checks the current
+revision, authority, call witnesses and predicted result. Applying a call
+authenticates the history again before the conditional write.
+
+The executor derives the expected model and policy digests from its own
+deeply frozen model. Every preview compares current authority to those
+digests and still checks the files, product and Native journal.
+
 The Native journal selects its stores and projection policy from the executor's
 locally resolved project mode during synchronous construction. Selecting those
 stores needs no separate Git discovery. The mode is private to composition.
