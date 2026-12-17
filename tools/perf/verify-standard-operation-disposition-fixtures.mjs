@@ -159,6 +159,61 @@ export async function verifyStandardOperationDisposition(mode = "dual", report =
         assert.equal(runs, 1);
         pass(mode + " return context " + test);
       }
+      const snapshot = { context: { branch: "base", head: H, project: { revision: 1 } }, native: { product_sha256: H },
+        documents: ["CURRENT-STATE.md", "SPEC.md", "snapshots/context-snapshot.md"].map(path => ({ path, sha256: H })) };
+      const after = structuredClone(snapshot);
+      after.context.branch = "session";
+      after.documents[0].sha256 = shadowHash("active");
+      after.documents[2].sha256 = shadowHash("resume");
+      const mutations = {
+        branch: row => { row.context.branch = "other"; },
+        head: row => { row.context.head = shadowHash("other"); },
+        project: row => { row.context.project.revision++; },
+        product: row => { row.native.product_sha256 = shadowHash("changed"); },
+        state: row => { row.documents[0].sha256 = H; },
+        spec: row => { row.documents[1].sha256 = shadowHash("changed"); },
+        resume: row => { row.documents[2].sha256 = H; },
+      };
+      for (const test of ["confirmed", ...Object.keys(mutations), "afterSave", "observed", "legacy", "unknown"]) {
+        const id = "op_" + shadowHash("initialize-" + test).slice(0, 40);
+        const plan = { contract_version: test === "legacy" ? "standard-session-initialize-plan.v1" : "standard-session-initialize-plan.v2",
+          input: { session_branch: "session" }, changes: [{ path: "sessions/S001.md", after_sha256: shadowHash("session") },
+            { path: "CURRENT-STATE.md", after_sha256: shadowHash("active") }] };
+        if (test !== "legacy") plan.changes.push({ path: "snapshots/context-snapshot.md", after_sha256: shadowHash("resume") });
+        const record = { operation_id: id, owner: { pid: process.pid }, instance_id: "return-context",
+          intent: { instance_id: "return-context", scope_id: H, model_sha256: H, binding_ref: "session_initialize" },
+          preview: { binding: { effect_class: "mutating" }, snapshot: structuredClone(snapshot), prepared: { plan } } };
+        const current = structuredClone(after);
+        if (test === "legacy") current.documents[2].sha256 = H;
+        let reads = 0, runs = 0;
+        const port = createStandardOperationDisposition({ targetRoot: root, stateMode: mode, artifacts, signer,
+          observeBoundary: () => ({ authority: {}, context: snapshot }),
+          onBoundary: test === "observed" ? async phase => { if (phase === "effect_returned") mutations.head(current); } : undefined,
+          readContext() {
+            if (++reads === 2 && test === "afterSave") mutations.state(current);
+            return current;
+          } });
+        const effect = async () => {
+          runs++;
+          mutations[test]?.(current);
+          return { contract_version: "standard-operation-output.v1", operation_ref: "session_initialize",
+            outcome: test === "unknown" ? "reconciliation_required" : "completed", effect_status: test === "unknown" ? "unknown" : "confirmed",
+            facts: {}, observations: {}, evidence_refs: [] };
+        };
+        const refused = Object.hasOwn(mutations, test) || test === "observed";
+        if (refused || test === "afterSave") await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
+        else await port.run(record, effect);
+        const capsule = store.read(id).record;
+        signer.verify(capsule);
+        assert.deepEqual(record.preview.snapshot, snapshot);
+        assert.equal(capsule.phase, refused ? "running" : "returned", test);
+        assert.equal(capsule.context_after_sha256, refused ? null : shadowHash(test === "legacy" ? current : after), test);
+        if (test === "unknown") assert.equal(capsule.output.effect_status, "unknown");
+        assert.equal(reads, Object.hasOwn(mutations, test) ? 1 : ["legacy", "unknown"].includes(test) ? 3 : 2, test);
+        await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_ALREADY_DECLARED" });
+        assert.equal(runs, 1);
+        pass(mode + " session return context " + test);
+      }
     }
     for (const boundary of ["dispatch_reserved", "effect_returned"]) {
       if (!selected(boundary)) continue;

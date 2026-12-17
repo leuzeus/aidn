@@ -8,6 +8,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createActivationGitEnvironment, resolveActivationTarget, readActivation, planAuthorization, acquireAuthorizationLock, applyAuthorization } from "../../src/application/install/project-activation-service.mjs";
 import { createActivationGitEnvironment as createHookGitEnvironment } from "../../scaffold/codex_hooks/scripts/aidn-hook-runtime.mjs";
+import { readWorkflowProjectAuthority } from "../../src/application/runtime/workflow-instance-composition.mjs";
+import { getWorkspaceResolutionCacheStats, resetWorkspaceResolutionCache } from "../../src/application/runtime/workspace-resolution-service.mjs";
 import { removePathWithRetry } from "./test-git-fixture-lib.mjs";
 
 const started = Date.now(), temp = fs.mkdtempSync(path.join(os.tmpdir(), "aidn-project-activation-"));
@@ -144,6 +146,34 @@ try {
   check("repository grant does not prepare legacy or new worktrees implicitly", () => { assert.equal(readActivation({ targetRoot: root }).state, "unprepared"); assert.equal(readActivation({ targetRoot: sibling }).state, "unprepared"); });
   installReceipt(root, { activation: true, installation: true }); installReceipt(sibling, { activation: true, renamedSkills: true });
   check("prepared worktrees become active with either supported skill identity", () => { assert.equal(readActivation({ targetRoot: root }).state, "active"); assert.equal(readActivation({ targetRoot: sibling }).state, "active"); });
+  check("explicit workflow IDs skip workspace discovery while retaining activation and locator checks", () => {
+    const previous = { AIDN_PROJECT_ID: process.env.AIDN_PROJECT_ID, AIDN_WORKSPACE_ID: process.env.AIDN_WORKSPACE_ID };
+    const observe = () => readWorkflowProjectAuthority({ targetRoot: sibling }).scope;
+    const locator = ".aidn/project/shared-runtime.locator.json";
+    try {
+      process.env.AIDN_PROJECT_ID = " project-a ";
+      process.env.AIDN_WORKSPACE_ID = " space-b ";
+      resetWorkspaceResolutionCache();
+      const first = observe();
+      assert.equal(first.runtime_scope_id, "runtime:project=project-a:workspace=space-b:profile=default");
+      assert.equal(first.activation.authority_id, fixture.identity.authority_id);
+      process.env.AIDN_PROJECT_ID = "project-b";
+      assert.notEqual(observe().runtime_scope_id, first.runtime_scope_id);
+      assert.equal(getWorkspaceResolutionCacheStats().misses, 0);
+      put(sibling, locator, "{");
+      assert.throws(observe, /Invalid JSON/);
+      put(sibling, locator, JSON.stringify({ version: 1, workspaceId: "fallback" }));
+      process.env.AIDN_WORKSPACE_ID = " ";
+      assert.equal(observe().runtime_scope_id, "runtime:project=project-b:workspace=fallback:profile=default");
+      assert.equal(getWorkspaceResolutionCacheStats().misses, 1);
+    } finally {
+      for (const [key, value] of Object.entries(previous)) {
+        if (value === undefined) delete process.env[key]; else process.env[key] = value;
+      }
+      fs.rmSync(path.join(sibling, locator), { force: true });
+      resetWorkspaceResolutionCache();
+    }
+  });
   const nativeLeaf = path.join(root, ".codex/hooks/aidn-session-start.mjs"), nativeBytes = fs.readFileSync(nativeLeaf);
   check("native asset without observer keeps one final complete path scan and read-only activation", () => {
     const before = snapshot(root);

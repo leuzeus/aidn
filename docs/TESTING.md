@@ -164,14 +164,52 @@ fixed historical reader separately on authenticated preserved evidence, then
 the installed public continuation; neither fixture result substitutes for
 that qualification or a complete P0 run.
 
+## STANDARD startup observations and artifact writes
+
+Use the agentic process execution fixtures with `--host-resource-activity-only`
+to count one project activation and one STANDARD integrity check during mixed
+journal construction. The first preview must repeat both checks. Change a
+source and remove the activation receipt separately to verify both refusals.
+Check that a substituted store cannot supply a cursor and a changed policy
+digest invalidates a preview. A call preview must leave the instance intact.
+Revoke activation before applying it, restore activation, then apply once and
+confirm the stale retry is refused. Use the reusable call and ordinary call
+action fixtures for witness changes, return transitions and tampered history.
+
+Use the VCS adapter fixtures for branch and HEAD changes, including unborn and
+detached states. Entry selection must reject a stale claimed instance before
+reading its continuation. The project artifact store fixtures check one
+parameterized statement for both PostgreSQL representations and rollback on
+blob failure. Run against an isolated PostgreSQL database to verify the SQL
+and compare the two stored representations. The adapter double alone cannot
+establish database behavior.
+
+## Workflow scope with explicit project and workspace IDs
+
+Run `node tools/perf/verify-project-activation-fixtures.mjs` on a linked
+worktree fixture. A complete environment pair determines the scope after
+physical activation without a second workspace lookup. Check a changed ID,
+a malformed locator, fallback with a blank ID and authorization revocation.
+Count Git activation and workspace discovery separately on the public CLI.
+
 ## PostgreSQL artifact worker startup
+
+The project artifact fixtures compare explicit project and workspace IDs with
+full resolution, including changed values, partial and blank pairs, locator
+precedence and a malformed locator. On a disposable PostgreSQL scope, check
+the worker with and without both environment IDs. Verify scope selection,
+legacy fallback and stale-write refusal separately from Git process counts.
 
 Run `node tools/perf/verify-project-artifact-store-fixtures.mjs` to cover shared
 row conversion, SQLite and the PostgreSQL command adapter. The reconciliation
 fixture presents a changed foreign body after an ordinary list. Reconciliation
 must refuse it and roll back. Measure cold worker imports separately from
 public-command timing. Retain the separate write process and compare receipts
-and effects against the same initial PostgreSQL state.
+and effects against the same initial PostgreSQL state. Exercise a backend
+change through both the read thread and the write child. Both must refuse
+without opening a SQLite database. Compare the worker's cold imports with
+the full persistence service, excluding administration and the SQLite store
+from the command path.
 
 ## Canonical Markdown topology without execution-journal bodies
 
@@ -239,7 +277,11 @@ and repeat with `db-only`. A successful read uses the preview as its expected
 context and makes two live checks around the journal write. The fixture
 changes the context before and after recording the return, verifies signed
 records and rejects a second dispatch. It also exercises a blocked result,
-a write and an injected observer. Use `--case=effect_returned` and
+a write and an injected observer. For confirmed session initialization it
+checks the planned branch and both document hashes, rejects changes to HEAD,
+project, product or other documents, and checks drift after recording. Legacy
+plans, injected observers and UNKNOWN keep their separate observations.
+Use `--case=effect_returned` and
 `--case=redelivery` separately for interrupted dispatch and recovery.
 
 ## Human decision previews
@@ -1199,7 +1241,8 @@ Streaming SIM uses the common reducer and no effect/model ports. `negative`
 covers unchanged state on wrong types, concurrent CAS, changed witnesses,
 occurrence/author mismatch, distinct refusal/defer/cancel/UNKNOWN and no implicit
 success. `contract` checks closed references, recursion, stale/conflicting/missing
-pins, local tree, 257-node rejection and a frozen historical v1 hash.
+pins, local tree, acceptance of a 288-node v2 call target, rejection at 289
+nodes and a frozen historical v1 hash.
 It also checks declared-return ordering within an enclosing loop, refusal across
 loop/collection/historical-call scopes or parallel branches, and implicit-export
 refusal for data-binding versions 1 through 4. The indirect-recursion fixture
@@ -2377,8 +2420,9 @@ clock and fixture authorization capability. A fresh Node process prepares the
 successor without an authorization call or any checkout-file change, then a
 separate explicit stage obtains a distinct grant. The suite checks the retained
 synthetic no-effect refusal, missing acceptance, stale revision, subject
-override, abort, refused new authorization, changed storage authority, a real
-local effect owner and a conflicting Git branch. After one successful effect,
+override, abort, refused new authorization, switches between dual and db-only,
+the separate refusal of the retired files mode, a real local effect owner and
+a conflicting Git branch. After one successful effect,
 both original and successor receipts remain readable, repeated dispatch retains
 them, and common-reducer replay/simulation reproduces the exact final state.
 The generic signed-host suite includes these checks and separately rejects this
@@ -5459,14 +5503,30 @@ Changes to the shared pre-write implementation also change fixed-operation
 implementation pins. Run `verify-standard-workflow-model-fixtures.mjs` for that
 consumer even when the edited skill is not a node in the published components.
 The source manifest test compares ordered paths and SHA-256 digests against
-fresh byte reads, including repeated entries. It mutates the addresses exposed
-to the reader and a returned pin to verify that a later check resolves the
-original locations again. The manifest stores only module-relative locations.
+fresh byte reads. Each STANDARD path occurs once, including the five previously
+repeated adapters and runtime files. The Native manifest retains its declared
+order and multiplicity. The test mutates the addresses exposed to the reader
+and a returned pin to verify that a later check resolves the original locations
+again. The manifest stores only module-relative locations.
+
+Run `node tools/perf/verify-agentic-process-fixtures.mjs` for the initial
+preview. It counts the authority read, changes the model on a second preview
+and again immediately before a write, checks refusal without a stored instance,
+and compares the successful write with the preview. A wrong expected result
+must still fail. This case uses SQLite with no model call.
+
 The session and validation recovery entries bind their own source bytes to
 the loaded STANDARD digest at import. The fixture verifies that importing
 these entries avoids a second STANDARD scan and that each recovery request
 still detects changed bytes. Both writers also check at preparation and
 before the protected write. Stale recovery plans require a fresh preview.
+The mixed boundary case in `verify-agentic-process-execution-fixtures.mjs`
+with `--host-resource-activity-only` compares the complete authority and snapshot
+with independent reads. It counts one activation for the Native preview and
+one fresh activation for the combined scope and context. It refuses a lost
+receipt read after the preview and a mismatched scope, then checks recovery
+on the same host. These checks use a local project without calling a model.
+
 The ordinary entry fixture counts activation Git lookups for the built-in
 mixed executor. Its scope and persistence share one fresh startup observation
 when target and default environment match. A new preview checks activation
@@ -7089,7 +7149,11 @@ Interpret each result against its exact source, argv and retained receipts. Pres
 
 `node tools/perf/verify-standard-entry-selection-fixtures.mjs` checks the closed
 public-entry selection, default setup, typed refusals and process changes around
-the actual admission port. Its provider callbacks are identified doubles.
+admission and continuation. The controlled provider checks one fresh instance
+read per preview and per dispatch of a default or explicit session entry.
+Changing the instance between them must block dispatch. A change during
+cycle admission must block continuation, and a change during continuation
+must block the result. The provider callbacks in this test are doubles.
 `node tools/perf/verify-standard-owned-entry-public-fixtures.mjs --mode=db-only`
 uses the public CLI, real canonical SQLite setup, an actual legacy drift hook
 and a receipted host checkpoint to reach the planning Native wait on the same
@@ -8314,6 +8378,12 @@ synchronous history reads remain closed, while current key/profile/trust changes
 actual Git locks, live worker processes, Native calls or parent verification
 ports prevent closure. UNKNOWN business outcomes and original Native accounting
 remain DATA; no preparation age, refund, retry, grant or budget is introduced.
+
+The focused execution checks below also compare a mixed READY step with a
+direct preview of the same occurrence. Both must read the implementation and
+the step must add no scan for selection. A changed instance digest must be
+rejected. Changing the observed implementation bytes after the preview must
+stop a new step, a direct preview and staging without advancing the instance.
 
 The existing required handoff-resource command includes the physical fixed-host
 source checks. The handoff-operation fixtures verify actual pending-dispatch
