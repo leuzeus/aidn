@@ -1035,6 +1035,14 @@ Dispatch checks the instance independently of preview. Entries that consult
 cycle admission or a retained continuation still check the instance after
 each asynchronous observation.
 
+For a mixed operation boundary in the default environment, the journal's
+live preview checks execution authority before observing the product. The
+host then reads a new activation for both the execution scope and the Git
+and artifact context. Its scope and model must match the preview. The
+snapshot carries only the checked product digest. The next observation,
+including a write fence, repeats both checks. A separate environment or
+an authority without the journal preview keeps the independent reads.
+
 The Native journal selects its stores and projection policy from the executor's
 locally resolved project mode during synchronous construction. Selecting those
 stores needs no separate Git discovery. The mode is private to composition.

@@ -45,7 +45,7 @@ export function createStandardWorkflowMixedHost({ configuration: suppliedConfigu
   if (!processModels(model).some(component => component.nodes.some(node => node.kind === "operation"))) fail("STANDARD_PROCESS_MIXED_MODEL_REQUIRED");
   let native;
   const processAuthority = createStandardProcessAuthority({ configuration, model, modelSource, readSigningKey, humanSource, environment,
-    readProductSha256: () => nativeHost().preview().product_sha256,
+    readProductSha256: () => nativeHost().preview().product_sha256, readNativePreview: () => nativeHost().preview(),
     readProductSnapshot: () => readAgenticProductSnapshot(configuration.product_root, configuration.product_files) });
   function nativeHost() {
     return native ??= createJournaledNativeAllocation({ configuration, readSigningKey, environment, processAuthority, nativeAuthorizationSource }, { controllerFactory });

@@ -3095,6 +3095,45 @@ if (process.argv[2] === "--mixed-continue") {
     assert.equal(host.inspect().record.instance_sha256, expectedInstanceSha256);
     assert.equal(f.t.sessions.length, 0);
   });
+  await check("host resource activity: mixed boundary observes the product and one fresh execution scope", async () => {
+    const f = mixedFixture("db-only"), root = f.configuration.target_root;
+    const receipt = path.join(root, ".aidn/install/receipt.json");
+    let actor, changeScope = false;
+    const readNativePreview = () => {
+      const preview = actor.preview();
+      return changeScope ? { ...preview, scope_id: "0".repeat(64) } : preview;
+    };
+    const authority = createStandardProcessAuthority({ configuration: f.configuration, model: f.model,
+      readSigningKey: () => f.key, readProductSha256: () => actor.preview().product_sha256, readNativePreview });
+    actor = createJournaledNativeAllocation({ configuration: f.configuration, readSigningKey: () => f.key, processAuthority: authority });
+    const separate = () => ({ authority: authority.read(), context: authority.snapshot(actor.preview().product_sha256) });
+    const expected = separate(), read = fs.readFileSync;
+    let count = 0, deny = false;
+    try {
+      fs.readFileSync = function(file, ...args) {
+        if (file === receipt) {
+          count++;
+          if (deny && count === 2) throw Object.assign(new Error("fixture access denied"), { code: "EACCES" });
+        }
+        return Reflect.apply(read, this, [file, ...args]);
+      };
+      assert.deepEqual(separate(), expected);
+      assert.equal(count, 3);
+      count = 0;
+      assert.deepEqual(authority.observeBoundary(), expected);
+      assert.equal(count, 2);
+      count = 0;
+      deny = true;
+      assert.throws(() => authority.observeBoundary(), { code: "PROCESS_EXECUTION_PERSISTENCE_AUTHORITY_UNAVAILABLE" });
+      assert.equal(count, 2);
+      deny = false;
+      changeScope = true;
+      assert.throws(() => authority.observeBoundary(), { code: "STANDARD_PROCESS_AUTHORITY_CHANGED" });
+      changeScope = false;
+      assert.deepEqual(authority.observeBoundary(), expected);
+    } finally { fs.readFileSync = read; }
+    assert.equal(f.t.sessions.length, 0);
+  });
   await check("host resource activity: journal startup binds the executor mode and rechecks it on preview", async () => {
     const f = mixedFixture("dual");
     let actor;

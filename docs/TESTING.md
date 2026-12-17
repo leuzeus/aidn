@@ -5473,6 +5473,13 @@ the loaded STANDARD digest at import. The fixture verifies that importing
 these entries avoids a second STANDARD scan and that each recovery request
 still detects changed bytes. Both writers also check at preparation and
 before the protected write. Stale recovery plans require a fresh preview.
+The mixed boundary case in `verify-agentic-process-execution-fixtures.mjs`
+with `--host-resource-activity-only` compares the complete authority and snapshot
+with independent reads. It counts one activation for the Native preview and
+one fresh activation for the combined scope and context. It refuses a lost
+receipt read after the preview and a mismatched scope, then checks recovery
+on the same host. These checks use a local project without calling a model.
+
 The ordinary entry fixture counts activation Git lookups for the built-in
 mixed executor. Its scope and persistence share one fresh startup observation
 when target and default environment match. A new preview checks activation

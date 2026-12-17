@@ -1346,8 +1346,9 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       .map(path => { const row = artifacts.read(path, { required: true }); return { path, sha256: row.sha256 }; }) };
   }
   function observeBoundary() {
-    if (processAuthority) return { authority: readAuthority(), context: snapshot() };
+    if (processAuthority && !processAuthority.observeBoundary) return { authority: readAuthority(), context: snapshot() };
     assertCurrentBindings();
+    if (processAuthority) return processAuthority.observeBoundary();
     const observed = operations.observeExecutionScope();
     return { authority: executionAuthority(observed.authority), context: snapshotWithScope(observed.context) };
   }
