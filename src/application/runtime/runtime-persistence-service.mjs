@@ -1,4 +1,6 @@
 import path from "node:path";
+import { buildRuntimeScopeId } from "./runtime-project-context-service.mjs";
+import { readExplicitArtifactScopeIds } from "./workspace-resolution-service.mjs";
 import {
   normalizeRuntimePersistenceBackend,
   readAidnProjectConfig,
@@ -93,6 +95,16 @@ export function resolveRuntimeSqliteFile({
 }
 
 export function createRuntimeArtifactStore(options = {}) {
+  return openRuntimeArtifactStore(options);
+}
+
+export function executeRuntimeArtifactCommand({ targetRoot, action, options }) {
+  const store = openRuntimeArtifactStore({ targetRoot }, true);
+  if (typeof store.executeArtifactCommand !== "function") throw new Error("ARTIFACT_BACKEND_CHANGED");
+  return store.executeArtifactCommand(action, options);
+}
+
+function openRuntimeArtifactStore(options, commandOnly = false) {
   const targetRoot = path.resolve(process.cwd(), options.targetRoot ?? ".");
   const resolution = resolveEffectiveRuntimePersistence({
     targetRoot,
@@ -113,8 +125,10 @@ export function createRuntimeArtifactStore(options = {}) {
     });
   }
   if (resolution.backend === "postgres") {
+    const ids = commandOnly ? readExplicitArtifactScopeIds(targetRoot) : null;
     return createPostgresRuntimeArtifactStore({
       ...options,
+      ...(ids && { runtimeProjectContext: { runtime_scope_id: buildRuntimeScopeId(ids), legacy_scope_key: targetRoot } }),
       targetRoot,
       connectionRef: resolvePreferredConnectionRef(options.connectionRef, resolution.connectionRef),
     });

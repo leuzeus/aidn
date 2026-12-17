@@ -1013,6 +1013,25 @@ survives the operation or substitutes for a fresh authority check.
 
 ## Single fresh execution-authority observation, 2026-11-05
 
+During an initial read-only process preview the service reads authority
+once. Constructing the candidate from that observation is synchronous and
+local. The service checks the resulting scope, model, policy pins and expected
+result. Initialization with write intent reads authority again before the
+conditional write. Subsequent previews and transitions obtain fresh authority.
+No observation is supplied by the request or retained by the service.
+
+Each STANDARD implementation check reads every declared source path once.
+Repeated declarations of the same address are removed when authoring the
+manifest. Its ordered digest is republished with the model. Checks separated
+by activation, journal reads, external calls or writes remain independent.
+
+A mixed step selects its READY operation from the cursor it has just authenticated.
+Selection is synchronous and reads only that cursor and the fixed model. The
+operation host starts preparation privately from that same state. No caller can
+supply an authenticated state or reuse it in another step. A blocked or deferred
+retry still performs a fresh preview after selection. Direct previews, staging
+after preparation, dispatch and acceptance keep their own checks.
+
 The ordinary operation host uses the existing trusted execution-authority port
 to describe project and persistence authority from one complete fresh activation
 at each synchronous boundary. It no longer reads installed activation twice
@@ -1021,6 +1040,20 @@ verdict is reused across calls or awaits; later effect and acceptance fences
 remain independent. Instrumented crash diagnostics identified repeated activation
 Git calls, but include measurement overhead and establish no uninstrumented
 performance gain or complete STANDARD qualification.
+
+Ordinary session selection reads the current instance once per invocation of
+`workflow_entry_select`. The selection uses only its pinned parameters.
+Dispatch checks the instance independently of preview. Entries that consult
+cycle admission or a retained continuation still check the instance after
+each asynchronous observation.
+
+For a mixed operation boundary in the default environment, the journal's
+live preview checks execution authority before observing the product. The
+host then reads a new activation for both the execution scope and the Git
+and artifact context. Its scope and model must match the preview. The
+snapshot carries only the checked product digest. The next observation,
+including a write fence, repeats both checks. A separate environment or
+an authority without the journal preview keeps the independent reads.
 
 The Native journal selects its stores and projection policy from the executor's
 locally resolved project mode during synchronous construction. Selecting those
@@ -6254,6 +6287,15 @@ allocation, dispatch, rejected report and consumption remain unchanged; a
 separate receipt grants neither accounting reconciliation, business completion,
 Native renewal nor resumption. Current code cannot execute historical bindings.
 The entry supplies no Native or business executor and creates no new store.
+
+### PostgreSQL artifact command scope
+
+Only the artifact command worker can use the complete environment pair
+`AIDN_PROJECT_ID` and `AIDN_WORKSPACE_ID` to build the current scope without
+launching Git. It checks the workspace files and locator on every such
+request and retains the absolute target as the legacy scope. A missing or
+blank ID requires full workspace resolution. Snapshot readers, activation,
+checkout checks and transaction fences keep their own observations.
 
 ### Reconciliation artifact projection
 
