@@ -63,6 +63,9 @@ await check("ordinary session entry verifies the instance once per preview or di
     revision = record.instance_sha256;
     assert.deepEqual(await operation.dispatch(context), expected);
     assert.equal(reads, 3);
+    revision = "c".repeat(64);
+    await assert.rejects(operation.dispatch({ ...context, claimed: {} }), { code: "STANDARD_HOST_PROCESS_CHANGED" });
+    assert.equal(reads, 4);
   }
 });
 await check("owned entry rechecks the instance after admission and after continuation", async () => {

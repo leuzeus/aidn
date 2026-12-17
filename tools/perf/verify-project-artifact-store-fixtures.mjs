@@ -29,7 +29,7 @@ export async function verifyProjectArtifactCommands() {
     return { queries, async query(sql, values = []) {
       queries.push({ sql, values });
       assert.doesNotMatch(sql, /CREATE |ALTER |DROP |DELETE /i);
-      if (failTable && sql.startsWith(`INSERT INTO aidn_runtime.${failTable} `)) throw new Error('injected late failure');
+      if (failTable && sql.includes(`INSERT INTO aidn_runtime.${failTable} `)) throw new Error('injected late failure');
       if (sql.startsWith('SELECT MAX(schema_version)')) return { rows: [{ version }] };
       if (sql.includes("to_regclass('aidn_shared.execution_runs')")) return { rows: [{ execution_runs: executionSchema ? 'aidn_shared.execution_runs' : null }] };
       if (sql.startsWith('SELECT run_id FROM aidn_shared.execution_runs')) return { rows: reservations.filter(row => row.runtime_scope_id === values[0] && row.reservation_active).map(row => ({ run_id: row.run_id })) };
@@ -50,7 +50,7 @@ export async function verifyProjectArtifactCommands() {
     const client = fake(options);
     await assert.rejects(executePostgresArtifactCommand(client, ['scope'], 'upsert', { artifact: { path: 'notes/test.md', content: 'private' } }), /ARTIFACT_/);
     assert.equal(client.queries.at(-1).sql, 'ROLLBACK');
-    assert(!client.queries.some(q => q.sql.startsWith('INSERT'))); count++;
+    assert(!client.queries.some(q => q.sql.includes('INSERT INTO'))); count++;
   }
   const client = fake();
   await executePostgresArtifactCommand(client, ['scope'], 'upsert', { artifact: {
@@ -61,15 +61,28 @@ export async function verifyProjectArtifactCommands() {
   assert(client.queries.some(q => q.sql.startsWith('INSERT INTO aidn_runtime.sessions')));
   assert.equal(client.queries.find(q => q.sql.startsWith('INSERT INTO aidn_runtime.sessions')).values[3], 'THINKING');
   assert(!client.queries.some(q => q.sql.includes('private') || q.sql.includes('codex/test'))); count++;
+  // One parameterized command must store the artifact and its full blob.
+  const writes = client.queries.filter(q => /INSERT INTO aidn_runtime\.(artifacts|artifact_blobs) /.test(q.sql));
+  assert.equal(writes.length, 1);
+  assert.match(writes[0].sql, /INSERT INTO aidn_runtime\.artifacts .*RETURNING .*INSERT INTO aidn_runtime\.artifact_blobs .*FROM saved_artifact/s);
+  assert.match(writes[0].sql, /VALUES \(\$1,\$2,/);
+  assert.equal(writes[0].values.filter(v => typeof v === 'string' && v.includes('codex/test')).length, 1); count++;
   for (const options of [{ failTable: 'artifact_blobs' }, { headPath: 'docs/audit/CURRENT-STATE.md' }]) {
     const broken = fake(options);
     await assert.rejects(executePostgresArtifactCommand(broken, ['scope'], 'upsert', { artifact: { path: 'CURRENT-STATE.md', content: 'mode: THINKING' } }));
     assert.equal(broken.queries.at(-1).sql, 'ROLLBACK'); count++;
   }
+  const conditional = fake();
+  await executePostgresArtifactCommand(conditional, ['scope'], 'compare-and-swap', {
+    artifact: { path: 'notes/conditional.md', content: 'first' }, expectedSha256: null,
+  });
+  assert.equal(conditional.queries.filter(q => q.sql.includes('v_materializable_artifacts')).length, 1);
+  assert(!conditional.queries.some(q => q.sql.startsWith('SELECT artifact_id FROM')));
+  assert.equal(conditional.queries.filter(q => q.sql.includes('INSERT INTO')).length, 1); count++;
   const reader = fake();
   const mismatch = fake();
   await assert.rejects(executePostgresArtifactCommand(mismatch, ['scope'], 'upsert', { artifact: { path: 'sessions/S001-test.md', session_id: 'S002' } }), /ARTIFACT_IDENTITY_CONFLICT/);
-  assert(!mismatch.queries.some(q => q.sql.startsWith('INSERT'))); count++;
+  assert(!mismatch.queries.some(q => q.sql.includes('INSERT INTO'))); count++;
   await executePostgresArtifactCommand(reader, ['scope'], 'list', { limit: 3 });
   assert.equal(reader.queries[0].sql, 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
   assert(!reader.queries.some(q => /INSERT|UPDATE|LOCK TABLE/.test(q.sql))); count++;
@@ -163,7 +176,7 @@ export async function verifyProjectArtifactCommands() {
     ] });
     await assert.rejects(executePostgresArtifactCommand(fenced, ['scope', 'legacy'], 'upsert', { artifact: { path: 'CURRENT-STATE.md', content: 'mode: THINKING' } }), /ARTIFACT_EXECUTION_SCOPE_RESERVED/);
     assert.equal(fenced.queries.at(-1).sql, 'ROLLBACK');
-    assert(!fenced.queries.some(q => q.sql.startsWith('INSERT')));
+    assert(!fenced.queries.some(q => q.sql.includes('INSERT INTO')));
     const tableLock = fenced.queries.findIndex(q => q.sql.startsWith('LOCK TABLE'));
     const scopeLock = fenced.queries.findIndex(q => q.sql.includes('pg_advisory_xact_lock'));
     assert(tableLock >= 0 && scopeLock > tableLock);
@@ -182,7 +195,7 @@ export async function verifyProjectArtifactCommands() {
   const legacyWins = fake({ scopes: ['legacy'], executionSchema: true, reservations: legacyReservation });
   await assert.rejects(executePostgresArtifactCommand(legacyWins, ['scope', 'legacy'], 'upsert', { artifact: { path: 'notes/test.md', content: 'legacy' } }), /ARTIFACT_EXECUTION_SCOPE_RESERVED/);
   assert.deepEqual(legacyWins.queries.find(q => q.sql.startsWith('SELECT run_id')).values, ['legacy']);
-  assert(!legacyWins.queries.some(q => q.sql.startsWith('INSERT'))); count++;
+  assert(!legacyWins.queries.some(q => q.sql.includes('INSERT INTO'))); count++;
   const released = fake({ executionSchema: true, reservations: [{ runtime_scope_id: 'scope', reservation_active: false }] });
   await executePostgresArtifactCommand(released, ['scope'], 'upsert', { artifact: { path: 'notes/test.md', content: 'released' } });
   assert.equal(released.queries.at(-1).sql, 'COMMIT'); count++;

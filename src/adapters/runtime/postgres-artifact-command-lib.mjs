@@ -7,13 +7,26 @@ import { assertArtifactCompareDelete, assertArtifactCompareDeleteRequest, assert
 import { prepareLockedArtifactReplacement } from '../../lib/workflow/artifact-replacement-lib.mjs';
 
 // All identifiers below are internal constants; values always use parameters.
-async function upsert(client, table, row, keys) {
-  const columns = Object.keys(row);
-  await client.query(`INSERT INTO aidn_runtime.${table} (${columns.join(',')})
-    VALUES (${columns.map((_, i) => `$${i + 1}`).join(',')})
+function upsertSql(table, columns, keys, source = `VALUES (${columns.map((_, i) => '$' + (i + 1)).join(',')})`) {
+  return `INSERT INTO aidn_runtime.${table} (${columns.join(',')})
+    ${source}
     ON CONFLICT (${keys.join(',')}) DO UPDATE SET
-    ${columns.filter(c => !keys.includes(c)).map(c => `${c}=EXCLUDED.${c}`).join(',')}`,
-  columns.map(c => row[c]));
+    ${columns.filter(c => !keys.includes(c)).map(c => `${c}=EXCLUDED.${c}`).join(',')}`;
+}
+
+function upsert(client, table, row, keys) {
+  return client.query(upsertSql(table, Object.keys(row), keys), Object.values(row));
+}
+
+// Both representations belong to the same conditional write. Send the content
+// once and project the exact stored columns, including nulls, into the blob.
+function storeArtifact(client, row) {
+  const columns = ['scope_key', 'artifact_id', 'content_format', 'content', 'canonical_format',
+    'canonical_json', 'sha256', 'size_bytes', 'updated_at'];
+  const artifact = upsertSql('artifacts', Object.keys(row), ['scope_key', 'path']);
+  const blob = upsertSql('artifact_blobs', columns, ['scope_key', 'artifact_id'], 'SELECT * FROM saved_artifact');
+  return client.query(`WITH saved_artifact AS (${artifact} RETURNING ${columns.join(',')})
+    ${blob}`, Object.values(row));
 }
 
 function mapped(row) {
@@ -103,14 +116,15 @@ export async function executePostgresArtifactCommand(client, scopes, action, opt
       result = { path: artifactPath, deleted: true, sha256: options.expectedSha256,
         metadata_sha256: options.expectedMetadataSha256 };
     } else {
-      let replacement;
-      if (action === 'replace') {
-        const current = mapped((await client.query('SELECT * FROM aidn_runtime.v_materializable_artifacts WHERE scope_key=$1 AND path=$2', [scope, artifactPath])).rows[0]);
-        replacement = prepareLockedArtifactReplacement(current, options);
-      }
-      if (action === 'compare-and-swap') {
-        const current = mapped((await client.query('SELECT * FROM aidn_runtime.v_materializable_artifacts WHERE scope_key=$1 AND path=$2', [scope, artifactPath])).rows[0]);
-        assertArtifactCompareSwap(options, current);
+      // The locked preimage also contains the original BIGINT identity.
+      // Keep the driver's value instead of decoding it through the public row.
+      let replacement, existingId;
+      if (action !== 'upsert') {
+        const before = await client.query('SELECT * FROM aidn_runtime.v_materializable_artifacts WHERE scope_key=$1 AND path=$2', [scope, artifactPath]);
+        const current = mapped(before.rows[0]);
+        existingId = before.rows[0]?.artifact_id;
+        if (action === 'replace') replacement = prepareLockedArtifactReplacement(current, options);
+        else assertArtifactCompareSwap(options, current);
       }
       const artifact = normalizeArtifact({ ...(replacement ?? options.artifact), path: artifactPath });
       const sessionId = artifactPath.match(/^sessions\/(S\d+)(?:[-_.][^/]*)?\.md$/i)?.[1]?.toUpperCase();
@@ -119,13 +133,13 @@ export async function executePostgresArtifactCommand(client, scopes, action, opt
           || (cycleId && artifact.cycle_id && artifact.cycle_id !== cycleId)) throw new Error('ARTIFACT_IDENTITY_CONFLICT');
       if (sessionId) artifact.session_id = sessionId;
       if (cycleId) artifact.cycle_id = cycleId;
-      const existing = await client.query('SELECT artifact_id FROM aidn_runtime.artifacts WHERE scope_key=$1 AND path=$2', [scope, artifactPath]);
-      const id = existing.rows[0]?.artifact_id ?? (await client.query('SELECT COALESCE(MAX(artifact_id),0)+1 AS id FROM aidn_runtime.artifacts WHERE scope_key=$1', [scope])).rows[0].id;
+      if (action === 'upsert') {
+        const existing = await client.query('SELECT artifact_id FROM aidn_runtime.artifacts WHERE scope_key=$1 AND path=$2', [scope, artifactPath]);
+        existingId = existing.rows[0]?.artifact_id;
+      }
+      const id = existingId ?? (await client.query('SELECT COALESCE(MAX(artifact_id),0)+1 AS id FROM aidn_runtime.artifacts WHERE scope_key=$1', [scope])).rows[0].id;
       const row = { scope_key: scope, artifact_id: id, ...artifact };
-      await upsert(client, 'artifacts', row, ['scope_key', 'path']);
-      await upsert(client, 'artifact_blobs', Object.fromEntries([
-        'scope_key', 'artifact_id', 'content_format', 'content', 'canonical_format', 'canonical_json', 'sha256', 'size_bytes', 'updated_at',
-      ].map(key => [key, row[key]])), ['scope_key', 'artifact_id']);
+      await storeArtifact(client, row);
       for (const head of buildRuntimeHeadRows([{ ...row, canonical_json: (replacement ?? options.artifact).canonical }], { scopeKey: scope })) {
         const previous = await client.query('SELECT artifact_path FROM aidn_runtime.runtime_heads WHERE scope_key=$1 AND head_key=$2', [scope, head.head_key]);
         if (previous.rows[0] && previous.rows[0].artifact_path !== artifactPath) throw new Error('ARTIFACT_HEAD_PATH_CONFLICT');

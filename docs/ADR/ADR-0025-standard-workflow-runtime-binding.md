@@ -1000,6 +1000,21 @@ fences. The local VCS adapter joins the standard implementation hash inputs.
 Source pins are authored explicitly; exact-source qualification remains
 required. No causal performance gain or complete STANDARD/L4 claim follows.
 
+## Startup observations and PostgreSQL writes, 2026-12-17
+
+The STANDARD entry provider checks the current process synchronously on dispatch.
+For this binding the host relies on that first check. A stale claimed dispatch
+still fails with `STANDARD_HOST_PROCESS_CHANGED`. Later checks across asynchronous
+work and other provider guards remain independent. Reload and initialization
+may read the branch and HEAD together within one observation. A new observation
+is required after a possible change.
+
+Each conditional PostgreSQL write reuses the artifact ID from the locked
+preimage. Its upsert returns the stored columns to populate the blob in the
+same SQL statement. Reservation, execution and return keep their separate
+durable records. Both representations and derived heads still commit or
+roll back together under the same scope lock.
+
 ## Read-only dispatch return, 2026-12-15
 
 For a completed read-only operation with no effect and no injected dispatch

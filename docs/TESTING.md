@@ -164,6 +164,16 @@ fixed historical reader separately on authenticated preserved evidence, then
 the installed public continuation; neither fixture result substitutes for
 that qualification or a complete P0 run.
 
+## STANDARD startup observations and artifact writes
+
+Use the VCS adapter fixtures for branch and HEAD changes, including unborn and
+detached states. Entry selection must reject a stale claimed instance before
+reading its continuation. The project artifact store fixtures check one
+parameterized statement for both PostgreSQL representations and rollback on
+blob failure. Run against an isolated PostgreSQL database to verify the SQL
+and compare the two stored representations. The adapter double alone cannot
+establish database behavior.
+
 ## Workflow scope with explicit project and workspace IDs
 
 Run `node tools/perf/verify-project-activation-fixtures.mjs` on a linked

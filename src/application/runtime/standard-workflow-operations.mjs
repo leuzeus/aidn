@@ -638,7 +638,7 @@ export function createStandardWorkflowOperations({ targetRoot, now = Date.now })
   }
   async function postconditions(plan) {
     const expected = plan.changes.every(change => artifacts.read(change.path).sha256 === change.after_sha256);
-    const branch = git(["branch", "--show-current"]), head = git(["rev-parse", "HEAD"]);
+    const { branch, head } = readStandardGitHead(git);
     const active = expected ? await runStartSessionAdmitUseCase({ targetRoot: root, mode: plan.input.mode }) : null;
     return { satisfied: expected && branch === plan.input.session_branch && head === plan.scope.head && active?.result === "ok"
       && active.action === "resume_current_session" && active.active_session === plan.input.session_id,

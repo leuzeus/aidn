@@ -2202,7 +2202,10 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       const output = await disposition.run(claimed, async () => {
       let output;
       try {
-        if (current(record.intent.instance_id).record.instance_sha256 !== state.record.instance_sha256)
+        // Entry selection performs this same check synchronously at dispatch,
+        // before reading any continuation. Other providers need the host check.
+        if (record.intent.binding_ref !== "workflow_entry_select"
+          && current(record.intent.instance_id).record.instance_sha256 !== state.record.instance_sha256)
           throw Object.assign(new Error("STANDARD_HOST_PROCESS_CHANGED"), { code: "STANDARD_HOST_PROCESS_CHANGED", effect_status: "no_effect" });
         output = await providers.resolve(record.intent.binding_ref, record.intent.binding_sha256)
           .dispatch({ record, state, resourceCapture, claimed, id, signal });
