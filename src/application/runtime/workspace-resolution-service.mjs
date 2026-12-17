@@ -199,6 +199,18 @@ function buildWorkspaceResolutionSignature(absoluteTargetRoot) {
   };
 }
 
+// Artifact commands use only the scope IDs. A complete environment pair
+// takes precedence over every local source of those IDs.
+export function readExplicitArtifactScopeIds(targetRoot, env = process.env) {
+  const projectId = normalizeScalar(env.AIDN_PROJECT_ID);
+  const workspaceId = normalizeScalar(env.AIDN_WORKSPACE_ID);
+  if (!projectId || !workspaceId) return null;
+  // Keep filesystem and locator errors. Never cache a partial workspace.
+  buildWorkspaceResolutionSignature(targetRoot);
+  readSharedRuntimeLocator(targetRoot);
+  return { projectId, workspaceId };
+}
+
 function buildWorkspaceResolutionCacheKey({
   absoluteTargetRoot,
   env,

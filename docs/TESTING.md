@@ -166,6 +166,12 @@ that qualification or a complete P0 run.
 
 ## PostgreSQL artifact worker startup
 
+The project artifact fixtures compare explicit project and workspace IDs with
+full resolution, including changed values, partial and blank pairs, locator
+precedence and a malformed locator. On a disposable PostgreSQL scope, check
+the worker with and without both environment IDs. Verify scope selection,
+legacy fallback and stale-write refusal separately from Git process counts.
+
 Run `node tools/perf/verify-project-artifact-store-fixtures.mjs` to cover shared
 row conversion, SQLite and the PostgreSQL command adapter. The reconciliation
 fixture presents a changed foreign body after an ordinary list. Reconciliation
@@ -5467,6 +5473,13 @@ the loaded STANDARD digest at import. The fixture verifies that importing
 these entries avoids a second STANDARD scan and that each recovery request
 still detects changed bytes. Both writers also check at preparation and
 before the protected write. Stale recovery plans require a fresh preview.
+The mixed boundary case in `verify-agentic-process-execution-fixtures.mjs`
+with `--host-resource-activity-only` compares the complete authority and snapshot
+with independent reads. It counts one activation for the Native preview and
+one fresh activation for the combined scope and context. It refuses a lost
+receipt read after the preview and a mismatched scope, then checks recovery
+on the same host. These checks use a local project without calling a model.
+
 The ordinary entry fixture counts activation Git lookups for the built-in
 mixed executor. Its scope and persistence share one fresh startup observation
 when target and default environment match. A new preview checks activation
@@ -7089,7 +7102,11 @@ Interpret each result against its exact source, argv and retained receipts. Pres
 
 `node tools/perf/verify-standard-entry-selection-fixtures.mjs` checks the closed
 public-entry selection, default setup, typed refusals and process changes around
-the actual admission port. Its provider callbacks are identified doubles.
+admission and continuation. The controlled provider checks one fresh instance
+read per preview and per dispatch of a default or explicit session entry.
+Changing the instance between them must block dispatch. A change during
+cycle admission must block continuation, and a change during continuation
+must block the result. The provider callbacks in this test are doubles.
 `node tools/perf/verify-standard-owned-entry-public-fixtures.mjs --mode=db-only`
 uses the public CLI, real canonical SQLite setup, an actual legacy drift hook
 and a receipted host checkpoint to reach the planning Native wait on the same
@@ -8314,6 +8331,12 @@ synchronous history reads remain closed, while current key/profile/trust changes
 actual Git locks, live worker processes, Native calls or parent verification
 ports prevent closure. UNKNOWN business outcomes and original Native accounting
 remain DATA; no preparation age, refund, retry, grant or budget is introduced.
+
+The focused execution checks below also compare a mixed READY step with a
+direct preview of the same occurrence. Both must read the implementation and
+the step must add no scan for selection. A changed instance digest must be
+rejected. Changing the observed implementation bytes after the preview must
+stop a new step, a direct preview and staging without advancing the instance.
 
 The existing required handoff-resource command includes the physical fixed-host
 source checks. The handoff-operation fixtures verify actual pending-dispatch
