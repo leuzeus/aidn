@@ -263,8 +263,7 @@ function collectCurrentStateFromFiles(targetRoot, gitAdapter, completionCycleId 
     ? structureProfile.optional_tracked_artifacts
     : [];
 
-  const branch = gitAdapter.getCurrentBranch(targetRoot);
-  const headCommit = gitAdapter.getHeadCommit(targetRoot);
+  const { branch, headCommit } = gitAdapter.getBranchAndHead(targetRoot);
   const cycleStatuses = walkCycleStatusFiles(auditRoot);
   const activeCycles = cycleStatuses.filter((cycle) => ACTIVE_STATES.has(cycle.state));
   const latestSession = detectLatestSessionArtifact(auditRoot);
@@ -439,8 +438,7 @@ async function collectCurrentStateFromIndex(targetRoot, args, gitAdapter, comple
     ? structureProfile.recommended_required_artifacts
     : [];
 
-  const branch = gitAdapter.getCurrentBranch(targetRoot);
-  const headCommit = gitAdapter.getHeadCommit(targetRoot);
+  const { branch, headCommit } = gitAdapter.getBranchAndHead(targetRoot);
   const artifacts = Array.isArray(payload.artifacts) ? payload.artifacts : [];
   const cycles = Array.isArray(payload.cycles) ? payload.cycles : [];
 

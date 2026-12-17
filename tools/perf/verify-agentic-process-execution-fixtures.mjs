@@ -3059,14 +3059,112 @@ if (process.argv[2] === "--mixed-continue") {
     const blocked = await createStandardWorkflowOperations({ targetRoot: f.configuration.target_root }).prepareSession({ session_id: "S002", session_branch: "S002-other", objective: "Uncertain predecessor" });
     assert.equal(blocked.reason_code, "STANDARD_EFFECT_OWNER_RECONCILIATION_REQUIRED");
   });
+  await check("host resource activity: ready operation preview authenticates once and staging checks again", async () => {
+    const f = mixedFixture("dual"), host = f.open(), initial = host.initialize({ write: false });
+    const expectedInstanceSha256 = initial.record.instance_sha256;
+    host.initialize({ write: true, expectedResultSha256: expectedInstanceSha256 });
+    const watched = new URL("../../src/application/runtime/standard-workflow-operations.mjs", import.meta.url);
+    const read = fs.readFileSync;
+    let scans = 0, changed = false;
+    try {
+      fs.readFileSync = function(file, ...args) {
+        const bytes = Reflect.apply(read, this, [file, ...args]);
+        if (file?.href !== watched.href) return bytes;
+        scans++;
+        return changed ? Buffer.concat([bytes, Buffer.from(" ")]) : bytes;
+      };
+      const result = await host.step({ expectedInstanceSha256 });
+      assert.equal(result.kind, "operation_preview");
+      const { preview } = result, stepScans = scans;
+      const request = { expectedSha256: expectedInstanceSha256, occurrenceId: preview.occurrence_id };
+      scans = 0;
+      const direct = await host.prepareOperation(request);
+      const directScans = scans;
+      assert.deepEqual(preview.binding, direct.binding);
+      assert.deepEqual(preview.input, direct.input);
+      assert.equal(preview.instance_sha256, expectedInstanceSha256);
+      await assert.rejects(host.step({ expectedInstanceSha256: "0".repeat(64) }), { code: "STANDARD_ENTRY_PRECONDITIONS_CHANGED" });
+      changed = true;
+      await assert.rejects(host.step(), { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+      await assert.rejects(host.prepareOperation(request), { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+      await assert.rejects(host.stageOperation(preview, { write: true, expectedPreviewSha256: shadowHash(preview) }),
+        { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+      assert.ok(directScans > 0);
+      assert.equal(stepScans, directScans, "selecting a ready operation repeated the implementation scan");
+    } finally { fs.readFileSync = read; }
+    assert.equal(host.inspect().record.instance_sha256, expectedInstanceSha256);
+    assert.equal(f.t.sessions.length, 0);
+  });
+  await check("host resource activity: mixed boundary observes the product and one fresh execution scope", async () => {
+    const f = mixedFixture("db-only"), root = f.configuration.target_root;
+    const receipt = path.join(root, ".aidn/install/receipt.json");
+    let actor, changeScope = false;
+    const readNativePreview = () => {
+      const preview = actor.preview();
+      return changeScope ? { ...preview, scope_id: "0".repeat(64) } : preview;
+    };
+    const authority = createStandardProcessAuthority({ configuration: f.configuration, model: f.model,
+      readSigningKey: () => f.key, readProductSha256: () => actor.preview().product_sha256, readNativePreview });
+    actor = createJournaledNativeAllocation({ configuration: f.configuration, readSigningKey: () => f.key, processAuthority: authority });
+    const separate = () => ({ authority: authority.read(), context: authority.snapshot(actor.preview().product_sha256) });
+    const expected = separate(), read = fs.readFileSync;
+    let count = 0, deny = false;
+    try {
+      fs.readFileSync = function(file, ...args) {
+        if (file === receipt) {
+          count++;
+          if (deny && count === 2) throw Object.assign(new Error("fixture access denied"), { code: "EACCES" });
+        }
+        return Reflect.apply(read, this, [file, ...args]);
+      };
+      assert.deepEqual(separate(), expected);
+      assert.equal(count, 3);
+      count = 0;
+      assert.deepEqual(authority.observeBoundary(), expected);
+      assert.equal(count, 2);
+      count = 0;
+      deny = true;
+      assert.throws(() => authority.observeBoundary(), { code: "PROCESS_EXECUTION_PERSISTENCE_AUTHORITY_UNAVAILABLE" });
+      assert.equal(count, 2);
+      deny = false;
+      changeScope = true;
+      assert.throws(() => authority.observeBoundary(), { code: "STANDARD_PROCESS_AUTHORITY_CHANGED" });
+      changeScope = false;
+      assert.deepEqual(authority.observeBoundary(), expected);
+    } finally { fs.readFileSync = read; }
+    assert.equal(f.t.sessions.length, 0);
+  });
   await check("host resource activity: journal startup binds the executor mode and rechecks it on preview", async () => {
     const f = mixedFixture("dual");
     let actor;
     const processAuthority = createStandardProcessAuthority({ configuration: f.configuration, model: f.model, readSigningKey: () => f.key,
       readProductSha256: () => actor.preview().product_sha256 });
-    actor = createJournaledNativeAllocation({ configuration: f.configuration, readSigningKey: () => f.key, processAuthority });
+    const receipt = path.join(f.configuration.target_root, ".aidn/install/receipt.json");
+    const read = fs.readFileSync;
+    let activations = 0, integrity = 0, altered = false;
+    try {
+      fs.readFileSync = function(file, ...args) {
+        if (file === receipt) activations++;
+        if (file instanceof URL && file.pathname.endsWith("/standard-retained-closure-source.mjs")) {
+          integrity++;
+          if (altered) return Buffer.concat([Reflect.apply(read, this, [file, ...args]), Buffer.from(" ")]);
+        }
+        return Reflect.apply(read, this, [file, ...args]);
+      };
+      actor = createJournaledNativeAllocation({ configuration: f.configuration, readSigningKey: () => f.key, processAuthority });
+      assert.equal(activations, 1, "one live project observation constructs the mixed journal");
+      assert.equal(integrity, 1, "one STANDARD check constructs the mixed journal");
+      actor.preview();
+      assert.equal(activations, 2, "the first preview observes activation again");
+      assert.equal(integrity, 2, "the first preview checks STANDARD again");
+      altered = true;
+      assert.throws(() => actor.preview(), { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+    } finally { fs.readFileSync = read; }
     const before = actor.preview();
     assert.equal(before.journal_sha256, null);
+    fs.renameSync(receipt, receipt + ".held");
+    try { assert.throws(() => actor.preview(), { code: "PROCESS_EXECUTION_PERSISTENCE_AUTHORITY_UNAVAILABLE" }); }
+    finally { fs.renameSync(receipt + ".held", receipt); }
     assert.equal(Object.hasOwn(before, "stateMode"), false);
     const file = path.join(f.configuration.target_root, ".aidn/config.json");
     const original = fs.readFileSync(file), config = JSON.parse(original);

@@ -2,7 +2,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readAidnProjectConfig, resolveConfigStateMode } from "../../lib/config/aidn-config-lib.mjs";
 import { readActivation } from "../install/project-activation-service.mjs";
-import { resolveRuntimeProjectContext } from "./runtime-project-context-service.mjs";
+import { buildRuntimeScopeId, resolveRuntimeProjectContext } from "./runtime-project-context-service.mjs";
+import { readExplicitArtifactScopeIds } from "./workspace-resolution-service.mjs";
 import { createPublicAgentRunLifecycle } from "./agent-run-public-composition.mjs";
 import { agentRunPhysicalPath, readAgentRunConfiguration, readAgentRunFile } from "./agent-run-configuration-service.mjs";
 import { normalizeAgentExecutionPlan } from "../../core/agents/agent-execution-contracts.mjs";
@@ -39,10 +40,13 @@ export function mixedExecutionScopeId(project, persistence, host) {
 
 function projectAuthority(root, activation) {
   if (!activation.active || activation.state !== "active" || activation.authorization?.status !== "authorized") fail("WORKFLOW_INSTANCE_ACTIVATION_REQUIRED");
-  const context = resolveRuntimeProjectContext({ targetRoot: root });
+  // Activation already checked the physical repository. Only the scope ID
+  // is needed here. Never infer a missing identity from a partial pair.
+  const ids = readExplicitArtifactScopeIds(root);
+  const scopeId = ids ? buildRuntimeScopeId(ids) : resolveRuntimeProjectContext({ targetRoot: root }).runtime_scope_id;
   const config = readAidnProjectConfig(root).data;
   return { stateMode: resolveConfigStateMode(config) ?? "dual", productVersion: readAgentRunFile(fileURLToPath(new URL("../../../VERSION", import.meta.url)), { json: false }).value.toString("utf8").trim(),
-    scope: { target_sha256: shadowHash(process.platform === "win32" ? root.toLowerCase() : root), runtime_scope_id: context.runtime_scope_id,
+    scope: { target_sha256: shadowHash(process.platform === "win32" ? root.toLowerCase() : root), runtime_scope_id: scopeId,
       persistence_sha256: shadowHash(config?.runtime?.persistence ?? { backend: "sqlite" }),
       activation: { authority_id: activation.authorization.authority_id, revision: activation.authorization.revision } } };
 }
