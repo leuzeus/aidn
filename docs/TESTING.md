@@ -166,6 +166,11 @@ that qualification or a complete P0 run.
 
 ## STANDARD startup observations and artifact writes
 
+Use the agentic process execution fixtures with `--host-resource-activity-only`
+to count one project activation and one STANDARD integrity check during mixed
+journal construction. The first preview must repeat both checks. Change a
+source and remove the activation receipt separately to verify both refusals.
+
 Use the VCS adapter fixtures for branch and HEAD changes, including unborn and
 detached states. Entry selection must reject a stale claimed instance before
 reading its continuation. The project artifact store fixtures check one

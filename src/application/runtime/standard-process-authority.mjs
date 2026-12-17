@@ -166,6 +166,12 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     assertStandardWorkflowImplementation();
     return host;
   }
+  // Only immutable model identity. The executor still resolves the project
+  // and persistence itself and checks the actual sources at construction.
+  function describeJournalHost(targetRoot) {
+    const identity = describeExecutionHost(targetRoot);
+    return identity && { host: identity, policy_pins: policyPins };
+  }
   function readAuthorityObservation() {
     assertStandardWorkflowImplementation();
     return executionAuthority(readWorkflowProjectExecutionAuthority({ targetRoot: configuration.target_root, env: environment }));
@@ -1989,7 +1995,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       const record = operationStore.read(id).record; signer.verify(record); return record; } }).input,
     readNativeActivity: readPreworkNativeActivity,
   });
-  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, observeBoundary, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
+  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, describeJournalHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, observeBoundary, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
     inspectRefusedClosureAudit,
     readRetainedValidationSessionStart, verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,
     selectOwnedCyclePlanning, selectCyclePrework, evaluateCyclePrework, evaluateCyclePlan, readCyclePlanEvaluation, observeCyclePlanContext, evaluateCycleReadiness, readCycleReadinessEvaluation, observeCycleReadinessContext, evaluateCycleWork, readCycleWorkEvaluation, inspectRetainedCycleTaskWork, readCycleValidationExecution, readCycleVerificationExecution, inspectRetainedCycleVerification, observeCycleAuditContext, observeCycleCloseContext, readCycleAuditActivity, readCycleCloseValidation, evaluateCycleTaskSelection, selectCycleExecutionSource, evaluateCycleTaskWork: (instance, input) => evaluateCycleWork(instance, input, CYCLE_TASK_WORK_CONTRACT), observeCanonicalResumeProduct, observeCycleVerificationContext, observeDriftContext, modelSource: source });

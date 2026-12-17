@@ -3139,9 +3139,32 @@ if (process.argv[2] === "--mixed-continue") {
     let actor;
     const processAuthority = createStandardProcessAuthority({ configuration: f.configuration, model: f.model, readSigningKey: () => f.key,
       readProductSha256: () => actor.preview().product_sha256 });
-    actor = createJournaledNativeAllocation({ configuration: f.configuration, readSigningKey: () => f.key, processAuthority });
+    const receipt = path.join(f.configuration.target_root, ".aidn/install/receipt.json");
+    const read = fs.readFileSync;
+    let activations = 0, integrity = 0, altered = false;
+    try {
+      fs.readFileSync = function(file, ...args) {
+        if (file === receipt) activations++;
+        if (file instanceof URL && file.pathname.endsWith("/standard-retained-closure-source.mjs")) {
+          integrity++;
+          if (altered) return Buffer.concat([Reflect.apply(read, this, [file, ...args]), Buffer.from(" ")]);
+        }
+        return Reflect.apply(read, this, [file, ...args]);
+      };
+      actor = createJournaledNativeAllocation({ configuration: f.configuration, readSigningKey: () => f.key, processAuthority });
+      assert.equal(activations, 1, "one live project observation constructs the mixed journal");
+      assert.equal(integrity, 1, "one STANDARD check constructs the mixed journal");
+      actor.preview();
+      assert.equal(activations, 2, "the first preview observes activation again");
+      assert.equal(integrity, 2, "the first preview checks STANDARD again");
+      altered = true;
+      assert.throws(() => actor.preview(), { code: "STANDARD_IMPLEMENTATION_CHANGED" });
+    } finally { fs.readFileSync = read; }
     const before = actor.preview();
     assert.equal(before.journal_sha256, null);
+    fs.renameSync(receipt, receipt + ".held");
+    try { assert.throws(() => actor.preview(), { code: "PROCESS_EXECUTION_PERSISTENCE_AUTHORITY_UNAVAILABLE" }); }
+    finally { fs.renameSync(receipt + ".held", receipt); }
     assert.equal(Object.hasOwn(before, "stateMode"), false);
     const file = path.join(f.configuration.target_root, ".aidn/config.json");
     const original = fs.readFileSync(file), config = JSON.parse(original);

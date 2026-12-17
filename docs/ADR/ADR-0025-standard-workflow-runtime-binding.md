@@ -1073,7 +1073,12 @@ an authority without the journal preview keeps the independent reads.
 The Native journal selects its stores and projection policy from the executor's
 locally resolved project mode during synchronous construction. Selecting those
 stores needs no separate Git discovery. The mode is private to composition.
-The initial preview and each later observation still check live authority.
+For the same target and default environment, the mixed host checks bindings
+and STANDARD integrity once while the executor resolves the live activation
+and persistence. Journal construction uses that scope and the checked model
+identity. It still checks the pinned inputs and reads the product. Other
+hosts use the independent executor preview. Every subsequent observation,
+including the first exposed preview, checks live authority again.
 No activation receipt or authorization is cached.
 
 ## Historical diagnostic authentication, 2026-11-05
