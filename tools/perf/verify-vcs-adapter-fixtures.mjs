@@ -48,6 +48,17 @@ function main() {
     const adapter = assertVcsAdapter(createLocalGitAdapter(), "LocalGitAdapter");
     const branch = adapter.getCurrentBranch(targetRoot);
     const headCommit = adapter.getHeadCommit(targetRoot);
+    function expectPair(root) {
+      const pair = adapter.getBranchAndHead(root);
+      assert(pair.branch === adapter.getCurrentBranch(root), "combined branch must match its standalone reader");
+      assert(pair.headCommit === adapter.getHeadCommit(root), "combined HEAD must match its standalone reader");
+    }
+    expectPair(targetRoot);
+    const unborn = path.join(tempRoot, "unborn");
+    fs.mkdirSync(unborn);
+    runGit(unborn, ["init", "--initial-branch=empty"]);
+    expectPair(unborn);
+    expectPair(path.join(tempRoot, "missing"));
     const cleanWorkingTree = adapter.hasWorkingTreeChanges(targetRoot);
     const repoRoot = adapter.getRepoRoot(targetRoot);
     const worktreeRoot = adapter.getWorktreeRoot(targetRoot);
@@ -93,7 +104,9 @@ function main() {
     assert(adapter.getHeadCommit(linkedRoot) === headCommit, "expected the linked checkout's own initial HEAD");
     runGit(targetRoot, ["switch", "-c", "feature/branch-observation"]);
     assert(adapter.getCurrentBranch(targetRoot) === "feature/branch-observation", "expected a fresh branch after switching on the same adapter");
+    expectPair(targetRoot);
     runGit(targetRoot, ["switch", "--detach", "HEAD"]);
+    expectPair(targetRoot);
     assert(adapter.getCurrentBranch(targetRoot) === "unknown", "expected the retained detached-HEAD fallback");
     assert(adapter.getHeadCommit(targetRoot) === headCommit, "expected a concrete unchanged HEAD while detached");
     runGit(targetRoot, ["switch", "main"]);
@@ -111,6 +124,8 @@ function main() {
 
     runGit(targetRoot, ["add", "README.md"]);
     runGit(targetRoot, ["commit", "-m", "local only"]);
+    expectPair(targetRoot);
+    expectPair(linkedRoot);
     const changedHead = adapter.getHeadCommit(targetRoot);
     assert(changedHead !== headCommit && changedHead === runGit(targetRoot, ["rev-parse", "HEAD"]), "expected a fresh HEAD after committing on the same adapter");
     assert(adapter.getHeadCommit(linkedRoot) === headCommit, "expected the independent linked checkout's HEAD to remain unchanged");

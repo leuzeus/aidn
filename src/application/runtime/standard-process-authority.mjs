@@ -53,7 +53,7 @@ import { createProcessOperationJournalStore } from "../../adapters/runtime/proce
 import { createProcessControlInboxStore } from "../../adapters/runtime/process-control-inbox-store.mjs";
 import { createProcessDecisionInboxStore } from "../../adapters/runtime/process-decision-inbox-store.mjs";
 import { createNativeAllocationJournalStore } from "../../adapters/runtime/native-allocation-journal-store.mjs";
-import { createAgenticProcessStore } from "../../adapters/runtime/agentic-process-store.mjs";
+import { createAgenticProcessStore, readAgenticProcessStoreInspection } from "../../adapters/runtime/agentic-process-store.mjs";
 import { postMergeRecoveryResult } from "../../core/workflow/standard-pr-post-merge-decision.mjs";
 import { createStandardHumanDecisions } from "./standard-workflow-human-decisions.mjs";
 import { nativeJournalId } from "../../core/workflow/native-allocation-journal.mjs";
@@ -111,7 +111,7 @@ function assertHistoricalPreviewInput(preview, model) {
 }
 // New mixed instances have one authority. Legacy operation/native scopes remain
 // unchanged; no caller-authored module, key, scope or history is accepted.
-export function createStandardProcessAuthority({ configuration: suppliedConfiguration, model: supplied, modelSource = null, readSigningKey, humanSource = null, readProductSha256, readProductSnapshot, environment = process.env, nativeReservation = null }) {
+export function createStandardProcessAuthority({ configuration: suppliedConfiguration, model: supplied, modelSource = null, readSigningKey, humanSource = null, readProductSha256, readNativePreview, readProductSnapshot, environment = process.env, nativeReservation = null }) {
   if (checkShadowJson(suppliedConfiguration)) fail("STANDARD_PROCESS_CONFIGURATION_INVALID");
   const configuration = freezeShadow(structuredClone(suppliedConfiguration));
   const model = freezeShadow(structuredClone(supplied)); assertAgenticProcessModel(model);
@@ -166,16 +166,38 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     assertStandardWorkflowImplementation();
     return host;
   }
+  // Only immutable model identity. The executor still resolves the project
+  // and persistence itself and checks the actual sources at construction.
+  function describeJournalHost(targetRoot) {
+    const identity = describeExecutionHost(targetRoot);
+    return identity && { host: identity, policy_pins: policyPins };
+  }
   function readAuthorityObservation() {
     assertStandardWorkflowImplementation();
-    const { project, persistence } = readWorkflowProjectExecutionAuthority({ targetRoot: configuration.target_root, env: environment });
+    return executionAuthority(readWorkflowProjectExecutionAuthority({ targetRoot: configuration.target_root, env: environment }));
+  }
+  function executionAuthority({ project, persistence }) {
     return { persistence, authority: { scope_id: mixedExecutionScopeId(project, persistence, host),
       model_sha256: host.model_sha256, policy_pins: { ...policyPins } } };
   }
+  function observeBoundary() {
+    if (!readNativePreview || environment !== process.env) return { authority: read(), context: snapshot() };
+    // The journal preview checks the live authority before reading the product.
+    // Check it again with the context, from one new activation after that read.
+    assertCurrentBindings();
+    const preview = readNativePreview();
+    const observed = operations.observeExecutionScope();
+    const { authority } = executionAuthority(observed.authority);
+    if (preview.scope_id !== authority.scope_id || preview.model_sha256 !== authority.model_sha256) fail("STANDARD_PROCESS_AUTHORITY_CHANGED");
+    return { authority, context: snapshotWithScope(preview.product_sha256, observed.context) };
+  }
   function snapshot(productSha256 = readProductSha256?.()) {
+    return snapshotWithScope(productSha256);
+  }
+  function snapshotWithScope(productSha256, context) {
     if (!/^[a-f0-9]{64}$/.test(productSha256 ?? "")) fail("STANDARD_PROCESS_PRODUCT_OBSERVATION_REQUIRED");
     const documentPaths = ["CURRENT-STATE.md", "SPEC.md", "WORKFLOW.md", "WORKFLOW-KERNEL.md", "baseline/current.md", "snapshots/context-snapshot.md"];
-    return { ...(source ? { model_source: source } : {}), context: operations.observeScope(),
+    return { ...(source ? { model_source: source } : {}), context: context ?? operations.observeScope(),
       documents: artifacts.readMany(documentPaths, { required: documentPaths }).map(({ path, sha256 }) => ({ path, sha256 })),
       native: { configuration_sha256: shadowHash(configuration), product_sha256: productSha256 } };
   }
@@ -184,16 +206,21 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
   }
   // The operation host checks the same scope tuple as history authentication.
   // Read it here once, with the host's existing scope refusal code.
-  function authenticateOperationHost(instance) {
-    authenticateHistory(instance, {}, false, "STANDARD_HOST_AUTHORITY_CHANGED");
+  function authenticateOperationHost(store, instanceId, assertHostBindings) {
+    // The exact store validates and replays the bytes it reads. Never accept
+    // an instance or cursor supplied by the caller as that inspection.
+    const state = readAgenticProcessStoreInspection(store, instanceId);
+    if (!state) fail("STANDARD_HOST_CONFIGURATION_INVALID");
+    if (!state.record) fail("PROCESS_INSTANCE_NOT_FOUND");
+    assertHostBindings();
+    authenticateHistory(state.record, {}, false, "STANDARD_HOST_AUTHORITY_CHANGED", state.cursor);
+    return state;
   }
   // Only the diagnostic port selects this private mode. Execution options,
   // process JSON, grants and model facts cannot weaken allocation exclusion.
   function authenticateHistory(instance, { reservation = null, productSha256, checkControlContext = false, forNative = false } = {},
-    diagnostic = false, scopeMismatch = "STANDARD_PROCESS_AUTHORITY_CHANGED") {
-    // Inspection validates and replays the supplied prefix. Use that cursor
-    // within this synchronous check, then discard it with the observations.
-    const cursor = inspectAgenticProcess(instance);
+    diagnostic = false, scopeMismatch = "STANDARD_PROCESS_AUTHORITY_CHANGED", inspected = null) {
+    const cursor = inspected ?? inspectAgenticProcess(instance);
     // Diagnostic authentication uses the immutable model and signed historical
     // bindings. Only execution requires that model's pins to match today's code.
     // This private selection is never taken from caller options or process JSON.
@@ -1973,7 +2000,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       const record = operationStore.read(id).record; signer.verify(record); return record; } }).input,
     readNativeActivity: readPreworkNativeActivity,
   });
-  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
+  return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, describeJournalHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, observeBoundary, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
     inspectRefusedClosureAudit,
     readRetainedValidationSessionStart, verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,
     selectOwnedCyclePlanning, selectCyclePrework, evaluateCyclePrework, evaluateCyclePlan, readCyclePlanEvaluation, observeCyclePlanContext, evaluateCycleReadiness, readCycleReadinessEvaluation, observeCycleReadinessContext, evaluateCycleWork, readCycleWorkEvaluation, inspectRetainedCycleTaskWork, readCycleValidationExecution, readCycleVerificationExecution, inspectRetainedCycleVerification, observeCycleAuditContext, observeCycleCloseContext, readCycleAuditActivity, readCycleCloseValidation, evaluateCycleTaskSelection, selectCycleExecutionSource, evaluateCycleTaskWork: (instance, input) => evaluateCycleWork(instance, input, CYCLE_TASK_WORK_CONTRACT), observeCanonicalResumeProduct, observeCycleVerificationContext, observeDriftContext, modelSource: source });

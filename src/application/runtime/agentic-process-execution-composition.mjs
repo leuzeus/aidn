@@ -16,7 +16,7 @@ import { CYCLE_WORK_CONTRACT, CYCLE_TASK_WORK_CONTRACT, isStandardCycleWorkContr
 import { mixedExecutionScopeId, readWorkflowProjectExecutionAuthority } from "./workflow-instance-composition.mjs";
 import { agenticPolicyPins, assertAgenticProcessModel, processId, processFail as fail } from "../../core/workflow/agentic-process-model.mjs";
 import { isNativeResponseLimit } from "../../core/workflow/native-authorization-epoch.mjs";
-import { shadowHash, checkShadowJson } from "../../core/workflow/shadow-json.mjs";
+import { shadowHash, checkShadowJson, freezeShadow } from "../../core/workflow/shadow-json.mjs";
 import { AGENT_ROLES, buildAgentProfile, canAgentRolePerform } from "../../core/agents/agent-role-model.mjs";
 import { assertCodexStartupArgumentsConfiguration } from "../../core/agents/codex-startup-arguments.mjs";
 import { agenticProcessImplementationPins } from "./agentic-process-implementation-pins.mjs";
@@ -86,7 +86,7 @@ export function createProjectAgenticProcessExecution(configuration, options) {
 
 // The journal and the executor must select the same stores. Keep this local
 // composition detail out of the executor port and the public preview.
-export function composeProjectAgenticProcessExecution(configuration, { rpcFactory, artifactStoreFactory, environment = process.env, allocationAuthority, processAuthority } = {}) {
+export function composeProjectAgenticProcessExecution(configuration, { rpcFactory, artifactStoreFactory, environment = process.env, allocationAuthority, processAuthority, forJournal = false } = {}) {
   if (allocationAuthority != null && typeof allocationAuthority.admit !== "function") fail("PROCESS_EXECUTION_ALLOCATION_AUTHORITY_INVALID");
   if (processAuthority != null && (processAuthority.profile !== "standard-mixed.v1" || typeof processAuthority.read !== "function")) fail("PROCESS_EXECUTION_PROCESS_AUTHORITY_INVALID");
   if (checkShadowJson(configuration) || configuration.contract_version !== "agentic-process-execution.v1") fail("PROCESS_EXECUTION_CONFIGURATION_INVALID");
@@ -125,7 +125,13 @@ export function composeProjectAgenticProcessExecution(configuration, { rpcFactor
     physical(root);
     if ([targetRoot, reviewRoot, controlRoot, config.native.home].some(other => inside(root, other) || inside(other, root))) fail("PROCESS_EXECUTION_TOOL_ROOT_OVERLAP");
   }
-  const model = JSON.parse(pinned(config.model, [productRoot, reviewRoot]).toString("utf8")); assertAgenticProcessModel(model);
+  const model = JSON.parse(pinned(config.model, [productRoot, reviewRoot]).toString("utf8"));
+  assertAgenticProcessModel(model);
+  // Only the private model is fixed. Every preview still checks the actual
+  // file bytes, implementation, authority, policy pins and product.
+  freezeShadow(model);
+  const modelSha256 = shadowHash(model), pins = Object.freeze(agenticPolicyPins(model));
+  const pinsSha256 = shadowHash(pins);
   // Native configuration still keys instructions and output contracts locally.
   // Refuse a target activity before allocating until that profile has a closed,
   // model-qualified configuration; never borrow a root activity's authority.
@@ -177,7 +183,8 @@ export function composeProjectAgenticProcessExecution(configuration, { rpcFactor
   for (const role of processModels(model).flatMap(component => component.roles)) if (role.skills.some(skill => !Object.hasOwn(skills, skill))) fail("PROCESS_EXECUTION_SKILL_MISSING");
   // Derive both startup values from one live project observation. No host
   // port can supply or bypass the target's activation or persistence here.
-  const mixedHost = environment === process.env ? processAuthority?.describeExecutionHost?.(targetRoot) : null;
+  const journal = forJournal && environment === process.env ? processAuthority?.describeJournalHost?.(targetRoot) : null;
+  const mixedHost = journal?.host ?? (environment === process.env ? processAuthority?.describeExecutionHost?.(targetRoot) : null);
   const { project: authorityAtCreation, persistence } = readWorkflowProjectExecutionAuthority({ targetRoot, env: environment });
   const scopeId = mixedHost ? mixedExecutionScopeId(authorityAtCreation, persistence, mixedHost)
     : processAuthority ? processAuthority.read().scope_id : shadowHash({ project: authorityAtCreation.scope, persistence: persistence.binding_sha256 });
@@ -190,24 +197,31 @@ export function composeProjectAgenticProcessExecution(configuration, { rpcFactor
     const currentPersistence = executionAuthority?.persistence ?? projectObservation?.persistence ?? agenticProcessPersistence({ targetRoot, env: environment });
     if (currentPersistence.binding_sha256 !== persistence.binding_sha256) fail("PROCESS_EXECUTION_PERSISTENCE_CHANGED");
     if (!processAuthority && (observed.stateMode !== authorityAtCreation.stateMode || shadowHash(observed.scope) !== shadowHash(authorityAtCreation.scope)
-      || observed.productVersion !== authorityAtCreation.productVersion)
-      || config.implementation_sha256 !== agenticProcessImplementationPins().sha256
+      || observed.productVersion !== authorityAtCreation.productVersion)) fail("PROCESS_EXECUTION_AUTHORITY_CHANGED");
+    assertInputs();
+    if (processAuthority) {
+      const authority = executionAuthority?.authority ?? processAuthority.read();
+      if (authority.scope_id !== scopeId) fail("PROCESS_EXECUTION_AUTHORITY_CHANGED");
+      assertModel(authority.model_sha256, authority.policy_pins);
+      return authority;
+    }
+    return { scope_id: scopeId, model_sha256: modelSha256, policy_pins: { ...pins } };
+  }
+  function assertInputs() {
+    if (config.implementation_sha256 !== agenticProcessImplementationPins().sha256
       || hash(bytes(config.model.path)) !== config.model.sha256 || hash(bytes(config.criteria.path)) !== config.criteria.sha256)
       fail("PROCESS_EXECUTION_AUTHORITY_CHANGED");
     for (const reference of Object.values(config.skills)) pinned(reference, [productRoot, reviewRoot]);
     for (const reference of Object.values(config.authorities)) pinned(reference, [productRoot, reviewRoot]);
     if (config.control_scenario) pinned(config.control_scenario, [productRoot, reviewRoot]);
-    if (processAuthority) {
-      const authority = executionAuthority?.authority ?? processAuthority.read();
-      if (authority.scope_id !== scopeId || authority.model_sha256 !== shadowHash(model) || shadowHash(authority.policy_pins) !== shadowHash(agenticPolicyPins(model))) fail("PROCESS_EXECUTION_AUTHORITY_CHANGED");
-      return authority;
-    }
-    return { scope_id: scopeId, model_sha256: shadowHash(model), policy_pins: agenticPolicyPins(model) };
+  }
+  function assertModel(modelSha, policyPins) {
+    if (modelSha !== modelSha256 || shadowHash(policyPins) !== pinsSha256) fail("PROCESS_EXECUTION_AUTHORITY_CHANGED");
   }
   function productSnapshot(root = productRoot) { return readAgenticProductSnapshot(root, config.product_files); }
   const executor = Object.freeze({
     preview() { readAuthority(); return { contract_version: "agentic-process-execution-preview.v1", scope_id: scopeId,
-      model_sha256: shadowHash(model), criteria_sha256: config.criteria.sha256, product_sha256: shadowHash(productSnapshot()), persistence, native_started: false, written: false }; },
+      model_sha256: modelSha256, criteria_sha256: config.criteria.sha256, product_sha256: shadowHash(productSnapshot()), persistence, native_started: false, written: false }; },
     async run({ execute = false, authorization, signal, persistenceBinding = persistence.binding_sha256 } = {}) {
       if (execute === true && processAuthority && !allocationAuthority) fail("PROCESS_EXECUTION_ALLOCATION_AUTHORITY_REQUIRED");
       if (execute !== true || authorization?.approved !== true || authorization.model_allowed !== true
@@ -229,10 +243,10 @@ export function composeProjectAgenticProcessExecution(configuration, { rpcFactor
         deadlineMs: workDeadline, ...(artifactStoreFactory ? { artifactStoreFactory } : {}) });
       const retainedAtStart = store.read(config.instance_id).record;
       const creation = { instanceId: config.instance_id, model, facts: controlScenario.initial_facts,
-        scopeId, policyPins: agenticPolicyPins(model), ...processParameterOptions(retainedAtStart ?? {}) };
+        scopeId, policyPins: { ...pins }, ...processParameterOptions(retainedAtStart ?? {}) };
       let admitted = null;
       if (allocationAuthority) {
-        admitted = await allocationAuthority.admit({ creation, retained: retainedAtStart, scopeId, modelSha256: shadowHash(model), productSha256: shadowHash(productSnapshot()) });
+        admitted = await allocationAuthority.admit({ creation, retained: retainedAtStart, scopeId, modelSha256, productSha256: shadowHash(productSnapshot()) });
         if (checkShadowJson(admitted) || !Number.isSafeInteger(admitted.generation) || admitted.generation < 1 || admitted.generation > 32
           || admitted.output_id !== (admitted.generation === 1 ? config.instance_id : `${config.instance_id}.g${admitted.generation}`)
           || admitted.canonical_sha256 !== (retainedAtStart?.instance_sha256 ?? null)) fail("PROCESS_EXECUTION_ALLOCATION_AUTHORITY_INVALID");
@@ -568,5 +582,13 @@ export function composeProjectAgenticProcessExecution(configuration, { rpcFactor
       return result;
     },
   });
+  // Construct the journal identity at the same live observation as the
+  // executor. Keep eager input and product checks. No later preview uses it.
+  if (journal) {
+    assertInputs();
+    assertModel(journal.host.model_sha256, journal.policy_pins);
+    shadowHash(productSnapshot());
+    return { executor, stateMode: authorityAtCreation.stateMode, journalIdentity: { scope_id: scopeId, model_sha256: journal.host.model_sha256 } };
+  }
   return { executor, stateMode: authorityAtCreation.stateMode };
 }
