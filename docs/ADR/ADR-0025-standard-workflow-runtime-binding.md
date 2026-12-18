@@ -1027,17 +1027,21 @@ even if stable at both observations, fails closed. A mismatch never authorizes
 a second dispatch. Legacy plans, other writes, unconfirmed outcomes and
 injected observers keep the separate post-operation observation.
 
-## Read-only dispatch return, 2026-12-15
+## Read-only dispatch return, 2026-12-17
 
-For a completed read-only operation with no effect and no injected dispatch
-observer, the host checks the live snapshot against the authenticated preview
-after dispatch. The journal uses that preview as its expected context. It
-still reads the live context immediately before and after recording the
-return. A change during the intervening await must fail the comparison even
-when the new context stays stable. Apart from confirmed v2 session initialization
-described above, writes, other outcomes and injected observers retain the
-separate post-operation observation. No observation survives the operation
-or substitutes for a fresh authority check.
+The operation host supplies the provider and its failure mapping. The journal
+checks the live context against the signed preview on return from the provider.
+For a completed read with no effect and no injected observer this is also the
+pre-write check. Validation and recording proceed synchronously without
+yielding to an empty observer. The journal always checks the live context
+again after recording the return.
+
+A mismatch on return still produces the host's blocked, no-effect result.
+A mismatch across a real observer or after recording still aborts receipt
+issuance. Journal failures cannot be mapped to provider failures. Injected
+observers, unsuccessful reads and writes keep separate checks. Confirmed v2
+session initialization uses the planned context described above. No observation
+survives the operation, an intervening await or a subsequent authorization.
 
 ## Single fresh execution-authority observation, 2026-11-05
 

@@ -2219,27 +2219,21 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       const { authentication, key_id, ...body } = record;
       checkOperationWindow(state, record.intent.occurrence_id, false, record.preview.prepared_at_ms);
       const claimed = persist({ ...body, phase: "dispatching", revision: record.revision + 1, owner: { generation, pid: process.pid } }, before.content_sha256);
-      const output = await disposition.run(claimed, async () => {
-      let output;
-      try {
+      const output = await disposition.run(claimed, () => {
         // Entry selection performs this same check synchronously at dispatch,
         // before reading any continuation. Other providers need the host check.
         if (record.intent.binding_ref !== "workflow_entry_select"
           && current(record.intent.instance_id).record.instance_sha256 !== state.record.instance_sha256)
           throw Object.assign(new Error("STANDARD_HOST_PROCESS_CHANGED"), { code: "STANDARD_HOST_PROCESS_CHANGED", effect_status: "no_effect" });
-        output = await providers.resolve(record.intent.binding_ref, record.intent.binding_sha256)
+        return providers.resolve(record.intent.binding_ref, record.intent.binding_sha256)
           .dispatch({ record, state, resourceCapture, claimed, id, signal });
-        if (record.preview.binding.effect_class === "read-only" && shadowHash(snapshot()) !== shadowHash(record.preview.snapshot))
-          throw Object.assign(new Error("STANDARD_HOST_PRECONDITIONS_CHANGED"), { effect_status: "no_effect" });
-      } catch (cause) {
+      }, cause => {
         const noEffect = record.preview.binding.effect_class === "read-only" || cause.effect_status === "no_effect" || cause.code === "STANDARD_PLAN_EXPIRED";
-        output = record.intent.binding_ref === handoffPublicationOperation
+        return record.intent.binding_ref === handoffPublicationOperation
           ? handoffOperationResult(record.preview.prepared, null, /^[A-Z][A-Z0-9_]{0,127}$/.test(cause.code ?? "") ? cause.code : "STANDARD_HOST_DISPATCH_UNCONFIRMED", noEffect ? "no_effect" : "unknown")
           : { contract_version: record.preview.binding.output_contract, operation_ref: record.intent.binding_ref,
           outcome: noEffect ? "blocked" : "reconciliation_required", effect_status: noEffect ? "no_effect" : "unknown", facts: {},
           observations: { reason_code: /^[A-Z][A-Z0-9_]+$/.test(cause.code ?? "") ? cause.code : "STANDARD_HOST_DISPATCH_UNCONFIRMED" }, evidence_refs: [] };
-      }
-      return output;
       });
       const receipt = resultReceipt(record, output);
       const retainedClaim = retained(id);

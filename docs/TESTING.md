@@ -274,10 +274,12 @@ empty journal without launching a session or exposing a new preview field.
 
 Run `node tools/perf/verify-standard-operation-disposition-fixtures.mjs dual --case=return-context`
 and repeat with `db-only`. A successful read uses the preview as its expected
-context and makes two live checks around the journal write. The fixture
-changes the context before and after recording the return, verifies signed
-records and rejects a second dispatch. It also exercises a blocked result,
-a write and an injected observer. For confirmed session initialization it
+context. Count two live checks including the provider return and the check
+after recording. Verify the real host still maps a change after reservation
+to one retained blocked receipt without effect. The fixture changes context
+before and after recording, verifies signatures and rejects a second dispatch.
+An injected observer must retain its own before/after checks. Verify blocked
+reads and writes separately. For confirmed session initialization the fixture
 checks the planned branch and both document hashes, rejects changes to HEAD,
 project, product or other documents, and checks drift after recording. Legacy
 plans, injected observers and UNKNOWN keep their separate observations.

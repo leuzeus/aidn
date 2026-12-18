@@ -910,7 +910,7 @@ export function createStandardOperationDisposition({ targetRoot, stateMode, sign
       const owner = reopenOwner(record, readDispatch(record.operation_id, record).record);
       return { dispatch_sha256: owner.dispatch_sha256, lock_sha256: owner.lock.sha256, fence_sha256: owner.fence.content_sha256 };
     },
-    async run(record, effect) {
+    async run(record, effect, onDispatchFailure) {
       if (dispatches.read(record.operation_id).record) fail("PROCESS_DISPATCH_ALREADY_DECLARED");
       processIdentity ??= observeLocalProcess(process.pid);
       if (!processIdentity) fail("PROCESS_IDENTITY_UNAVAILABLE");
@@ -962,13 +962,27 @@ export function createStandardOperationDisposition({ targetRoot, stateMode, sign
           saveDispatch(before, { leases });
         },
       });
-      const output = await withStandardDispatchContext(capability, effect);
+      let output, checkedRead = false;
+      try {
+        output = await withStandardDispatchContext(capability, effect);
+        if (onDispatchFailure && record.preview.binding?.effect_class === "read-only") {
+          if (shadowHash(readContext()) !== shadowHash(record.preview.snapshot))
+            throw Object.assign(new Error("STANDARD_HOST_PRECONDITIONS_CHANGED"), { effect_status: "no_effect" });
+          checkedRead = true;
+        }
+      } catch (cause) {
+        if (!onDispatchFailure) throw cause;
+        output = onDispatchFailure(cause);
+      }
       assertStandardOperationOutput(output);
-      // Keep both live checks around the journal write bound to the same subject.
+      // A completed read with no observer proceeds straight from the live check
+      // to the return record. No await, grant, or other effect intervenes.
       const expected = onBoundary === noBoundary ? expectedReturnContext(record, output) : null;
       const contextAfter = shadowHash(expected ?? readContext());
-      await onBoundary("effect_returned", record.operation_id);
-      if (shadowHash(readContext()) !== contextAfter) fail("PROCESS_DISPATCH_CONTEXT_CHANGED");
+      if (!checkedRead || !expected) {
+        await onBoundary("effect_returned", record.operation_id);
+        if (shadowHash(readContext()) !== contextAfter) fail("PROCESS_DISPATCH_CONTEXT_CHANGED");
+      }
       saveDispatch(readDispatch(record.operation_id, record), { phase: "returned", output, output_sha256: shadowHash(output), context_after_sha256: contextAfter });
       await onBoundary("dispatch_returned", record.operation_id);
       if (shadowHash(readContext()) !== contextAfter) fail("PROCESS_DISPATCH_CONTEXT_CHANGED");

@@ -17,6 +17,7 @@ import { LOCAL_ARTIFACT_FENCE_PATH } from "../../src/application/runtime/local-a
 import { createOperationJournalSigner } from "../../src/core/workflow/process-operation-journal.mjs";
 import { observeLocalProcess, observeLocalProcessOwner } from "../../src/adapters/runtime/local-process-identity.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
+import { artifactContentHash } from "../../src/core/workflow/artifact-compare-swap.mjs";
 import { inspectAgenticProcess, advanceAgenticProcess } from "../../src/core/workflow/agentic-process.mjs";
 import { simulateAgenticProcess } from "../../src/core/workflow/agentic-process-simulation.mjs";
 import { WRITE_DISPOSITION_CASES, WRITE_OWNER_INTENTION_CASES, verifyStandardOperationWriteDisposition } from "./standard-operation-write-disposition-fixture-lib.mjs";
@@ -146,15 +147,18 @@ export async function verifyStandardOperationDisposition(mode = "dual", report =
             outcome: test === "blocked" ? "blocked" : "completed", effect_status: test === "write" ? "confirmed" : "no_effect",
             facts: {}, observations: {}, evidence_refs: [] };
         };
-        if (["changed", "afterSave", "effect_returned", "dispatch_returned"].includes(test))
-          await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
-        else await port.run(record, effect);
+        // Also keep the standalone port's original refusal when no host maps failures.
+        if (test === "changed") await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
+        else if (["afterSave", "effect_returned", "dispatch_returned"].includes(test))
+          await assert.rejects(port.run(record, effect, assert.fail), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
+        else await port.run(record, effect, assert.fail);
         const capsule = store.read(id).record;
         signer.verify(capsule);
         const returned = !["changed", "effect_returned"].includes(test);
         assert.equal(capsule.phase, returned ? "returned" : "running", test);
         assert.equal(capsule.context_after_sha256, returned ? shadowHash(test === "write" ? current : snapshot) : null, test);
-        assert.equal(reads, { ordinary: 2, changed: 1, afterSave: 2, observed: 3, effect_returned: 2, dispatch_returned: 3, blocked: 3, write: 3 }[test], test);
+        // Includes the host's post-provider check, now performed by this port.
+        assert.equal(reads, { ordinary: 2, changed: 1, afterSave: 2, observed: 4, effect_returned: 3, dispatch_returned: 4, blocked: 4, write: 3 }[test], test);
         await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_ALREADY_DECLARED" });
         assert.equal(runs, 1);
         pass(mode + " return context " + test);
@@ -214,6 +218,29 @@ export async function verifyStandardOperationDisposition(mode = "dual", report =
         assert.equal(runs, 1);
         pass(mode + " session return context " + test);
       }
+      // Exercise the actual host failure mapping as well as the journal port.
+      const config = await setup("read-drift"), source = createStandardWorkflowArtifacts({ targetRoot: config.root });
+      let changes = 0;
+      const host = open(config, { dispatchCheckpoint: async phase => {
+        if (phase !== "dispatch_reserved") return;
+        await source.withLocalEffectOwner(shadowHash("read-drift"), async () => {
+          const current = "CURRENT-STATE.md", before = source.read(current, { required: true });
+          const after = before.content + "\nChanged after reservation.\n";
+          source.compareAndSwapPreservingMetadata({ path: current, before_sha256: before.sha256,
+            before_metadata_sha256: source.metadataHash(current), after, after_sha256: artifactContentHash(after) });
+          source.project([current]);
+          changes++;
+          return { effect_status: "confirmed" };
+        });
+      } });
+      const id = config.operation_id, result = await host.dispatch(id, { write: true });
+      assert.equal(result.receipt.outcome, "blocked");
+      assert.equal(result.receipt.effect_status, "no_effect");
+      assert.equal(host.readJournal(id).results[0].output.observations.reason_code, "STANDARD_HOST_DISPATCH_UNCONFIRMED");
+      assert.equal((await host.dispatch(id, { write: true })).status, "retained_result");
+      assert.equal(changes, 1);
+      assert.equal(host.readJournal(id).results.length, 1);
+      pass(mode + " host rejects drift during a read and retains a single blocked receipt");
     }
     for (const boundary of ["dispatch_reserved", "effect_returned"]) {
       if (!selected(boundary)) continue;
