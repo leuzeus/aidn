@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sessionInitializeWriter } from './session-initialize-postgres-writer.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -45,7 +46,8 @@ function runPostgresRead(input, timeout) {
 }
 
 // Each worker request opens a current transaction against the configured
-// backend. Explicit launch environments and mutations use the child process.
+// backend. Mutations use a separate process. Only the scoped initialize
+// writer may keep that process for another independently admitted request.
 export function createProjectArtifactStore(options = {}) {
   const targetRoot = path.resolve(options.targetRoot ?? '.');
   const resolution = resolveEffectiveRuntimePersistence({ ...options, targetRoot });
@@ -59,7 +61,9 @@ export function createProjectArtifactStore(options = {}) {
     const request = JSON.stringify({ targetRoot, action, options: input });
     const useReader = readActions.has(action) && options.workerRunner == null
       && (options.env == null || options.env === process.env) && !process.env.NODE_OPTIONS;
-    const child = useReader ? runPostgresRead(request, remaining)
+    const writer = !readActions.has(action) && options.workerRunner == null && (options.env == null || options.env === process.env)
+      && !process.env.NODE_OPTIONS && sessionInitializeWriter(targetRoot);
+    const child = writer ? writer(request, remaining, workerOutputBytes) : useReader ? runPostgresRead(request, remaining)
       : (options.workerRunner ?? spawnSync)(process.execPath, [fileURLToPath(workerModule)], {
         input: request, encoding: 'utf8', shell: false, windowsHide: true, timeout: remaining,
         maxBuffer: workerOutputBytes, env: options.env ?? process.env,

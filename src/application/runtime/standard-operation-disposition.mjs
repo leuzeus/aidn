@@ -1,3 +1,4 @@
+import { retireUncertainSessionWriter } from "./session-initialize-postgres-writer.mjs";
 import { randomUUID } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
@@ -975,6 +976,10 @@ export function createStandardOperationDisposition({ targetRoot, stateMode, sign
         output = onDispatchFailure(cause);
       }
       assertStandardOperationOutput(output);
+      if (record.intent.binding_ref === "session_initialize") {
+        const closingWriter = retireUncertainSessionWriter();
+        if (closingWriter) await closingWriter;
+      }
       // A completed read with no observer proceeds straight from the live check
       // to the return record. No await, grant, or other effect intervenes.
       const expected = onBoundary === noBoundary ? expectedReturnContext(record, output) : null;

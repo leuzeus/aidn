@@ -6553,3 +6553,19 @@ final hook without another Human choice, session initialization or Native run.
 Source acceptance, fixture routing and installed real execution are reported
 separately. Neither source proof nor owner retirement reconciles unknown model
 consumption, closes the old Native journal, grants execution, or proves P0.
+
+## PostgreSQL writes during public session initialization
+
+The explicit session initialization action may keep one dedicated writer child
+until the action returns. The synchronous artifact port sends one request at a
+time. Every request resolves its backend and scope, opens its own PostgreSQL
+client and runs its own transaction with the existing locks and CAS. The host
+continues to own the grants, signed intent, effect fence, projection and receipt.
+Custom launch environments and injected runners retain their individual launches.
+
+A missed reply stops further requests to the writer. After business dispatch
+returns, the host waits for observed child closure before recording its outcome
+with the ordinary transport. A lost business CAS acknowledgement keeps UNKNOWN;
+a refusal before business dispatch retains its original effect classification. The committed artifact is never resubmitted
+by the transport. Startup, cancellation and acknowledgment latency consume the
+caller's existing timeout. The action closes the child before returning.

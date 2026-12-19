@@ -211,6 +211,17 @@ without opening a SQLite database. Compare the worker's cold imports with
 the full persistence service, excluding administration and the SQLite store
 from the command path.
 
+The explicit public `session_initialize` action may reuse its dedicated child
+for sequential PostgreSQL writes. Run the project artifact fixtures for worker
+reuse, backend changes and transport loss. On a disposable PostgreSQL project,
+observe one writer, fresh connections and distinct committed transactions.
+Withhold the acknowledgement of a committed business CAS and compare the
+retained UNKNOWN receipt, held fence, cold preview and absence of a repeated
+business write against the one-shot transport. Withhold the fence acquisition
+reply separately and compare the pre-business refusal and held fence. Exercise a locked transaction
+through its caller deadline and verify that the blocked artifact stays absent.
+Measure the 17 public startup commands separately, without instrumentation.
+
 ## Canonical Markdown topology without execution-journal bodies
 
 Run `node tools/perf/verify-project-artifact-store-fixtures.mjs`. The fixed

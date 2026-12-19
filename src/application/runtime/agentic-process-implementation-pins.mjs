@@ -252,6 +252,7 @@ const files = [
   "src/application/runtime/agentic-process-persistence.mjs", "src/application/runtime/runtime-persistence-service.mjs",
   "src/application/runtime/runtime-artifact-command-service.mjs",
   "src/application/runtime/project-artifact-store-service.mjs", "src/application/runtime/project-artifact-store-worker.mjs",
+  "src/application/runtime/session-initialize-postgres-writer.mjs", "src/application/runtime/session-initialize-writer-bridge.mjs",
   "src/core/ports/project-artifact-store-port.mjs", "src/adapters/runtime/artifact-store.mjs",
   "src/adapters/runtime/postgres-runtime-artifact-store.mjs", "src/adapters/runtime/postgres-artifact-command-lib.mjs",
   "src/adapters/runtime/artifact-row.mjs",
