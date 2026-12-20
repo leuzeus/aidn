@@ -433,6 +433,6 @@
     "perf:verify-files-retirement": "node tools/perf/verify-files-retirement-fixtures.mjs && node tools/perf/verify-files-retirement-install-fixtures.mjs"
   },
   "dependencies": {
-    "sax": "1.6.1"
+    "sax": "1.8.1"
   }
 }
