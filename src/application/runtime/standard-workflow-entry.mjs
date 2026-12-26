@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { withSessionInitializeWriter } from "./session-initialize-postgres-writer.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -302,19 +303,23 @@ export async function runStandardWorkflowAction({ request, configuration, parame
   } else if (action.kind === "operation" || action.kind === "dispatch" || action.kind === "decision") {
     const preview = action.kind === "operation" ? action.payload.preview : host.readOperation(action.payload.operation_id).preview;
     permittedOperation = shadowHash(preview);
-    let id = action.payload.operation_id;
-    const beforeJournal = id ? shadowHash(host.readOperation(id)) : null;
-    if (action.kind === "operation") id = (await host.stageOperation(preview, { write: true, expectedPreviewSha256: permittedOperation })).operation_id;
-    const retainedCheckpoint = action.kind === "dispatch" ? host.readOperation(id) : null;
-    const checkpointReceipt = retainedCheckpoint?.results.at(-1)?.receipt;
-    const recoverCheckpoint = retainedCheckpoint?.intent.binding_ref === "session_pr_correction_checkpoint"
-      && (retainedCheckpoint.phase === "dispatching" && retainedCheckpoint.results.length === 0 || retainedCheckpoint.phase === "receipted"
-        && checkpointReceipt?.outcome === "reconciliation_required" && checkpointReceipt.effect_status === "unknown");
-    const result = action.kind === "decision" ? await host.receiveDecision(id, { sourceRef: action.payload.source_ref, write: true, signal })
-      : recoverCheckpoint ? await host.reconcileCorrectionCheckpoint(id, { write: true, signal })
-      : await host.dispatchOperation(id, { write: true, signal });
-    output.result = ["receipted", "retained_result"].includes(result.status) ? { ...result, accepted: await host.acceptOperation(id, { write: true, signal }) } : result;
-    output.written = beforeJournal !== shadowHash(host.readOperation(id)) || host.inspect().record.instance_sha256 !== state.record.instance_sha256;
+    const apply = async () => {
+      let id = action.payload.operation_id;
+      const beforeJournal = id ? shadowHash(host.readOperation(id)) : null;
+      if (action.kind === "operation") id = (await host.stageOperation(preview, { write: true, expectedPreviewSha256: permittedOperation })).operation_id;
+      const retainedCheckpoint = action.kind === "dispatch" ? host.readOperation(id) : null;
+      const checkpointReceipt = retainedCheckpoint?.results.at(-1)?.receipt;
+      const recoverCheckpoint = retainedCheckpoint?.intent.binding_ref === "session_pr_correction_checkpoint"
+        && (retainedCheckpoint.phase === "dispatching" && retainedCheckpoint.results.length === 0 || retainedCheckpoint.phase === "receipted"
+          && checkpointReceipt?.outcome === "reconciliation_required" && checkpointReceipt.effect_status === "unknown");
+      const result = action.kind === "decision" ? await host.receiveDecision(id, { sourceRef: action.payload.source_ref, write: true, signal })
+        : recoverCheckpoint ? await host.reconcileCorrectionCheckpoint(id, { write: true, signal })
+        : await host.dispatchOperation(id, { write: true, signal });
+      output.result = ["receipted", "retained_result"].includes(result.status) ? { ...result, accepted: await host.acceptOperation(id, { write: true, signal }) } : result;
+      output.written = beforeJournal !== shadowHash(host.readOperation(id)) || host.inspect().record.instance_sha256 !== state.record.instance_sha256;
+    };
+    if (action.kind === "operation" && preview.binding.id === "session_initialize") await withSessionInitializeWriter(configuration.target_root, apply);
+    else await apply();
   } else if (action.kind === "question_recovery") {
     const plan = action.payload.recovery_plan;
     permittedOperation = shadowHash(plan);

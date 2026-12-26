@@ -17,6 +17,7 @@ import { LOCAL_ARTIFACT_FENCE_PATH } from "../../src/application/runtime/local-a
 import { createOperationJournalSigner } from "../../src/core/workflow/process-operation-journal.mjs";
 import { observeLocalProcess, observeLocalProcessOwner } from "../../src/adapters/runtime/local-process-identity.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
+import { artifactContentHash } from "../../src/core/workflow/artifact-compare-swap.mjs";
 import { inspectAgenticProcess, advanceAgenticProcess } from "../../src/core/workflow/agentic-process.mjs";
 import { simulateAgenticProcess } from "../../src/core/workflow/agentic-process-simulation.mjs";
 import { WRITE_DISPOSITION_CASES, WRITE_OWNER_INTENTION_CASES, verifyStandardOperationWriteDisposition } from "./standard-operation-write-disposition-fixture-lib.mjs";
@@ -146,19 +147,100 @@ export async function verifyStandardOperationDisposition(mode = "dual", report =
             outcome: test === "blocked" ? "blocked" : "completed", effect_status: test === "write" ? "confirmed" : "no_effect",
             facts: {}, observations: {}, evidence_refs: [] };
         };
-        if (["changed", "afterSave", "effect_returned", "dispatch_returned"].includes(test))
-          await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
-        else await port.run(record, effect);
+        // Also keep the standalone port's original refusal when no host maps failures.
+        if (test === "changed") await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
+        else if (["afterSave", "effect_returned", "dispatch_returned"].includes(test))
+          await assert.rejects(port.run(record, effect, assert.fail), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
+        else await port.run(record, effect, assert.fail);
         const capsule = store.read(id).record;
         signer.verify(capsule);
         const returned = !["changed", "effect_returned"].includes(test);
         assert.equal(capsule.phase, returned ? "returned" : "running", test);
         assert.equal(capsule.context_after_sha256, returned ? shadowHash(test === "write" ? current : snapshot) : null, test);
-        assert.equal(reads, { ordinary: 2, changed: 1, afterSave: 2, observed: 3, effect_returned: 2, dispatch_returned: 3, blocked: 3, write: 3 }[test], test);
+        // Includes the host's post-provider check, now performed by this port.
+        assert.equal(reads, { ordinary: 2, changed: 1, afterSave: 2, observed: 4, effect_returned: 3, dispatch_returned: 4, blocked: 4, write: 3 }[test], test);
         await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_ALREADY_DECLARED" });
         assert.equal(runs, 1);
         pass(mode + " return context " + test);
       }
+      const snapshot = { context: { branch: "base", head: H, project: { revision: 1 } }, native: { product_sha256: H },
+        documents: ["CURRENT-STATE.md", "SPEC.md", "snapshots/context-snapshot.md"].map(path => ({ path, sha256: H })) };
+      const after = structuredClone(snapshot);
+      after.context.branch = "session";
+      after.documents[0].sha256 = shadowHash("active");
+      after.documents[2].sha256 = shadowHash("resume");
+      const mutations = {
+        branch: row => { row.context.branch = "other"; },
+        head: row => { row.context.head = shadowHash("other"); },
+        project: row => { row.context.project.revision++; },
+        product: row => { row.native.product_sha256 = shadowHash("changed"); },
+        state: row => { row.documents[0].sha256 = H; },
+        spec: row => { row.documents[1].sha256 = shadowHash("changed"); },
+        resume: row => { row.documents[2].sha256 = H; },
+      };
+      for (const test of ["confirmed", ...Object.keys(mutations), "afterSave", "observed", "legacy", "unknown"]) {
+        const id = "op_" + shadowHash("initialize-" + test).slice(0, 40);
+        const plan = { contract_version: test === "legacy" ? "standard-session-initialize-plan.v1" : "standard-session-initialize-plan.v2",
+          input: { session_branch: "session" }, changes: [{ path: "sessions/S001.md", after_sha256: shadowHash("session") },
+            { path: "CURRENT-STATE.md", after_sha256: shadowHash("active") }] };
+        if (test !== "legacy") plan.changes.push({ path: "snapshots/context-snapshot.md", after_sha256: shadowHash("resume") });
+        const record = { operation_id: id, owner: { pid: process.pid }, instance_id: "return-context",
+          intent: { instance_id: "return-context", scope_id: H, model_sha256: H, binding_ref: "session_initialize" },
+          preview: { binding: { effect_class: "mutating" }, snapshot: structuredClone(snapshot), prepared: { plan } } };
+        const current = structuredClone(after);
+        if (test === "legacy") current.documents[2].sha256 = H;
+        let reads = 0, runs = 0;
+        const port = createStandardOperationDisposition({ targetRoot: root, stateMode: mode, artifacts, signer,
+          observeBoundary: () => ({ authority: {}, context: snapshot }),
+          onBoundary: test === "observed" ? async phase => { if (phase === "effect_returned") mutations.head(current); } : undefined,
+          readContext() {
+            if (++reads === 2 && test === "afterSave") mutations.state(current);
+            return current;
+          } });
+        const effect = async () => {
+          runs++;
+          mutations[test]?.(current);
+          return { contract_version: "standard-operation-output.v1", operation_ref: "session_initialize",
+            outcome: test === "unknown" ? "reconciliation_required" : "completed", effect_status: test === "unknown" ? "unknown" : "confirmed",
+            facts: {}, observations: {}, evidence_refs: [] };
+        };
+        const refused = Object.hasOwn(mutations, test) || test === "observed";
+        if (refused || test === "afterSave") await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_CONTEXT_CHANGED" });
+        else await port.run(record, effect);
+        const capsule = store.read(id).record;
+        signer.verify(capsule);
+        assert.deepEqual(record.preview.snapshot, snapshot);
+        assert.equal(capsule.phase, refused ? "running" : "returned", test);
+        assert.equal(capsule.context_after_sha256, refused ? null : shadowHash(test === "legacy" ? current : after), test);
+        if (test === "unknown") assert.equal(capsule.output.effect_status, "unknown");
+        assert.equal(reads, Object.hasOwn(mutations, test) ? 1 : ["legacy", "unknown"].includes(test) ? 3 : 2, test);
+        await assert.rejects(port.run(record, effect), { code: "PROCESS_DISPATCH_ALREADY_DECLARED" });
+        assert.equal(runs, 1);
+        pass(mode + " session return context " + test);
+      }
+      // Exercise the actual host failure mapping as well as the journal port.
+      const config = await setup("read-drift"), source = createStandardWorkflowArtifacts({ targetRoot: config.root });
+      let changes = 0;
+      const host = open(config, { dispatchCheckpoint: async phase => {
+        if (phase !== "dispatch_reserved") return;
+        await source.withLocalEffectOwner(shadowHash("read-drift"), async () => {
+          const current = "CURRENT-STATE.md", before = source.read(current, { required: true });
+          const after = before.content + "\nChanged after reservation.\n";
+          source.compareAndSwapPreservingMetadata({ path: current, before_sha256: before.sha256,
+            before_metadata_sha256: source.metadataHash(current), after, after_sha256: artifactContentHash(after) });
+          source.project([current]);
+          changes++;
+          return { effect_status: "confirmed" };
+        });
+      } });
+      const id = config.operation_id, result = await host.dispatch(id, { write: true });
+      assert.equal(result.receipt.outcome, "blocked");
+      assert.equal(result.receipt.effect_status, "no_effect");
+      assert.equal(host.readJournal(id).results[0].output.observations.reason_code, "STANDARD_HOST_DISPATCH_UNCONFIRMED");
+      assert.equal((await host.dispatch(id, { write: true })).status, "retained_result");
+      assert.equal(changes, 1);
+      assert.equal(host.readJournal(id).results.length, 1);
+      pass(mode + " host rejects drift during a read and retains a single blocked receipt");
     }
     for (const boundary of ["dispatch_reserved", "effect_returned"]) {
       if (!selected(boundary)) continue;

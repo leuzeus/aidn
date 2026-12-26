@@ -16,6 +16,17 @@ function inlineTomlToJson(text) {
   }
   return JSON.parse(result);
 }
+// Read the dossier exactly as a fixture actor receives it at turn/start.
+export function readFixtureActivityDiagnostic(prompt) {
+  const lines = prompt.split("\n");
+  const diagnostic = JSON.parse(lines.at(-1));
+  if (lines.at(-2).startsWith("Use the evidence_refs item enum ")) {
+    const schema = JSON.parse(lines.at(-4));
+    diagnostic.evidence_refs = schema.properties.report.anyOf[1].properties.evidence_refs.items.enum;
+  }
+  return diagnostic;
+}
+
 export function transport(f, options = {}) {
   const sessions = [], calls = [];
   const rpcFactory = configuration => {

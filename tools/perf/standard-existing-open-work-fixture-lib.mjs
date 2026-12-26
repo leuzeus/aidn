@@ -1,3 +1,4 @@
+import { readFixtureActivityDiagnostic } from "./agentic-native-rpc-fixture-lib.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -26,7 +27,7 @@ export async function verifyPublishedExistingOpenWork(check, { mixedFixture, sel
       taskProgress: true, taskFinalValue: 3, hostTrace: true, async answer({ params }) {
         let stage = "context";
         try {
-          const observed = JSON.parse(params.input[0].text.split("\n").at(-1)), context = observed.context;
+          const observed = readFixtureActivityDiagnostic(params.input[0].text), context = observed.context;
           if (context.contract_version === "standard-drift-context.v2") {
             assert.equal(diagnostics, 0); assert.equal(work, 0); diagnostics++;
             return { outcome: "completed", summary: "Exact startup diagnostic through an identified transport double", report: {

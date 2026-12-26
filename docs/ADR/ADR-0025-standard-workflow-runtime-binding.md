@@ -1000,18 +1000,69 @@ fences. The local VCS adapter joins the standard implementation hash inputs.
 Source pins are authored explicitly; exact-source qualification remains
 required. No causal performance gain or complete STANDARD/L4 claim follows.
 
-## Read-only dispatch return, 2026-12-15
+## Startup observations and PostgreSQL writes, 2026-12-17
 
-For a completed read-only operation with no effect and no injected dispatch
-observer, the host checks the live snapshot against the authenticated preview
-after dispatch. The journal uses that preview as its expected context. It
-still reads the live context immediately before and after recording the
-return. A change during the intervening await must fail the comparison even
-when the new context stays stable. Writes, other outcomes and injected
-observers retain the separate post-operation observation. No observation
-survives the operation or substitutes for a fresh authority check.
+The STANDARD entry provider checks the current process synchronously on dispatch.
+For this binding the host relies on that first check. A stale claimed dispatch
+still fails with `STANDARD_HOST_PROCESS_CHANGED`. Later checks across asynchronous
+work and other provider guards remain independent. Reload and initialization
+may read the branch and HEAD together within one observation. A new observation
+is required after a possible change.
+
+Each conditional PostgreSQL write reuses the artifact ID from the locked
+preimage. Its upsert returns the stored columns to populate the blob in the
+same SQL statement. Reservation, execution and return keep their separate
+durable records. Both representations and derived heads still commit or
+roll back together under the same scope lock.
+
+## Confirmed session initialization return, 2026-12-17
+
+On a confirmed session initialization with a verified v2 plan and no injected
+dispatch observer, the journal derives the expected context from the signed
+preview. Only the session branch and the planned document hashes change in
+that snapshot. The session writer still checks the new session file, metadata
+and postconditions. The journal compares fresh live observations to the
+expected context before and after it records the return. An unexpected change,
+even if stable at both observations, fails closed. A mismatch never authorizes
+a second dispatch. Legacy plans, other writes, unconfirmed outcomes and
+injected observers keep the separate post-operation observation.
+
+## Read-only dispatch return, 2026-12-17
+
+The operation host supplies the provider and its failure mapping. The journal
+checks the live context against the signed preview on return from the provider.
+For a completed read with no effect and no injected observer this is also the
+pre-write check. Validation and recording proceed synchronously without
+yielding to an empty observer. The journal always checks the live context
+again after recording the return.
+
+A mismatch on return still produces the host's blocked, no-effect result.
+A mismatch across a real observer or after recording still aborts receipt
+issuance. Journal failures cannot be mapped to provider failures. Injected
+observers, unsuccessful reads and writes keep separate checks. Confirmed v2
+session initialization uses the planned context described above. No observation
+survives the operation, an intervening await or a subsequent authorization.
 
 ## Single fresh execution-authority observation, 2026-11-05
+
+During an initial read-only process preview the service reads authority
+once. Constructing the candidate from that observation is synchronous and
+local. The service checks the resulting scope, model, policy pins and expected
+result. Initialization with write intent reads authority again before the
+conditional write. Subsequent previews and transitions obtain fresh authority.
+No observation is supplied by the request or retained by the service.
+
+Each STANDARD implementation check reads every declared source path once.
+Repeated declarations of the same address are removed when authoring the
+manifest. Its ordered digest is republished with the model. Checks separated
+by activation, journal reads, external calls or writes remain independent.
+
+A mixed step selects its READY operation from the cursor it has just authenticated.
+Selection is synchronous and reads only that cursor and the fixed model. The
+operation host starts preparation privately from that same state. No caller can
+supply an authenticated state or reuse it in another step. A blocked or deferred
+retry still performs a fresh preview after selection. Direct previews, staging
+after preparation, dispatch and acceptance keep their own checks.
 
 The ordinary operation host uses the existing trusted execution-authority port
 to describe project and persistence authority from one complete fresh activation
@@ -1022,10 +1073,45 @@ remain independent. Instrumented crash diagnostics identified repeated activatio
 Git calls, but include measurement overhead and establish no uninstrumented
 performance gain or complete STANDARD qualification.
 
+Ordinary session selection reads the current instance once per invocation of
+`workflow_entry_select`. The selection uses only its pinned parameters.
+Dispatch checks the instance independently of preview. Entries that consult
+cycle admission or a retained continuation still check the instance after
+each asynchronous observation.
+
+For a mixed operation boundary in the default environment, the journal's
+live preview checks execution authority before observing the product. The
+host then reads a new activation for both the execution scope and the Git
+and artifact context. Its scope and model must match the preview. The
+snapshot carries only the checked product digest. The next observation,
+including a write fence, repeats both checks. A separate environment or
+an authority without the journal preview keeps the independent reads.
+
+The mixed operation authority obtains the instance and validated cursor together
+from the canonical store during each inspection. It uses this cursor to check
+the signed history of those same bytes. A supplied instance or cursor cannot
+replace that read. Input resolution similarly selects the frame and its fields
+from one local replay. Diagnostic and other history readers keep their own
+validation.
+
+For a read-only call preview, the host goes directly from authenticated frame
+selection to the process service. That service still checks the current
+revision, authority, call witnesses and predicted result. Applying a call
+authenticates the history again before the conditional write.
+
+The executor derives the expected model and policy digests from its own
+deeply frozen model. Every preview compares current authority to those
+digests and still checks the files, product and Native journal.
+
 The Native journal selects its stores and projection policy from the executor's
 locally resolved project mode during synchronous construction. Selecting those
 stores needs no separate Git discovery. The mode is private to composition.
-The initial preview and each later observation still check live authority.
+For the same target and default environment, the mixed host checks bindings
+and STANDARD integrity once while the executor resolves the live activation
+and persistence. Journal construction uses that scope and the checked model
+identity. It still checks the pinned inputs and reads the product. Other
+hosts use the independent executor preview. Every subsequent observation,
+including the first exposed preview, checks live authority again.
 No activation receipt or authorization is cached.
 
 ## Historical diagnostic authentication, 2026-11-05
@@ -6255,6 +6341,25 @@ separate receipt grants neither accounting reconciliation, business completion,
 Native renewal nor resumption. Current code cannot execute historical bindings.
 The entry supplies no Native or business executor and creates no new store.
 
+### Workflow and PostgreSQL artifact command scope
+
+The artifact command worker and the workflow project authority need only
+the scope ID. After checking project activation, the workflow can use the
+same shortcut as the worker. Both use the complete environment pair
+`AIDN_PROJECT_ID` and `AIDN_WORKSPACE_ID` to build the current scope without
+launching a second Git discovery for that ID. Both check the workspace
+files and locator on every such request. The worker retains the absolute
+target as the legacy scope. A missing or
+blank ID requires full workspace resolution. Snapshot readers, activation,
+checkout checks and transaction fences keep their own observations.
+
+The command worker loads the persistence selector and PostgreSQL adapter
+directly. The ordinary store and administration paths use the same selector.
+The worker resolves the configured backend for each request, refuses a
+change to SQLite before opening a store, and never imports the SQLite store
+or the administration adapters for these commands. Mutation requests retain
+a dedicated child process, the original deadline and all transaction fences.
+
 ### Reconciliation artifact projection
 
 The PostgreSQL worker imports the shared row conversions directly. Only
@@ -6448,3 +6553,19 @@ final hook without another Human choice, session initialization or Native run.
 Source acceptance, fixture routing and installed real execution are reported
 separately. Neither source proof nor owner retirement reconciles unknown model
 consumption, closes the old Native journal, grants execution, or proves P0.
+
+## PostgreSQL writes during public session initialization
+
+The explicit session initialization action may keep one dedicated writer child
+until the action returns. The synchronous artifact port sends one request at a
+time. Every request resolves its backend and scope, opens its own PostgreSQL
+client and runs its own transaction with the existing locks and CAS. The host
+continues to own the grants, signed intent, effect fence, projection and receipt.
+Custom launch environments and injected runners retain their individual launches.
+
+A missed reply stops further requests to the writer. After business dispatch
+returns, the host waits for observed child closure before recording its outcome
+with the ordinary transport. A lost business CAS acknowledgement keeps UNKNOWN;
+a refusal before business dispatch retains its original effect classification. The committed artifact is never resubmitted
+by the transport. Startup, cancellation and acknowledgment latency consume the
+caller's existing timeout. The action closes the child before returning.
