@@ -526,8 +526,13 @@ field of the complete schema, naming the field without echoing its value.
 The same selector checks source-bound R05 evidence pairs at the actual
 controlled turn boundary. It expands the instruction's `enum` of complete pairs
 with the shared item rules and compares the full host schema. Reversing the
-order of keys in a valid pair preserves acceptance. Single-reference and objective-only
-instructions retain their original form. Malformed digests, missing or extra
+order of keys in a valid pair preserves acceptance. The R05 turn states that
+medium or high impact requires a new cycle. The diagnostic omits its second
+list of references only when the prompt schema enumerates the same ordered
+reference and digest pairs. Single-reference and objective-only schemas, or a
+different list, retain the full diagnostic. The fixture compares the reconstructed
+turn dossier with the retained activity context and checks refusal when a cited
+reference is removed or the report context becomes stale. Malformed digests, missing or extra
 fields, foreign names, crossed pairs and changed context are rejected.
 Duplicate references still fail the host semantic check. The hosted
 composition requires the supplied evidence, while historical

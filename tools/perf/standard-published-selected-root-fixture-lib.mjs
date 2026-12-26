@@ -1,3 +1,4 @@
+import { readFixtureActivityDiagnostic } from "./agentic-native-rpc-fixture-lib.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -37,7 +38,7 @@ export async function verifyPublishedSelectedRoot(check, { mixedFixture, selecte
       } };
     const f = mixedFixture(mode, { projectRoot: data.root, standardModel: true, validation: true, hostTrace: true, humanSource,
       async answer({ params }) {
-        const observed = JSON.parse(params.input[0].text.split("\n").at(-1)), context = observed.context;
+        const observed = readFixtureActivityDiagnostic(params.input[0].text), context = observed.context;
         assert.equal(context.contract_version, "standard-drift-context.v2", "Selected complete DATA must not launch a planner, writer or auditor in this case");
         return { outcome: "completed", summary: "Current startup diagnostic through an identified fixture transport", report: {
           contract_version: "standard-drift-report.v1", context_sha256: observed.context_sha256,

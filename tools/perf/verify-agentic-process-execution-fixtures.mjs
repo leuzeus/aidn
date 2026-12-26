@@ -72,7 +72,7 @@ import { createStandardWorkflowArtifacts } from "../../src/application/runtime/s
 import { createFreshStandardWorkflowFixture } from "./standard-workflow-fixture-lib.mjs";
 import { completeDriftCheckFixture } from "./test-activation-fixture-lib.mjs";
 import { createNativeAllocationWorkerAuthority } from "../../src/application/runtime/native-allocation-worker-authority.mjs";
-import { transport } from "./agentic-native-rpc-fixture-lib.mjs";
+import { readFixtureActivityDiagnostic, transport } from "./agentic-native-rpc-fixture-lib.mjs";
 import { verifyNativePostAssignmentHostFixture, createNativePostAssignmentHostFixture } from "./native-post-assignment-assessment-fixture-lib.mjs";
 import { runIndependentDriftWorker } from "./independent-drift-worker-fixture-lib.mjs";
 import { diagnosticFixtureWitness, verifyTerminalDiagnosticRefusals } from "./standard-terminal-diagnostic-fixture-lib.mjs";
@@ -916,7 +916,7 @@ async function bootstrapMixed(f) {
 }
 function finalizationFixture(mode = "dual", options = {}) {
   const f = mixedFixture(mode, { drift: true, finalize: true, ...options, answer({ params }) {
-    const context = JSON.parse(params.input[0].text.split("\n").at(-1));
+    const context = readFixtureActivityDiagnostic(params.input[0].text);
     return { outcome: "completed", summary: "Scoped diagnostic fixture.", report: { contract_version: "standard-drift-report.v1", context_sha256: context.context_sha256,
       original_objective: context.context.original_objective, current_objective: context.context.original_objective, drift_level: "none", objective_changed: false,
       changes: [], keep: ["Current scope"], discard: [], split_recommendation: { new_cycle: false, new_branch: false, change_request_required: false, impact: "none" },
@@ -1286,7 +1286,7 @@ if (process.argv[2] === "--mixed-continue") {
     const runsCycle = runsClosure || standardComposedStop === "closure_decide";
     let nativeAnswerSource;
     const f = factory(mode, { standardModel: true, validation: runsCycle, r09: nominalPostMerge || standardPublicCheckpointPrefix, humanSource, hostTrace: standardHostTrace, async answer({ params }) {
-      const observed = JSON.parse(params.input[0].text.split("\n").at(-1));
+      const observed = readFixtureActivityDiagnostic(params.input[0].text);
       if (observed.context.contract_version === "standard-cycle-prework-context.v1") {
         const planning = preworkPlanningContext(observed);
         const proposal = fullCorrection ? composedCyclePlan(planning) : cyclePlanProposal(planning);
@@ -2149,7 +2149,7 @@ if (process.argv[2] === "--mixed-continue") {
     const f = mixedFixture(mode, { drift: true, recovery: true, recoveryCycle: !publishedRecoverySelection,
       ...(publishedRecoverySelection ? { now: () => Date.now() - (preparingRecoveryCycleSelection ? 86400000 : 0) } : {}),
       publishedRecoveryCall: publishedRecoverySelection, changeRequest: withCr, humanSource, answer({ params }) {
-      const context = JSON.parse(params.input[0].text.split("\n").at(-1));
+      const context = readFixtureActivityDiagnostic(params.input[0].text);
       return { outcome: "completed", summary: "Cycle recovery diagnostic fixture.", report: { contract_version: "standard-drift-report.v1", context_sha256: context.context_sha256,
         original_objective: context.context.original_objective, current_objective: "Implement the revised goal in a separately admitted cycle", drift_level: "severe", objective_changed: true,
         changes: ["Confirmed fixture goal change requiring a new cycle."], keep: ["Original traceability"], discard: [],
@@ -2261,7 +2261,7 @@ if (process.argv[2] === "--mixed-continue") {
     const f = mixedFixture(mode, { drift: true, recovery: true, changeRequest: true, publishedRecoveryCall, humanSource,
       authorize: async ({ binding }) => ({ authorized: binding.id !== "drift_change_request_record" || permit, authority_id: "fixture_operator", principal_sha256: "a".repeat(64), grant_sha256: "b".repeat(64) }),
       answer({ params }) {
-        const context = JSON.parse(params.input[0].text.split("\n").at(-1));
+        const context = readFixtureActivityDiagnostic(params.input[0].text);
         return { outcome: "completed", summary: "CR diagnostic fixture.", report: { contract_version: "standard-drift-report.v1", context_sha256: context.context_sha256,
           original_objective: context.context.original_objective, current_objective: context.context.original_objective + " with changed scope", drift_level: "severe", objective_changed: true,
           changes: ["Confirmed CR fixture scope expansion."], keep: ["Original scope"], discard: [],
@@ -2332,7 +2332,7 @@ if (process.argv[2] === "--mixed-continue") {
       authorize: async ({ binding }) => ({ authorized: binding.id !== "drift_recovery_rollback_apply" || permit, authority_id: "fixture_operator",
         principal_sha256: "a".repeat(64), grant_sha256: "b".repeat(64) }),
       answer({ params }) {
-        const context = JSON.parse(params.input[0].text.split("\n").at(-1));
+        const context = readFixtureActivityDiagnostic(params.input[0].text);
         if (restoredContext) {
           assert.equal(context.context_sha256, restoredContext);
           const report = assertStandardDriftReport({ contract_version: "standard-drift-report.v1", context_sha256: context.context_sha256,
@@ -2435,7 +2435,7 @@ if (process.argv[2] === "--mixed-continue") {
         ? { outcome: "verified", authority_id: source.authority_id, source_sha256: shadowHash(source) } : { outcome: "unverified" },
     };
     const f = mixedFixture(mode, { drift: true, recovery: true, humanSource, answer({ params }) {
-      const context = JSON.parse(params.input[0].text.split("\n").at(-1));
+      const context = readFixtureActivityDiagnostic(params.input[0].text);
       assert.equal(context.context.mode, "COMMITTING", "isolated R05 observes its actually admitted canonical mode");
       return { outcome: "completed", summary: "Recovery diagnostic fixture.", report: { contract_version: "standard-drift-report.v1", context_sha256: context.context_sha256,
         original_objective: context.context.original_objective, current_objective: context.context.original_objective + " with changed scope", drift_level: "severe", objective_changed: true,
@@ -2957,7 +2957,7 @@ if (process.argv[2] === "--mixed-continue") {
   });
   for (const [stateMode, level] of [["files", "none"], ["dual", "mild"], ["db-only", "severe"]]) await check(`drift ${stateMode}: authenticated ${level} report routes through the real mixed host without completing R05`, async () => {
     const f = mixedFixture(stateMode, { drift: true, answer({ params }) {
-      const context = JSON.parse(params.input[0].text.split("\n").at(-1));
+      const context = readFixtureActivityDiagnostic(params.input[0].text);
       assert.equal(context.context.mode, "COMMITTING", "isolated R05 observes its actually admitted canonical mode");
       assert.equal(JSON.stringify(context).includes("PRIVATE_END_TO_END_FIXTURE"), false);
       assert.equal(params.outputSchema.properties.report.anyOf[1].properties.context_sha256.const, context.context_sha256);
@@ -3988,6 +3988,25 @@ if (process.argv[2] === "--mixed-continue") {
     assertNativeActivityAnswer(valid, contract, contextHash, bindings);
     assert.equal(validateJsonSchema(valid, schema, "$", { contractKind: "workflow-definition" }).length, 0);
     const prompted = binding => JSON.parse(nativeActivityAnswerInstructions(contract, contextHash, binding).split("\n").at(-1));
+    const dossier = { context, context_sha256: contextHash, evidence_refs: refs };
+    const render = (binding, packet) => nativeActivityAnswerInstructions(contract, contextHash, binding, packet);
+    const brief = render(bindings, dossier);
+    assert.match(brief, /If split_recommendation.impact is medium or high, set split_recommendation.new_cycle to true/);
+    assert.deepEqual(readFixtureActivityDiagnostic(brief), dossier);
+    for (const [binding, packet] of [
+      [bindings, { ...dossier, evidence_refs: refs.toReversed() }],
+      [bindings, { ...dossier, evidence_refs: [refs[0]] }],
+      [bindings, { ...dossier, evidence_refs: [refs[0], { ...refs[1], sha256: contextHash }] }],
+      [bindings, { ...dossier, evidence_refs: [refs[0], { ...refs[1], ref: "git:status" }] }],
+      [nativeActivityOutputBindings(contract, context, [refs[0]]), { ...dossier, evidence_refs: [refs[0]] }],
+      [nativeActivityOutputBindings(contract, context), dossier]
+    ]) {
+      const fallback = render(binding, packet);
+      assert.equal(fallback.split("\n").at(-1), JSON.stringify(packet));
+      assert(!fallback.includes("Use the evidence_refs item enum "));
+    }
+    assert.throws(() => evaluateStandardDriftReport({ report: valid.report }, { ...dossier, context_sha256: "f".repeat(64) }), /STANDARD_DRIFT_REPORT_STALE/);
+    assert.throws(() => evaluateStandardDriftReport({ report: valid.report }, { ...dossier, evidence_refs: [refs[1]] }), /STANDARD_DRIFT_REPORT_EVIDENCE_INVALID/);
     const compact = prompted(bindings), full = nativeActivityAnswerSchema(contract, contextHash, bindings);
     const textSchema = { $schema: schema.$schema, $id: schema.$id, ...compact };
     assert.deepEqual(validateJsonSchema(valid, textSchema, "$", { contractKind: "workflow-definition" }), []);
@@ -4035,7 +4054,9 @@ if (process.argv[2] === "--mixed-continue") {
     let prompt;
     const f = mixedFixture("db-only", { drift: true, answer({ params }) {
       prompt = params.input[0].text;
-      const observed = JSON.parse(prompt.split("\n").at(-1));
+      const transmitted = JSON.parse(prompt.split("\n").at(-1));
+      assert.equal(Object.hasOwn(transmitted, "evidence_refs"), false);
+      const observed = readFixtureActivityDiagnostic(prompt);
       const contract = "standard-drift-report.v1", bindings = nativeActivityOutputBindings(contract, observed.context, observed.evidence_refs);
       assert(prompt.includes(nativeActivityAnswerInstructions(contract, observed.context_sha256, bindings)));
       const schema = { $schema: "http://json-schema.org/draft-07/schema#", $id: "aidn://contracts/workflow-definition/native-activity-answer.v1", ...params.outputSchema };
@@ -4061,6 +4082,11 @@ if (process.argv[2] === "--mixed-continue") {
     const inputs = fs.readdirSync(f.dirs.control, { recursive: true }).filter(name => name.endsWith("-activity-input.json"))
       .map(name => JSON.parse(fs.readFileSync(path.join(f.dirs.control, name))));
     assert.equal(inputs.length, 1); assert.equal(inputs[0].instruction_sha256, shadowHash(prompt));
+    const contexts = fs.readdirSync(f.dirs.control, { recursive: true }).filter(name => name.endsWith("-activity-context.json"));
+    assert.equal(contexts.length, 1);
+    const { occurrence_id, ...retained } = JSON.parse(fs.readFileSync(path.join(f.dirs.control, contexts[0])));
+    assert.equal(occurrence_id, inputs[0].occurrence_id);
+    assert.deepEqual(readFixtureActivityDiagnostic(prompt), retained);
     assert(f.t.sessions.every(session => session.closed));
   });
   await check("native answer: rejected evidence cannot replace the first composition failure or grant a result", async () => {
