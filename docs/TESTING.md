@@ -1083,6 +1083,22 @@ protocol, not a Native grant or runtime deadline.
 Original failed and interrupted attempts remain separate evidence. A successful
 component rerun never rewrites their original deadline, exit or UNKNOWN effect.
 
+## Bounded correction acceptance history
+
+Run `node tools/perf/verify-standard-pr-correction-reopen-fixtures.mjs --mode=dual`
+for the cold disposition case, or run
+`node tools/perf/verify-standard-pr-correction-reopen-disposition-fixtures.mjs`
+directly. The dual SQLite fixture adds 750 stable resources to each fresh
+observation. Two full inventories exceed the unchanged control budget.
+Check the original attempt, complete reconstructed signatures, rejection of
+an oversized changed inventory before acquisition, recovery after interrupted
+ownership, refused consent, and separate acceptance with unchanged business
+postimages and original UNKNOWN receipt. Wrong bases, out-of-range or repeated
+indexes and reordered evidence must fail before the acceptance callback.
+Use `--mode=db-only` on the first suite for canonical writer checks.
+The fixture uses a simulated provider and does not establish cross-version
+admission of a historical process or PostgreSQL qualification.
+
 ## Current interrupted correction reopening, 2026-11-11
 
 The FILES reopening/disposition fixture produces an actual post-effect grant

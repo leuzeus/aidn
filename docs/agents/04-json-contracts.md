@@ -366,6 +366,17 @@ The new `session_entry_admit` binding is distinct from the original empty
 `session_admit` binding. No retained receipt is converted. Startup catalog v2 and composed catalog v4
 describe fresh or existing session entry; their earlier closed readers remain.
 
+Inside `process-operation-control-intent.v1`, the first inventory is always
+a full signed `process-reconciliation-inventory.v1`. Later inventories can
+retain that same form or use the closed private `process-control-inventory-delta.v1`
+object with exactly `contract_version`, `base_sha256` (first signed inventory)
+and `value`. In the latter, only entries of `resources` and `operations` may
+use zero-based integers referring to the corresponding first list. Each index
+must be in range and unique within its list. Reconstruct the original ordered
+lists before verifying the full inventory signature, schema and subject.
+The signed control container covers the encoded representation, including
+all earlier attempts unchanged. No new CLI fields or external evidence store.
+
 Private disposition authorization grant v2 omits an internally generated expiry.
 Its closed reader coexists with the original v1 grant and actual issuer expiry.
 Historical control-intent records retain the exact original version and bytes;

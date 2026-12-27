@@ -324,6 +324,22 @@ owner holds its lease. Signed history corruption must refuse before remaining
 business writes. Earlier failed races remain separate evidence; these component
 fixtures do not establish full A6, genuine Native or full STANDARD acceptance.
 
+## Bounded control history for repeated inventories
+
+Each disposition and acceptance must capture a fresh inventory. Repeating the
+entire observation in the same signed record can exhaust the 900000-byte budget
+before the first acceptance. Keep attempt zero in full. A later attempt may
+encode identical resource and operation rows by their positions in that first
+signed inventory when this saves space. Preserve the current order, new rows,
+changed rows, metadata and authentication. Never rewrite a prior attempt.
+
+Verify the outer record before resolving references. Reconstruct each fresh
+inventory and verify its own signature, contract and scope. No reference
+crosses an operation, follows another reference or supplies fresh authority.
+If the complete evidence cannot fit, refuse before acquisition as before.
+The 32-attempt cap, lease checks, consent, exact receipt checks, business
+writes and historical implementation pins remain unchanged.
+
 ## Accepted disposition control retirement candidate, 2026-11-15
 
 A real child stop after accepted process CAS reproduced a held acceptance fence:
