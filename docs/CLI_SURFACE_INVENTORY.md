@@ -1101,13 +1101,15 @@ R05, and an existing UNKNOWN still requires separate reconciliation.
 The ordinary request still supplies the same session/cycle, current execution
 configuration and qualified validation profile. Use a new technical instance ID.
 The entry requires the actual completed signed launch recovery, original closed
-Native history and unchanged single-task work. The original configuration is
+Native history and unchanged first-task work without prior progress. The original configuration is
 pinned data, not a selected executable. Protect its path and the historical
 control/review roots in the new Native configuration. Changed business inputs,
 provider/model or process controller require a separately qualified continuation.
 Preview remains read-only; every effect uses the existing exact action execution.
 This entry retains COMMITTING and starts at current validation without another
-planning or implementation activity. It does not renew Native authorization.
+planning activity or replay of the first implementation. A confirmed first
+advance returns any remaining tasks to ordinary execution. The entry does
+not renew Native authorization.
 
 For an already verified retained-validation instance, the same public request
 accepts `entry_point.kind: retained_verification`, `audit_operation_id` naming

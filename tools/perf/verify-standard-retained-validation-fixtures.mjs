@@ -36,6 +36,18 @@ await check("retained proof is bounded single-task evidence with original author
   assertRetainedValidationProof(proof); assert.equal(retainedValidationPins(proof).work_output_sha256, H(output));
   assert.equal(proof.output.observations.producer.instance_id, "original");
 });
+await check("multi-task recovery retains only the first task and its validation scope", () => {
+  const multi = structuredClone(proof);
+  multi.proposal.tests.push({ ...multi.proposal.tests[0], id: "TEST-002" });
+  multi.proposal.tasks.push({ ...structuredClone(multi.proposal.tasks[0]), id: "TASK-002", task: "Check the second product value", test_refs: ["TEST-002"] });
+  multi.output.observations.scope_sha256 = H(multi.proposal.tasks.map(({ task, intent, paths }) => ({ task, intent, paths })));
+  multi.work_output_sha256 = H(multi.output);
+  assertRetainedValidationProof(multi);
+  assert.throws(() => assertRetainedValidationProof({ ...multi, validation_test_refs: ["TEST-001", "TEST-002"] }));
+  multi.output.observations.task = multi.proposal.tasks[1];
+  multi.work_output_sha256 = H(multi.output);
+  assert.throws(() => assertRetainedValidationProof({ ...multi, validation_test_refs: ["TEST-002"] }));
+});
 for (const [name, mutate] of [
   ["modified product", p => { p.product_snapshot[0].sha256 = "b".repeat(64); }],
   ["foreign session", p => { p.context.session_id = "S999"; }],
@@ -46,7 +58,7 @@ for (const [name, mutate] of [
   ["different scope", p => { p.output.observations.scope_sha256 = "b".repeat(64); p.work_output_sha256 = H(p.output); }],
   ["omitted validation", p => { p.validation_test_refs = []; }],
   ["extra permission", p => { p.implementation_authorized = true; }],
-  ["multiple tasks", p => { p.proposal.tasks.push({ ...structuredClone(p.proposal.tasks[0]), id: "TASK-002" }); }],
+  ["task appended after scope was pinned", p => { p.proposal.tasks.push({ ...structuredClone(p.proposal.tasks[0]), id: "TASK-002" }); }],
 ]) await check(name + " refuses before continuation", () => { const bad = structuredClone(proof); mutate(bad); assert.throws(() => assertRetainedValidationProof(bad)); });
 await check("entry cannot author approvals, source callbacks or a missing recovery identity", () => {
   assert.equal(standardEntryPoint({ entry_point: entry, session: { session_id: "S001" } }), "retained_validation");
@@ -75,12 +87,15 @@ await check("all new closed schemas are supported definitions", () => {
     assert.deepEqual(validateJsonSchemaDefinition(schema, "#", { contractKind: "workflow-definition" }), []);
   }
 });
-await check("retained model route reaches validation without mode, planning or implementation activities", () => {
+for (const finished of [false, true]) await check("retained model validates before " + (finished ? "verification and audit" : "ordinary next task selection"), () => {
   const model = JSON.parse(fs.readFileSync(new URL("../../package/catalogs/process-models/aidn-standard.v1.json", import.meta.url))),
     bindings = new Map(standardWorkflowOperationBindings().map(row => [row.id, row]));
   let instance = createAgenticProcess({ instanceId: "synthetic-retained", model, policyPins: agenticPolicyPins(model), scopeId: "synthetic",
     parameters: { entry_point: entry, session: { session_id: "S001", session_branch: "S001-fixture", objective: "Fixture" }, cycle: { cycle_id: "C001", cycle_type: "feature", title: "fixture", objective: "Fixture" } } });
-  const sequence = ["workflow_entry_select", "cycle_retained_validation_admit", "cycle_work_phase_select", "cycle_task_select", "cycle_retained_task_work_observe", "cycle_validation_execute"];
+  const sequence = ["workflow_entry_select", "cycle_retained_validation_admit", "cycle_task_select", "cycle_retained_task_work_observe",
+    "cycle_validation_execute", "cycle_validation_evaluate", "cycle_task_advance",
+    ...(finished ? ["cycle_validation_evaluate", "cycle_verification_enter"] : []),
+    "cycle_work_phase_select", finished ? "cycle_audit_select" : "cycle_task_select"];
   const entryFacts = selectStandardEntry({ entry_point: entry, session: { session_id: "S001" } }, ownedResumeSourceContractFixture().source.output, continuation).facts;
   const records = new Map();
   for (const [index, binding] of sequence.entries()) {
@@ -93,14 +108,15 @@ await check("retained model route reaches validation without mode, planning or i
     }
     const cursor = inspectAgenticProcess(instance), occurrence = cursor.occurrences.find(row => row.occurrence_id === cursor.ready[0]), node = processFrameNode(instance.model, occurrence);
     assert.equal(node.kind, "operation"); assert.equal(node.binding_ref, binding);
-    if (binding === "cycle_validation_execute") break;
+    if (index === sequence.length - 1) break;
     const intent = { contract_version: "process-operation-intent.v1", operation_id: "synthetic-" + index, binding_ref: binding,
       binding_sha256: H(bindings.get(binding)), input_sha256: H({}), preconditions_sha256: digest, authorization_sha256: null,
       authority_id: "synthetic", scope_id: instance.scope_id, instance_id: instance.instance_id, instance_sha256: instance.instance_sha256,
       model_sha256: instance.model_sha256, occurrence_id: occurrence.occurrence_id, instance_revision: instance.revision };
     instance = advanceAgenticProcess(instance, { event_id: "intent-" + index, kind: "operation_intent", occurrence_id: occurrence.occurrence_id, intent });
-    const facts = index === 0 ? entryFacts : index === 2 ? { cycle_work_retained_validation: true, cycle_work_retained_verification: false, cycle_work_tasks_pending: false, cycle_work_product_ready: false } : {};
-    const output = { facts, observations: index === 2 ? { implementation_operation_id: 'synthetic-1' } : {} }, receipt = { contract_version: "process-operation-receipt.v1", receipt_id: "synthetic-result-" + index, operation_id: intent.operation_id,
+    const facts = index === 0 ? entryFacts : binding === "cycle_task_advance" ? { cycle_tasks_finished: finished }
+      : binding === "cycle_work_phase_select" ? { cycle_work_retained_validation: finished, cycle_work_retained_verification: false, cycle_work_tasks_pending: !finished, cycle_work_product_ready: false } : {};
+    const output = { facts, observations: binding === "cycle_work_phase_select" ? { implementation_operation_id: 'synthetic-1' } : {} }, receipt = { contract_version: "process-operation-receipt.v1", receipt_id: "synthetic-result-" + index, operation_id: intent.operation_id,
       intent_sha256: H(intent), authority_id: "synthetic", outcome: "completed", effect_status: "no_effect", output_sha256: H(output), facts, evidence_refs: [{ ref: "fixture:synthetic", sha256: H(output) }] };
     records.set(intent.operation_id, { operation_id: intent.operation_id, intent, phase: 'receipted', preview: { input: {} }, results: [{ output, receipt }] });
     instance = advanceAgenticProcess(instance, { event_id: "result-" + index, kind: "operation_result", occurrence_id: occurrence.occurrence_id, receipt });

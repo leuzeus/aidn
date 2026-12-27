@@ -507,13 +507,14 @@ const preparationNodes = nodes.splice(preparationNodeStart), preparationTarget =
 const preparationRef = pinTarget(preparationTarget);
 node("work_prepare", "call", { target: preparationRef }); inputs.push({ node_id: "work_prepare", fields: {} });
 op("phase_select", "cycle_execution_source_select", { record_operation_id: { source: "call_output", node_id: "work_prepare", path: ["record_operation_id"] } });
-xor("work_preparation_route", [["verified", "retained_verification_admit", "retained_verification_requested"], ["retained", "retained_admit", "retained_validation_requested"], ["ordinary", "ordinary_work_preparation", null]]);
+xor("work_preparation_route", [["verified", "retained_verification_admit", "retained_verification_requested"], ["retained", "retained_validation", "retained_validation_requested"], ["ordinary", "ordinary_work_preparation", null]]);
 seq("ordinary_work_preparation", ["work_prepare", "phase_select"]);
 op("retained_admit", "cycle_retained_validation_admit");
 op("retained_verification_admit", "cycle_retained_verification_admit");
 seq("retained_verification_ready", []);
 op("work_phase_select", "cycle_work_phase_select");
-xor("initial_task_route", [["verified", "retained_verification_ready", "cycle_work_retained_verification"], ["retained", "retained_validation", "cycle_work_retained_validation"], ["pending", "task_loop", "cycle_work_tasks_pending"], ["complete", "canonical_verification", "cycle_work_product_ready"]]);
+xor("initial_task_route", [["verified", "retained_verification_ready", "cycle_work_retained_verification"], ["retained", "retained_complete", "cycle_work_retained_validation"], ["pending", "task_loop", "cycle_work_tasks_pending"], ["complete", "canonical_verification", "cycle_work_product_ready"]]);
+seq("retained_complete", []);
 node("task_loop", "loop", { child: "task_iteration", until: "cycle_tasks_finished", max_iterations: 32 });
 seq("task_iteration", ["task_select", "implement", "work_evaluate", "validate", "task_validation", "task_advance", "task_route"]);
 const implementationSource = () => ({ implementation_operation_id: { source: "operation_output", node_id: "work_phase_select", path: ["observations", "implementation_operation_id"] } });
@@ -544,11 +545,13 @@ node("final_verification", "call", { target: verificationRef });
 inputs.push({ node_id: "final_verification", fields: {
   ...operation(null, "validation_operation_id", "validate"), ...operation(null, "progress_operation_id", "task_advance"),
 } });
-// One recovered single-task boundary. Retain historical Native authorship;
-// validation, progress and verification all receive new current receipts.
-seq("retained_validation", ["retained_task_select", "retained_work", "retained_validate", "retained_evaluate", "retained_advance", "retained_verify"]);
-op("retained_task_select", "cycle_task_select", implementationSource());
-op("retained_work", "cycle_retained_task_work_observe", { ...implementationSource(), ...operation(null, "task_operation_id", "retained_task_select") });
+// Only the first task can reuse authorship. Fresh progress determines whether
+// this call verifies the whole product or returns to the ordinary task loop.
+seq("retained_validation", ["retained_admit", "retained_task_select", "retained_work", "retained_validate", "retained_evaluate", "retained_advance", "retained_progress_route"]);
+xor("retained_progress_route", [["finished", "retained_verify", "cycle_tasks_finished"], ["pending", "retained_pending", null]]);
+seq("retained_pending", []);
+op("retained_task_select", "cycle_task_select", operation(null, "implementation_operation_id", "retained_admit"));
+op("retained_work", "cycle_retained_task_work_observe", { ...operation(null, "implementation_operation_id", "retained_admit"), ...operation(null, "task_operation_id", "retained_task_select") });
 op("retained_validate", "cycle_validation_execute", operation(null, "work_operation_id", "retained_work"));
 op("retained_evaluate", "cycle_validation_evaluate", operation(null, "validation_operation_id", "retained_validate"));
 op("retained_advance", "cycle_task_advance", operation(null, "evaluation_operation_id", "retained_evaluate"));
@@ -1084,23 +1087,22 @@ seq('session_pr_open_retained_ready', []);
 node('session_pr_open_prepare', 'call', { target: prOpenRef }); inputs.push({ node_id: 'session_pr_open_prepare', fields: {} });
 
 // Preserve the deterministic validation sequence as a call, within the existing
-// root-size bound. Its only external input is the selected implementation ID.
-const validationNames = new Set(['retained_validation', ...nodes.find(row => row.id === 'retained_validation').children]);
+// root-size bound. The local admission receipt supplies the implementation ID.
+const validationNames = new Set(['retained_validation', 'retained_pending', 'retained_verify', ...nodes.find(row => row.id === 'retained_validation').children]);
 const validationNodes = nodes.filter(row => validationNames.has(row.id));
 const validationInputs = inputs.filter(row => validationNames.has(row.node_id));
 for (const row of validationInputs) for (const field of Object.values(row.fields)) {
-  if (field.node_id === 'work_phase_select') parameterField(field, 'implementation_operation_id');
-  else if (field.node_id && !validationNames.has(field.node_id)) throw Error('STANDARD_RETAINED_VALIDATION_INPUT_CHANGED');
+  if (field.node_id && !validationNames.has(field.node_id)) throw Error('STANDARD_RETAINED_VALIDATION_INPUT_CHANGED');
 }
 for (let i = nodes.length - 1; i >= 0; i--) if (validationNames.has(nodes[i].id)) nodes.splice(i, 1);
 for (let i = inputs.length - 1; i >= 0; i--) if (validationNames.has(inputs[i].node_id)) inputs.splice(i, 1);
-const retainedValidationTarget = { contract_version: 'agentic-process-model.v2', model_id: 'aidn-standard-retained-validation', revision: 1,
+const retainedValidationTarget = { contract_version: 'agentic-process-model.v2', model_id: 'aidn-standard-retained-validation', revision: 2,
   participants: [{ id: 'project' }], roles: [], policies: [], entry: 'retained_validation', nodes: validationNodes, operation_pins: pinsFor(validationNodes),
-  call_interface: { parameters: { implementation_operation_id: 'string' }, returns: {} },
-  data_bindings: { contract_version: 'process-data-bindings.v4', parameter_keys: ['implementation_operation_id'], inputs: validationInputs } };
+  call_interface: { parameters: {}, returns: {} },
+  data_bindings: { contract_version: 'process-data-bindings.v4', parameter_keys: [], inputs: validationInputs } };
 const retainedValidationRef = pinTarget(retainedValidationTarget);
 node('retained_validation', 'call', { target: retainedValidationRef });
-inputs.push({ node_id: 'retained_validation', fields: { implementation_operation_id: { source: 'operation_output', node_id: 'work_phase_select', path: ['observations', 'implementation_operation_id'] } } });
+inputs.push({ node_id: 'retained_validation', fields: {} });
 
 // Routing facts belong to entry_select's root scope. Called models start with
 // empty local facts; only the already selected deterministic sequence may move

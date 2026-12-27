@@ -1459,9 +1459,12 @@ and workflow resumption; both latter claims remain false. The original UNKNOWN
 operation and instance are immutable. Preview supplies no write authority; only
 explicit execution of the exact current preview can append a recovery attempt.
 
-Retained single-task validation uses closed `standard-retained-validation-*`
+Retained first-task validation uses closed `standard-retained-validation-*`
 entry, pins, proof and admission contracts, `standard-retained-task-work-*`
-input/output and `standard-work-phase-selection-output.v1`.
+input/output and `standard-work-phase-selection-output.v2` (v1 in history).
+The full plan fixes the scope. Validation references match the first task in
+order for longer plans and all plan tests for a sole task. After the confirmed
+first advance, only a longer plan sets `cycle_work_tasks_pending`.
 `standard-workflow-entry-selection-output.v2` adds the explicit retained branch;
 v1 remains readable in authenticated history. Historical producer identities and
 current operation identities stay distinct. A retained work observation supplies
