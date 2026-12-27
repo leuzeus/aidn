@@ -1068,7 +1068,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       fail("STANDARD_RETAINED_WORK_CHANGED");
     const subject = taskPhase(instance, work.output.observations.implementation_operation_id, {}, history);
     const selected = acceptedOperation(instance, work.output.observations.task_operation_id, "cycle_task_select", {}, history);
-    if (subject.proposal.tasks.length !== 1 || selected.output.observations.ordinal !== 1
+    if (selected.output.observations.ordinal !== 1
       || selected.output.observations.completed_task_ids.length || subject.canonicalResume?.completed_task_ids.length
       || subject.resumeSource?.work_intent === "integration_only"
       || instance.events.some(row => row.kind === "operation_intent" && row.intent.binding_ref === "cycle_task_advance"))
@@ -1087,7 +1087,7 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       output: work.output, product_snapshot: files, product_sha256: shadowHash(files),
       original_native_producer: fresh.observations.producer, proposal: subject.proposal,
       context: observed.context, context_sha256: observed.context_sha256,
-      validation_test_refs: subject.proposal.tests.map(row => row.id),
+      validation_test_refs: subject.proposal.tasks.length === 1 ? subject.proposal.tests.map(row => row.id) : fresh.observations.task.test_refs,
       contributors: history.native.resources.map(row => row.executor).filter(row => row.contributions.some(c => c.scope_id === instance.scope_id))
         .map(({ agent_id, lineage_id }) => ({ agent_id, lineage_id })),
       written: false, native_started: false,
@@ -1222,9 +1222,19 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     if (candidates.length !== 1) fail("STANDARD_WORK_PHASE_SELECTION_REQUIRED");
     const id = candidates[0].intent.operation_id, source = verified ? acceptedRetainedVerification(instance, id)
       : retained ? acceptedRetainedPhase(instance, id) : acceptedOperation(instance, id, binding);
+    const pendingAfterRecovery = retained && source.output.observations.proof.proposal.tasks.length > 1;
+    if (retained) {
+      const advances = taskAdvances(instance, id), first = advances[0]?.output, tasks = source.output.observations.proof.proposal.tasks;
+      if (advances.length !== 1 || first.effect_status !== "confirmed" || first.facts.cycle_task_advanced !== true
+        || first.facts.cycle_tasks_finished !== !pendingAfterRecovery || first.observations.ordinal !== 1
+        || first.observations.task_id !== tasks[0].id || first.observations.next_task_id !== (tasks[1]?.id ?? null)
+        || first.observations.previous_progress_operation_id !== null
+        || operationStore.read(first.observations.work_operation_id).record?.intent.binding_ref !== retainedTaskWork)
+        fail("STANDARD_TASK_PROGRESS_CHAIN_CHANGED");
+    }
     return assertRetainedValidationOutput({ contract_version: "standard-work-phase-selection-output.v2", operation_ref: workPhaseSelect,
-      outcome: "completed", effect_status: "no_effect", facts: { cycle_work_retained_validation: retained, cycle_work_retained_verification: verified,
-        cycle_work_tasks_pending: !retained && !verified && source.output.facts.cycle_work_tasks_pending,
+      outcome: "completed", effect_status: "no_effect", facts: { cycle_work_retained_validation: retained && !pendingAfterRecovery, cycle_work_retained_verification: verified,
+        cycle_work_tasks_pending: pendingAfterRecovery || (!retained && !verified && source.output.facts.cycle_work_tasks_pending),
         cycle_work_product_ready: !retained && !verified && source.output.facts.cycle_work_product_ready },
       observations: { implementation_operation_id: retained || verified ? id : source.output.observations.implementation_operation_id,
         source_operation_id: id, source_sha256: shadowHash(source.record) }, evidence_refs: source.output.evidence_refs });
@@ -1357,9 +1367,16 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     const observedTasks = new Set();
     for (const event of instance.events.filter(row => row.kind === "operation_intent" && row.intent.binding_ref === retainedTaskWork)) {
       if (!instance.events.some(row => row.kind === "operation_result" && row.receipt.operation_id === event.intent.operation_id && row.receipt.outcome === "completed")) continue;
-      const work = acceptedWorkSnapshot(instance, event.intent.operation_id, { auth, history });
-      if (work.output.observations.implementation_operation_id !== phaseId) continue;
-      if (work.output.observations.scope_sha256 !== scopeSha256 || proposal.tasks.length !== 1
+      const retained = acceptedOperation(instance, event.intent.operation_id, retainedTaskWork, auth, history);
+      if (retained.output.observations.implementation_operation_id !== phaseId) continue;
+      // Later tasks can legitimately change the live product. Only a confirmed
+      // first advance permits reading the retained snapshot as historical work.
+      const first = proposal.tasks.length > 1 && taskAdvances(instance, phaseId, auth, history)[0];
+      if (first && (first.output.effect_status !== "confirmed" || first.output.observations.work_operation_id !== event.intent.operation_id
+        || first.output.observations.task_id !== proposal.tasks[0].id)) fail("STANDARD_VERIFICATION_TASK_SOURCE_CHANGED");
+      const work = acceptedWorkSnapshot(instance, event.intent.operation_id, { auth, history,
+        productSha256: first ? retained.output.observations.after_product_sha256 : undefined });
+      if (work.output.observations.scope_sha256 !== scopeSha256
         || shadowHash(work.output.observations.task) !== shadowHash(proposal.tasks[0])) fail("STANDARD_VERIFICATION_TASK_SOURCE_CHANGED");
       observedTasks.add(proposal.tasks[0].id);
     }

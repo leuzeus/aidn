@@ -8733,7 +8733,9 @@ decisions, changing the original UNKNOWN or making Windows setup available.
 For the bounded continuation after launch recovery, run
 `node tools/perf/verify-standard-retained-validation-fixtures.mjs`. It checks the
 closed proof/entry contracts, changed task/product/session/scope refusals, fixed
-provider routing, the published reducer path to validation with no Native work,
+provider routing, ordered first-task validation references, refusal of later
+task substitution, published reducer paths through fresh validation and advance
+to ordinary task selection or final verification without replay of implementation,
 and historical contributor exclusion before a fresh review session opens. These
 controlled checks are part of agent-run-lifecycle. They do not qualify real
 Native actors or historical recovery evidence. Recheck the retained installed

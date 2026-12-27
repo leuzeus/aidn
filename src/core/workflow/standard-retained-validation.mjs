@@ -27,11 +27,12 @@ export function assertRetainedValidationProof(value) {
   const { output, context, proposal } = value;
   if (H(output) !== value.work_output_sha256 || H(value.product_snapshot) !== value.product_sha256
     || context.cycle_state !== "IMPLEMENTING" || context.mode !== "COMMITTING" || context.product_sha256 !== value.product_sha256
-    || proposal.tasks.length !== 1 || proposal.session_id !== context.session_id || proposal.cycle_id !== context.cycle_id
+    || proposal.session_id !== context.session_id || proposal.cycle_id !== context.cycle_id
     || output.outcome !== "completed" || output.effect_status !== "no_effect"
     || H(output.observations.task) !== H(proposal.tasks[0]) || output.facts.cycle_work_observed !== true
     || output.observations.after_product_sha256 !== value.product_sha256 || output.observations.producer.instance_id !== value.original_instance_id
-    || H(value.validation_test_refs) !== H(proposal.tests.map(row => row.id)) || value.contributors.length === 0
+    || H(value.validation_test_refs) !== H(proposal.tasks.length === 1 ? proposal.tests.map(row => row.id) : proposal.tasks[0].test_refs)
+    || value.contributors.length === 0
     || output.observations.scope_sha256 !== H(proposal.tasks.map(({ task, intent, paths }) => ({ task, intent, paths }))))
     fail("STANDARD_RETAINED_VALIDATION_PROOF_INVALID");
   return value;

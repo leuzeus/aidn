@@ -904,14 +904,20 @@ test("the ordinary loader authenticates the two final-verification operations fo
   assert.deepEqual(validateJsonSchemaDefinition(catalogSchemaV8, "#", { contractKind: "workflow-definition" }), []);
   const input = fresh(), loaded = assets;
   assert.equal(loaded.model.nodes.length, 288);
-  assert.equal(loaded.catalog.bindings.filter(row => !row.model_ref).length, 124);
-  assert.equal(loaded.catalog.bindings.filter(row => row.model_ref).length, 137);
+  assert.equal(loaded.catalog.bindings.filter(row => !row.model_ref).length, 123);
+  assert.equal(loaded.catalog.bindings.filter(row => row.model_ref).length, 138);
   assert.ok(read('package/catalogs/process-models/aidn-standard.v1.json').length <= 262144);
   const target = loaded.model.call_targets.find(row => row.model_id === 'aidn-standard-final-verification'), { model: child, ...identity } = target;
   assert.equal(loaded.model.call_targets.length, 29);
   assert.equal(child.model_id, "aidn-standard-final-verification");
   assert.deepEqual(identity, processModelIdentity(child));
   const retainedValidation = loaded.model.call_targets.find(row => row.model_id === 'aidn-standard-retained-validation').model;
+  assert.deepEqual(retainedValidation.call_interface.parameters, {});
+  assert.equal(retainedValidation.nodes.find(node => node.id === "retained_admit").binding_ref, "cycle_retained_validation_admit");
+  assert.deepEqual(retainedValidation.nodes.find(node => node.id === "retained_progress_route").branches, [
+    { flow_id: "finished", node_id: "retained_verify", condition: "cycle_tasks_finished" },
+    { flow_id: "pending", node_id: "retained_pending", condition: null },
+  ]);
   const sites = [...loaded.model.nodes, ...retainedValidation.nodes].filter(node => node.target?.model_id === child.model_id);
   assert.deepEqual(sites.map(node => node.id), ["final_verification", "correction_final_verification", 'retained_verify']);
   for (const site of sites) assert.deepEqual(site.target, identity);

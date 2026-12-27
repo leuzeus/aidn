@@ -5720,8 +5720,8 @@ qualified evidence directory and runs current validation.
 recovery operation and the pinned original resolved configuration. It starts a
 new technical instance for the same owned COMMITTING session/cycle. The original
 instance, UNKNOWN receipt and recovery record remain immutable. This bounded
-transition supports one implemented task with no accepted task advance, an
-IMPLEMENTING cycle and an unchanged product/plan/branch. Multi-task progress,
+transition supports the first implemented task with no task advance intent, an
+IMPLEMENTING cycle and an unchanged product/plan/branch. Later task recovery,
 integration-only intent, foreign ownership, missing recovery, active owners and
 changed criteria, provider/model or controller refuse before validation.
 
@@ -5738,8 +5738,15 @@ closed contracts distinguish the original Native producer from a current activit
 they grant no implementation or validation success. Current validation, task
 advance and verification receive current operation receipts. After a legitimate
 progress transition, its existing causal chain governs the new context; the
-unchanged historical records and product remain pinned. No facts or Native events
+historical records and first product snapshot remain pinned. No facts or Native events
 are imported into the new instance.
+
+For a longer plan, validate the first task's ordered test references. A confirmed
+first advance bound to the retained work, its evaluation and its current validation
+returns control to ordinary task selection at ordinal two. Only that first receipt
+allows later work to change the live product while retaining the first snapshot
+as historical evidence. The final task still requires the full test set before
+verification. A one-task plan validates the full set and verifies immediately.
 
 The execution host receives prior contributor identities through a private reader
 before opening a Native session. They supplement the current review exclusion
@@ -6019,9 +6026,10 @@ Git checkpoint, final hook and delivery checkpoint keep their grants and fences.
 A separate completion selector precedes branch integration. Delivery, integration,
 provider review and full STANDARD completion still require their own evidence.
 
-The deterministic retained-validation sequence becomes a pinned call with its
-single existing implementation ID input. Its leaves and ordering are unchanged;
-the root remains within 288 nodes and all Native activities remain at the root.
+Revision 2 of the pinned retained-validation call obtains its implementation ID
+from local admission. The advance fact selects final verification or return to
+the root. Root phase selection checks the confirmed chain before proceeding.
+The root remains within 288 nodes and all Native activities remain at the root.
 
 ## Historical session-hook checkpoint-only recovery
 
