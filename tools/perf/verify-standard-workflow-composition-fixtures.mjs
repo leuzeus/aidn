@@ -30,6 +30,8 @@ import { PR_TRIAGE_CONTRACT } from "../../src/core/workflow/standard-pr-triage.m
 import { CYCLE_WORK_CONTRACT } from "../../src/core/workflow/standard-cycle-work.mjs";
 import { verifyStandardRecoveryCallFixture } from "./standard-composed-recovery-call-fixture-lib.mjs";
 import { verifyStandardCheckpointEntryRouting } from "./standard-checkpoint-entry-routing-fixture-lib.mjs";
+import { retainedReopenSubject } from "../../src/application/runtime/standard-retained-reopen-acceptance.mjs";
+import executionSchema from "../../src/core/contracts/workflow-definition/standard-workflow-execution.v1.schema.json" with { type: "json" };
 
 const root = new URL("../../", import.meta.url), read = name => fs.readFileSync(new URL(name, root));
 const assets = loadStandardWorkflowAssets();
@@ -38,6 +40,36 @@ const fresh = () => ({ catalog: structuredClone(assets.catalog), model: structur
   skills: Object.fromEntries([...new Set(assets.catalog.bindings.map(row => row.skill_source.path))].map(name => [name, read(name)])) });
 let checks = 0;
 const test = (name, run) => { run(); checks++; console.log("PASS " + name); };
+test("retained reopening selects exactly the second receipt and rejects a different effect, operation or order", () => {
+  const operation_id = "op_" + "a".repeat(40);
+  const intent = { operation_id, binding_ref: "session_pr_correction_reopen" };
+  const result = (outcome, effect_status, facts) => {
+    const output = { outcome, effect_status, facts };
+    return { output, receipt: { operation_id, intent_sha256: shadowHash(intent), output_sha256: shadowHash(output), outcome, effect_status } };
+  };
+  const first = result("reconciliation_required", "unknown", {});
+  const last = result("completed", "confirmed", { session_pr_correction_context_open: true, session_pr_correction_cycle_required: true });
+  const record = { operation_id, intent, phase: "receipted", results: [first, last] };
+  const ref = { operation_id, receipt_sha256: shadowHash(last.receipt), instance_sha256: "b".repeat(64),
+    original_execution: { path: "original.json", sha256: "c".repeat(64) } };
+  const errors = value => validateJsonSchema(value, { $schema: executionSchema.$schema,
+    $id: executionSchema.$id + "/retained_reopen_acceptance", ...executionSchema.properties.retained_reopen_acceptance },
+    "$", { contractKind: "workflow-definition" });
+  assert.deepEqual(errors(ref), []);
+  for (const changed of [{ ...ref, authority: {} }, { ...ref, receipt_sha256: "short" },
+    { ...ref, original_execution: { path: "other" } }]) assert(errors(changed).length);
+  assert.deepEqual(retainedReopenSubject(ref, record), { operation_id, journal_sha256: shadowHash(record), receipt_sha256: ref.receipt_sha256 });
+  for (const change of [row => row.results.reverse(), row => row.results.pop(), row => row.results.push(last),
+    row => { row.intent.binding_ref = "session_pr_correction_checkpoint"; }, row => { row.results[0].receipt.effect_status = "confirmed"; },
+    row => { row.results[1].output.facts.session_pr_correction_cycle_required = false; },
+    row => { row.results[1].receipt.intent_sha256 = "f".repeat(64); }]) {
+    const copy = structuredClone(record);
+    change(copy);
+    assert.throws(() => retainedReopenSubject(ref, copy), { code: "STANDARD_RETAINED_REOPEN_CHANGED" });
+  }
+  assert.throws(() => retainedReopenSubject({ ...ref, receipt_sha256: shadowHash(first.receipt) }, record),
+    { code: "STANDARD_RETAINED_REOPEN_CHANGED" });
+});
 const reject = (name, change, code) => test(name, () => {
   const input = fresh(); change(input); assert.throws(() => verifyStandardWorkflowComponentAssets(input), { code });
 });

@@ -16,6 +16,7 @@ import { runStandardWorkflowAction } from "../../src/application/runtime/standar
 import { createStandardHostAuthority } from "../../src/adapters/runtime/standard-host-authority.mjs";
 import { createOperationJournalSigner, operationJournalId, operationOutputRef } from "../../src/core/workflow/process-operation-journal.mjs";
 import { createProcessOperationJournalStore } from "../../src/adapters/runtime/process-operation-journal-store.mjs";
+import { createWorkflowRecordStore } from "../../src/adapters/runtime/workflow-record-store.mjs";
 import { createAgenticProcessStore } from "../../src/adapters/runtime/agentic-process-store.mjs";
 import { createAgenticProcessService } from "../../src/application/runtime/agentic-process-service.mjs";
 import { observeLocalProcessOwner } from "../../src/adapters/runtime/local-process-identity.mjs";
@@ -48,12 +49,25 @@ function open(config, boundary = null, entryDispositionSource = null) {
   const readOperation = id => { const row = journal.read(id); signer.verify(row.record); signer.verify(row.record.preview); return row; };
   const persist = (row, expected) => {
     const signed = signer.seal(row), result = journal.compareAndSwap(signed, expected);
-    assert.notEqual(result.projection, "pending");
+    assert.equal(result.projection, "pending");
+    assert.equal(journal.materialize(row.operation_id, { write: true }).projection, "materialized");
     return signed;
   };
   const readAuthority = () => ({ scope_id: "fixture:" + sha(artifacts.root), model_sha256: sha(model), policy_pins: {} });
   const readContext = () => ({ head: git(root, "rev-parse", "HEAD"), documents: names.map(name => artifacts.read(name).sha256) });
-  const inventory = createStandardReconciliationInventory({ targetRoot: root, signer, readInstance, readAuthority, readContext });
+  const observer = createStandardReconciliationInventory({ targetRoot: root, signer, readInstance, readAuthority, readContext });
+  const inventory = { observeSubject(id) {
+    const sample = observer.observeSubject(id);
+    // Two complete observations exceed the control record budget. Keep the real
+    // changing resources and add stable fixture evidence to each fresh sample.
+    const resources = Array.from({ length: 750 }, (_, index) => ({
+      ref: "fixture:" + index, kind: "local_evidence", sha256: sha(index),
+      disposition: "unresolved", details: { evidence: (config.changed ? "y" : "x").repeat(440) },
+    }));
+    const value = signer.seal({ ...sample.inventory, resources: [...sample.inventory.resources, ...resources] });
+    assert(Buffer.byteLength(JSON.stringify(value)) > 450000);
+    return { ...sample, inventory: value };
+  } };
   let requests = 0;
   const faults = { provider: false, grant: null, revokeAfterRecord: false };
   const authority = {
@@ -148,7 +162,7 @@ export async function verifyReopenDisposition() {
   const roots = [], evidence = fs.mkdtempSync(path.join(temp, "aidn-reopen-disposition-evidence-"));
   let succeeded = false;
   try {
-    const f = await createPrCorrectionReopenFixture("files", roots);
+    const f = await createPrCorrectionReopenFixture("dual", roots);
     const scaffold = fs.readFileSync(new URL("../../scaffold/root/.gitignore.append", import.meta.url), "utf8");
     const ignore = scaffold.split(/\r?\n/).filter(row => /^(?:\/)?docs\/audit\/workflows\/(?:process-instances|operation-records|dispatch-records|operation-control-intents|operation-dispositions|resource-fences)\//.test(row));
     assert.equal(ignore.length, 6);
@@ -203,6 +217,9 @@ export async function verifyReopenDisposition() {
       return stopped;
     };
     const transferred = await stopAt(h, "disposition_fence_acquired");
+    const history = () => h.signer.verify(JSON.parse(f.artifacts.read("workflows/operation-control-intents/" + id + ".json").content));
+    const first = history().attempts[0];
+    assert.equal(first.inventory.contract_version, "process-reconciliation-inventory.v1");
     assert.deepEqual(fs.readFileSync(lock), originalLock);
     assert.equal(sha(h.readOperation(id).record), sha(original));
     const revoked = open(config);
@@ -257,6 +274,12 @@ export async function verifyReopenDisposition() {
     assert.equal(record.results[1].receipt.effect_status, "confirmed");
     assert.equal((await apply(cold, recovered)).written, false);
     assert.equal(cold.artifacts.ownerPending(), false);
+    const preAcceptance = history(), fence = cold.artifacts.resourceFence().read();
+    const unreachable = () => assert.fail("invalid inventory reached the acceptance callback");
+    await assert.rejects(open({ ...config, changed: true }).disposition.withReceiptAcceptance(id, unreachable),
+      { code: "PROCESS_CONTROL_INTENT_STORAGE_BOUND" });
+    assert.deepEqual(history(), preAcceptance);
+    assert.deepEqual(cold.artifacts.resourceFence().read(), fence);
     cold.faults.grant = "operation_disposition_accept";
     await assert.rejects(cold.disposition.withReceiptAcceptance(id, () => cold.accept(applied.receipt)), { code: "PROCESS_DISPOSITION_AUTHORIZATION_REQUIRED" });
     assert.equal(cold.readInstance(instanceId).instance_sha256, instance.instance_sha256);
@@ -273,7 +296,47 @@ export async function verifyReopenDisposition() {
     assert.equal(cold.artifacts.ownerPending(), false);
     assert.deepEqual(business(), postimages);
     assert.deepEqual(fs.readFileSync(dispatchFile), dispatchBytes);
-    console.log(JSON.stringify({ status: "PASS", scope: "STANDARD exact entry, canonical FILES disposition and reducer with fixture provider",
+    const retained = history();
+    assert.deepEqual(retained.attempts[0], first);
+    assert.equal(retained.attempts.at(-1).action, "acceptance");
+    assert(Buffer.byteLength(JSON.stringify(body(retained))) <= 900000);
+    for (const attempt of retained.attempts.slice(1)) {
+      const delta = attempt.inventory;
+      assert.equal(delta.contract_version, "process-control-inventory-delta.v1");
+      assert.equal(delta.base_sha256, sha(first.inventory));
+      const full = structuredClone(delta.value);
+      for (const name of ["resources", "operations"])
+        full[name] = full[name].map(item => Number.isInteger(item) ? first.inventory[name][item] : item);
+      h.signer.verify(full);
+      assert.equal(full.instance_sha256, attempt.instance_sha256);
+      assert.equal(full.resources.filter(row => row.ref.startsWith("fixture:")).length, 750);
+      assert(delta.value.resources.some(item => typeof item === "object"));
+    }
+    // Corrupt only this disposable fixture after the positive case. Authenticate
+    // the outer record to exercise reconstruction and the independent nested MAC.
+    const controls = createWorkflowRecordStore({ targetRoot: f.root, stateMode: "dual", descriptor: {
+      pathForId: key => "workflows/operation-control-intents/" + key + ".json", idOf: row => row.operation_id,
+      hashOf: sha, validate: row => h.signer.verify(row), kind: "process_operation_journal",
+    } });
+    const after = cold.artifacts.resourceFence().read();
+    for (const [corrupt, code] of [
+      [delta => { delta.base_sha256 = H; }, "PROCESS_CONTROL_INTENT_INVALID"],
+      [delta => { delta.value.resources[0] = first.inventory.resources.length; }, "PROCESS_CONTROL_INTENT_INVALID"],
+      [delta => { delta.value.resources.splice(0, 2, 0, 0); }, "PROCESS_CONTROL_INTENT_INVALID"],
+      [delta => { delta.value.resources.reverse(); }, "PROCESS_JOURNAL_NOT_AUTHENTICATED"],
+    ]) {
+      const damaged = structuredClone(retained);
+      corrupt(damaged.attempts.at(-1).inventory);
+      controls.compareAndSwap(h.signer.seal(damaged), controls.read(id).content_sha256);
+      controls.materialize(id, { write: true });
+      await assert.rejects(open(config).disposition.withReceiptAcceptance(id, unreachable), { code });
+      assert.deepEqual(cold.artifacts.resourceFence().read(), after);
+    }
+    assert.deepEqual(cold.readOperation(id).record.results, record.results);
+    assert.deepEqual(business(), postimages);
+    console.log(JSON.stringify({ status: "PASS", scope: "STANDARD exact entry, canonical DUAL disposition and reducer with fixture provider",
+      attempts: retained.attempts.length, control_bytes: Buffer.byteLength(JSON.stringify(body(retained))),
+      first_inventory_bytes: Buffer.byteLength(JSON.stringify(first.inventory)),
       separate_protected_operator_actions: true,
       boundaries: [transferred.phase, retired.phase], original_receipt: sha(original.results[0].receipt), confirmed_receipt: sha(applied.receipt),
       next_node: "checkpoint", evidence, full_standard: "NOT_RUN", ordinary_provider: "FIXTURE" }));

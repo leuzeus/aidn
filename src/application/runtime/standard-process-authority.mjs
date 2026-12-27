@@ -111,7 +111,7 @@ function assertHistoricalPreviewInput(preview, model) {
 }
 // New mixed instances have one authority. Legacy operation/native scopes remain
 // unchanged; no caller-authored module, key, scope or history is accepted.
-export function createStandardProcessAuthority({ configuration: suppliedConfiguration, model: supplied, modelSource = null, readSigningKey, humanSource = null, readProductSha256, readNativePreview, readProductSnapshot, environment = process.env, nativeReservation = null }) {
+export function createStandardProcessAuthority({ configuration: suppliedConfiguration, model: supplied, modelSource = null, readSigningKey, humanSource = null, readProductSha256, readNativePreview, readProductSnapshot, environment = process.env, nativeReservation = null, reopenHistory = null }) {
   if (checkShadowJson(suppliedConfiguration)) fail("STANDARD_PROCESS_CONFIGURATION_INVALID");
   const configuration = freezeShadow(structuredClone(suppliedConfiguration));
   const model = freezeShadow(structuredClone(supplied)); assertAgenticProcessModel(model);
@@ -127,8 +127,9 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
     model_sha256: shadowHash(model), model_source_sha256: source === null ? null : shadowHash(source) });
   const options = { targetRoot: configuration.target_root, stateMode: initial.stateMode, env: environment };
   const operations = createStandardWorkflowOperations({ targetRoot: configuration.target_root }), artifacts = createStandardWorkflowArtifacts({ targetRoot: configuration.target_root });
-  const bindings = new Map(standardWorkflowOperationBindings().map(row => [row.id, row]));
+  const bindings = new Map((reopenHistory?.bindings ?? standardWorkflowOperationBindings()).map(row => [row.id, row]));
   function assertCurrentBindings() {
+    reopenHistory?.assertCurrent();
     for (const component of processModels(model)) for (const node of component.nodes.filter(row => row.kind === "operation")) if (!bindings.has(node.binding_ref)
       || component.operation_pins[node.binding_ref] !== shadowHash(bindings.get(node.binding_ref))) fail("STANDARD_PROCESS_BINDING_CHANGED");
   }
@@ -2000,6 +2001,9 @@ export function createStandardProcessAuthority({ configuration: suppliedConfigur
       const record = operationStore.read(id).record; signer.verify(record); return record; } }).input,
     readNativeActivity: readPreworkNativeActivity,
   });
+  if (reopenHistory) return Object.freeze({ profile: "standard-mixed.v1", reopenHistory,
+    read, readExecutionAuthority, snapshot, observeBoundary, authenticate, authenticateOperationHost,
+    inspectDiagnostic, observeProduct: readProductSha256, readPrTriageActivity });
   return Object.freeze({ profile: "standard-mixed.v1", rollbackProductScope, describeExecutionHost, describeJournalHost, observeProduct: () => { const value = readProductSha256?.(); if (!/^[a-f0-9]{64}$/.test(value ?? "")) fail("STANDARD_PROMOTION_PRODUCT_AUTHORITY_REQUIRED"); return value; }, read, readExecutionAuthority, snapshot, observeBoundary, authenticate, authenticateOperationHost, inspectDiagnostic, observeNativeDiagnostic, withNativeOwner, prepareActivityOutput, preflightModeWork, evaluateModeWork, observeModeWork, prepareModeWorkContinuation, assertModeWorkContinuationFresh, readPrTriageActivity, evaluateDriftReport, readDriftEvaluation, admitReadyDriftDiagnosis,
     inspectRefusedClosureAudit,
     readRetainedValidationSessionStart, verifyNativeHumanSource, admitNativeActivity, retainedMergeConsentEntry, readRetainedMergeConsent, readRetainedSessionCycleHistory, retainedPostMergeEntry, readRetainedPostMerge, postMergeReviewPort, retainedMergeCaptureEntry, readRetainedMergeCapture, retainedExternalMergeEntry, readRetainedExternalMerge, retainedSessionPrOpenEntry, readRetainedSessionPrOpen, retainedSessionIntegrationEntry, readRetainedSessionIntegration, retainedSessionDeliveryEntry, readRetainedSessionDelivery, retainedSessionCheckpointEntry, readRetainedSessionCheckpoint, retainedSessionClosureEntry, readRetainedSessionClosure, retainedAuditEntry, retainedClosureEntry, retainedCompletionEntry, readRetainedCompletion, retainedPromotionEntry, readRetainedPromotion, readRetainedObjectiveAlignment, readRecordedDriftEvaluation, readRetainedClosureDecision, readRecordedClosureDecision, readRecordedCycleAudit, readRecordedCycleValidation, inspectRetainedCycleAudit, retainedVerificationEntry, admitRetainedVerification, retainedValidationEntry, admitRetainedValidation, selectWorkPhase, observeRetainedTaskWork, retainedContributors,

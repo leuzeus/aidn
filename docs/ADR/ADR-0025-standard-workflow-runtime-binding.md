@@ -1,5 +1,28 @@
 # ADR-0025 — Typed host operations in the common process IR
 
+## Acceptance of a confirmed reopening across implementations
+
+A change to evidence storage changes the published operation pins. At a
+waiting `session_pr_correction_reopen` the old process may already have an
+accepted UNKNOWN followed by one confirmed journal receipt for the same
+intent. The host can accept that second receipt through a dedicated, explicit
+`retained_reopen_acceptance` request. It must preserve the original process
+identity, model, scope, event history and business postimages.
+
+Read the original resolved execution and model as data. Authenticate both
+against the signed operation preview and retained catalog. Require the same
+execution inputs, skill contents and operation descriptors except for the
+historical implementation digest. Validate all component pins, signed history,
+closed Native checkpoints, product and current implementation. Use historical
+bindings only to authenticate the old events. No old code is loaded.
+
+The restricted host exposes only inspection and acceptance of that operation.
+Require a fresh exact action under the current implementation, current
+disposition authorization, the original retired owner, new inventory, lease,
+provider and postimage checks, then the ordinary reducer and instance CAS.
+No permission transfers to dispatch, a new cycle, a reply, merge or Native
+allocation. A repeated request at the advanced revision fails closed.
+
 ## Accepted merge consent across a versioned continuation
 
 A new technical instance may continue an ordinary session immediately after
@@ -323,6 +346,22 @@ qualify both pre-acquisition reservations and a later proposal while the first
 owner holds its lease. Signed history corruption must refuse before remaining
 business writes. Earlier failed races remain separate evidence; these component
 fixtures do not establish full A6, genuine Native or full STANDARD acceptance.
+
+## Bounded control history for repeated inventories
+
+Each disposition and acceptance must capture a fresh inventory. Repeating the
+entire observation in the same signed record can exhaust the 900000-byte budget
+before the first acceptance. Keep attempt zero in full. A later attempt may
+encode identical resource and operation rows by their positions in that first
+signed inventory when this saves space. Preserve the current order, new rows,
+changed rows, metadata and authentication. Never rewrite a prior attempt.
+
+Verify the outer record before resolving references. Reconstruct each fresh
+inventory and verify its own signature, contract and scope. No reference
+crosses an operation, follows another reference or supplies fresh authority.
+If the complete evidence cannot fit, refuse before acquisition as before.
+The 32-attempt cap, lease checks, consent, exact receipt checks, business
+writes and historical implementation pins remain unchanged.
 
 ## Accepted disposition control retirement candidate, 2026-11-15
 

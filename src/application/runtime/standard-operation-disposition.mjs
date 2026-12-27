@@ -70,6 +70,37 @@ const assertRecord = value => {
     fail("PROCESS_DISPOSITION_RECORD_INVALID");
   return value;
 };
+// Storage only. Each signed observation is still taken and verified in full.
+// References never chain: attempt zero is immutable and always self-contained.
+const inventoryDelta = "process-control-inventory-delta.v1";
+const inventoryLists = ["resources", "operations"];
+function packInventory(base, current) {
+  if (!base) return current;
+  const value = { ...current };
+  for (const field of inventoryLists) {
+    const positions = new Map(base[field].map((row, i) => [shadowHash(row), i]));
+    value[field] = current[field].map(row => positions.get(shadowHash(row)) ?? row);
+  }
+  const packed = { contract_version: inventoryDelta, base_sha256: shadowHash(base), value };
+  return Buffer.byteLength(JSON.stringify(packed)) < Buffer.byteLength(JSON.stringify(current)) ? packed : current;
+}
+function unpackInventory(base, stored) {
+  if (stored.contract_version !== inventoryDelta) return stored;
+  if (!base || Object.keys(stored).length !== 3 || stored.base_sha256 !== shadowHash(base)
+    || stored.value?.contract_version !== "process-reconciliation-inventory.v1") fail("PROCESS_CONTROL_INTENT_INVALID");
+  const value = { ...stored.value };
+  for (const field of inventoryLists) {
+    if (!Array.isArray(value[field]) || value[field].length > 10000) fail("PROCESS_CONTROL_INTENT_INVALID");
+    const used = new Set();
+    value[field] = value[field].map(row => {
+      if (typeof row !== "number") return row;
+      if (!Number.isSafeInteger(row) || row < 0 || row >= base[field].length || used.has(row)) fail("PROCESS_CONTROL_INTENT_INVALID");
+      used.add(row);
+      return base[field][row];
+    });
+  }
+  return value;
+}
 const dispositionPath = id => {
   if (!/^op_[a-f0-9]{40}$/.test(id)) fail("PROCESS_DISPOSITION_ID_INVALID");
   return `workflows/operation-dispositions/${id}.json`;
@@ -161,7 +192,9 @@ export function createStandardOperationDisposition({ targetRoot, stateMode, sign
     const before = controls.read(id);
     if (!before.record) return before;
     signer.verify(before.record);
-    for (const attempt of before.record.attempts) {
+    const attempts = before.record.attempts;
+    for (const [index, stored] of attempts.entries()) {
+      const attempt = { ...stored, inventory: unpackInventory(index ? attempts[0].inventory : null, stored.inventory) };
       signer.verify(attempt.plan); signer.verify(attempt.inventory);
       assertProcessReconciliationInventory(attempt.inventory);
       if (!validPlan(attempt.plan) || attempt.plan.operation_id !== id
@@ -194,8 +227,15 @@ export function createStandardOperationDisposition({ targetRoot, stateMode, sign
   }
   function reserveControl(before, attempt) {
     if ((before.record?.attempts.length ?? 0) >= 32) fail("PROCESS_DISPOSITION_ADMISSION_LIMIT");
+    const previous = before.record?.attempts ?? [];
+    const base = previous[0]?.inventory;
+    const stored = packInventory(base, attempt.inventory);
+    const restored = unpackInventory(base, stored);
+    signer.verify(restored);
+    assertProcessReconciliationInventory(restored);
+    if (shadowHash(restored) !== shadowHash(attempt.inventory)) fail("PROCESS_CONTROL_INTENT_SUBJECT_CHANGED");
     const row = { contract_version: "process-operation-control-intent.v1", operation_id: attempt.plan.operation_id,
-      revision: (before.record?.revision ?? 0) + 1, attempts: [...(before.record?.attempts ?? []), attempt] };
+      revision: (before.record?.revision ?? 0) + 1, attempts: [...previous, { ...attempt, inventory: stored }] };
     // Refuse before acquiring a resource if retained proof exceeds the existing
     // bounded record reader. Never discard an earlier attempt to make room.
     if (Buffer.byteLength(JSON.stringify(row)) > 900000) fail("PROCESS_CONTROL_INTENT_STORAGE_BOUND");

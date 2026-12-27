@@ -1,5 +1,15 @@
 # CLI Surface Inventory
 
+For an interrupted reopening that already has a confirmed second receipt
+after an implementation change, `runtime workflow-run --configuration`
+supports the optional `retained_reopen_acceptance` object. Supply
+`original_execution` (path and sha256 of the original resolved execution),
+`instance_sha256`, `operation_id` and `receipt_sha256`. Keep the other
+request fields unchanged. Preview first and use only that new action with
+`--action-file`, `--execute` and `--expect-plan`. Do not supply Native
+authorization, decision sources, controls, replay or simulation. The action
+accepts the existing confirmed receipt and does not run the reopening again.
+
 The existing `runtime workflow-run` retained entry accepts
 `retained_post_merge` v2 with `boundary: authorized_merge_aligned`, the protected
 original configuration, its frozen instance digest, fetch ID and measurement
