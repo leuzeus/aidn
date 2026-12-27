@@ -1083,6 +1083,32 @@ protocol, not a Native grant or runtime deadline.
 Original failed and interrupted attempts remain separate evidence. A successful
 component rerun never rewrites their original deadline, exit or UNKNOWN effect.
 
+## Bounded correction acceptance history
+
+The composition fixture also checks the closed retained reopening reference
+and the exact UNKNOWN then confirmed sequence. Reject missing, additional,
+reordered and changed results and an unrelated intent. For a versioned
+qualification, preserve the original resolved execution and waiting revision.
+Verify denial of a stale action, Native authorization, a foreign instance or
+receipt, extra fields and any attempt to redispatch. Compare the signed journal,
+document versions and transaction counters before and after acceptance.
+Require exactly one additional process event for the confirmed receipt.
+The offline fixture alone cannot prove a real cross-version acceptance.
+
+Run `node tools/perf/verify-standard-pr-correction-reopen-fixtures.mjs --mode=dual`
+for the cold disposition case, or run
+`node tools/perf/verify-standard-pr-correction-reopen-disposition-fixtures.mjs`
+directly. The dual SQLite fixture adds 750 stable resources to each fresh
+observation. Two full inventories exceed the unchanged control budget.
+Check the original attempt, complete reconstructed signatures, rejection of
+an oversized changed inventory before acquisition, recovery after interrupted
+ownership, refused consent, and separate acceptance with unchanged business
+postimages and original UNKNOWN receipt. Wrong bases, out-of-range or repeated
+indexes and reordered evidence must fail before the acceptance callback.
+Use `--mode=db-only` on the first suite for canonical writer checks.
+The fixture uses a simulated provider and does not establish cross-version
+admission of a historical process or PostgreSQL qualification.
+
 ## Current interrupted correction reopening, 2026-11-11
 
 The FILES reopening/disposition fixture produces an actual post-effect grant
@@ -3387,12 +3413,12 @@ approval, R05 completion, mixed native resume or the full standard workflow.
 
 
 `verify-standard-workflow-cycle-fixtures.mjs` consumes the separately distributed
-cycle scaffold JSON through real canonical files/SQLite, admission, Git, CAS,
+cycle scaffold JSON through SQLite in dual and db-only modes, admission, Git, CAS,
 audit, checkpoint hook and projector ports. It requires real dirty-work waiting, explicit external
 Git reconciliation, a refused grant, authenticated receipt acceptance in a new
 Node process, a native product-patch denial in OPEN/NOT_READY, and exact replay /
-simulation with the execution reducer. Files/dual/db-only plus db-only EXPLORING
-are offline checks. Installer Codex discovery and host identity/grants are fixture
+simulation with the execution reducer. Both modes exercise COMMITTING offline.
+The db-only fixture also covers EXPLORING. Installer Codex discovery and host identity/grants are fixture
 capabilities. Completing this component does not complete DoR, cycle readying,
 the standard workflow, native identity or exact installed-archive
 qualification. A real SQLite trigger also refuses the last cycle CAS after ten
@@ -3403,9 +3429,9 @@ effects, then a real external legacy drift hook establishes a test precondition
 before retry. This external precondition is not the full modeled/native analysis
 graph. The actual cycle hook must prove a non-skipped clear gate and a fresh
 correlated checkpoint event. Denied authorization writes no checkpoint event.
-The checkpoint-partial selection loses event observation after the real hook;
-its effects remain unknown, ownership retained and another invocation refused.
-The files selection dispatches the ready checkpoint in a fresh Node process
+The checkpoint-partial case in dual mode loses event observation after the
+real hook. Its effects remain unknown, ownership is retained and another
+invocation is refused. The dual case dispatches the ready checkpoint in a fresh Node process
 after the R05 wait, then accepts and retains its receipt without another hook.
 An old direct-port preview also cannot repeat the checkpoint after its event
 append. A branch change during authorization must refuse before hook effects.
@@ -8678,7 +8704,10 @@ refuses missing, altered or truncated diagnostics, child/membership output and
 contradictory Job, request, binary and incarnation evidence. Reconstruction covers
 the first check of a seven-check plan with an unchanged full launcher hash;
 later checks, changed launchers, unmatched requests and plans outside the profile
-bounds refuse. These are offline evidence checks, not a Windows setup launch.
+bounds refuse. The shared journal case pairs an interrupted first launch with
+seven earlier completed checks. Negative cases cover missing, duplicate,
+concurrent and unrelated launches, uncertain reads and mismatched manifests,
+requests and process witnesses. These checks use offline evidence.
 The second uses controlled persistence/process ports to exercise exact
 preview, signed evidence, active-owner refusal, subject drift, completed replay
 and nine interruption boundaries, retaining prior attempts and one retirement.

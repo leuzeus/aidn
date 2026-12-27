@@ -30,16 +30,79 @@ const fail = code => { throw Object.assign(Error(code), { code }); };
 const require = (condition, code = "STANDARD_VALIDATION_RECOVERY_SUBJECT_CHANGED") => { if (!condition) fail(code); };
 const same = (a, b) => H(a) === H(b);
 const pinned = ref => readAgentRunFile(ref.path, { sha256: ref.sha256 });
+const invocationFor = (plan, id) => "validation:" + H({ plan, id }).slice(0, 40);
+const unambiguous = condition => require(condition, "STANDARD_VALIDATION_RECOVERY_BOUNDARY_AMBIGUOUS");
+
+// Only a complete, earlier Native result can account for other launches in
+// the protected supervisor journal. Never infer ownership from timestamps.
+export function selectValidationLaunch(prepared, retained, manifests) {
+  const { plan, plan_sha256 } = prepared;
+  unambiguous(!retained.uncertain_read && retained.operations.length > 0 && plan.checks.length > 0);
+  const operations = new Map(retained.operations.map(row => [row.invocation_id, row]));
+  unambiguous(operations.size === retained.operations.length);
+  const current = operations.get(invocationFor(plan_sha256, plan.checks[0].test_ref));
+  unambiguous(current?.recovery_required && current.terminal);
+  operations.delete(current.invocation_id);
+  for (const check of plan.checks) unambiguous(!operations.has(invocationFor(plan_sha256, check.test_ref)));
+  const previousPlans = new Set();
+  for (const manifest of manifests) {
+    unambiguous(manifest?.proof_class === "native" && manifest.status === "passed"
+      && /^[a-f0-9]{64}$/.test(manifest.plan_sha256) && manifest.plan_sha256 !== plan_sha256
+      && !previousPlans.has(manifest.plan_sha256)
+      && Array.isArray(manifest.checks) && manifest.checks.length > 0 && manifest.checks.length <= 64);
+    previousPlans.add(manifest.plan_sha256);
+    for (const check of manifest.checks) {
+      unambiguous(typeof check?.test_ref === "string" && check.status === "passed");
+      const id = invocationFor(manifest.plan_sha256, check.test_ref);
+      const row = operations.get(id);
+      unambiguous(row && !row.recovery_required && row.termination_state === "confirmed"
+        && row.request_sha256 === check.request_sha256 && check.process?.termination_state === "confirmed"
+        && check.process.outcome === "completed" && check.process.exit_code === 0);
+      const { child, controller, membership, observed_at } = row.terminal;
+      unambiguous(membership && child?.runner_id === id && child.request_sha256 === row.request_sha256
+        && child.outcome === "completed" && child.exit_code === 0 && child.termination_state === "confirmed"
+        && child.active_processes === 0 && child.pid === membership?.pid && child.job_name === membership.job_name
+        && child.started_at === membership.started_at && controller.outcome === "completed" && controller.exit_code === 0
+        && Date.parse(row.intent.observed_at) <= Date.parse(observed_at)
+        && Date.parse(observed_at) < Date.parse(current.intent.observed_at)
+        && check.process_evidence && same(check.process_evidence, { controller: controller.termination_proof, child, environment: membership.environment_sha256 }));
+      operations.delete(id);
+    }
+  }
+  unambiguous(operations.size === 0);
+  return current;
+}
+
+function readLaunchHistory(root, prepared, retained) {
+  const directory = path.join(root, "validation-boundary");
+  const witnesses = retained.operations.flatMap(row => row.evidence);
+  const expected = witnesses.map(item => path.basename(item.ref)).sort();
+  const current = path.basename(prepared.plan.snapshot_path);
+  const priorNames = () => fs.readdirSync(root).filter(name => /^validation_[a-f0-9]{32}$/.test(name) && name !== current).sort();
+  const prior = priorNames();
+  unambiguous(prior.length <= 64 && prior.length < retained.operations.length);
+  const files = prior.map(name => readAgentRunFile(path.join(root, name, "result.json"), { maxBytes: 1048576 }));
+  const operation = selectValidationLaunch(prepared, retained, files.map(file => file.value));
+  const assertStable = () => {
+    unambiguous(same(fs.readdirSync(directory).sort(), expected));
+    for (const item of witnesses) readAgentRunFile(path.join(root, item.ref), { sha256: item.sha256, json: false });
+    unambiguous(same(priorNames(), prior));
+    for (const file of files) readAgentRunFile(file.path, { sha256: file.sha256, json: false });
+  };
+  assertStable();
+  const history = prior.length ? H({ witnesses, manifests: files.map(file => file.sha256) }) : null;
+  return { operation, history, assertStable };
+}
 
 // The old runtime retained request/launch hashes, including a countdown-derived
 // integer duration. Reconstruct only the first check of a bounded plan. The
-// caller independently requires exactly one retained boundary operation. A
+// caller independently requires exactly one launch for the current plan. A
 // request hash alone cannot replace verification of the complete launcher hash.
 export function reconstructStandardValidationLaunch(record, operation, configuration, profile) {
   const plan = record.preview.prepared.plan;
   require(Array.isArray(plan.checks) && plan.checks.length >= 1 && plan.checks.length <= 64 && Number.isSafeInteger(plan.limits.max_duration_ms)
     && plan.limits.max_duration_ms > 0 && plan.limits.max_duration_ms <= 600000, "STANDARD_VALIDATION_RECOVERY_UNSUPPORTED_PLAN");
-  const check = plan.checks[0], invocationId = "validation:" + H({ plan: record.preview.prepared.plan_sha256, id: check.test_ref }).slice(0, 40);
+  const check = plan.checks[0], invocationId = invocationFor(record.preview.prepared.plan_sha256, check.test_ref);
   require(operation.invocation_id === invocationId, "STANDARD_VALIDATION_RECOVERY_REQUEST_UNPROVEN");
   const candidate = { invocation_id: invocationId,
     boundary_id: configuration.boundary_id, validation_id: check.test_ref, executable: configuration.runner.executable,
@@ -152,8 +215,9 @@ export function createStandardValidationLaunchRecoveryObserver({ targetRoot, sta
     const available = await boundary.checkAvailability({ cwd: plan.snapshot_path });
     require(available.available === true && available.native === true, "STANDARD_VALIDATION_RECOVERY_BOUNDARY_UNAVAILABLE");
     const retained = await boundary.inspectOperations();
-    require(!retained.uncertain_read && retained.operations.length === 1, "STANDARD_VALIDATION_RECOVERY_BOUNDARY_AMBIGUOUS");
-    const operation = retained.operations[0], startup = observeCodexValidationStartupFailure({ configuration, operation });
+    unambiguous(!retained.uncertain_read && retained.operations.length > 0);
+    const launches = readLaunchHistory(profile.evidence_root, preview.prepared, retained);
+    const operation = launches.operation, startup = observeCodexValidationStartupFailure({ configuration, operation });
     require(operation.recovery_required && startup !== null, "STANDARD_VALIDATION_RECOVERY_STARTUP_UNPROVEN");
     const invocation = reconstructStandardValidationLaunch(record, operation, configuration, profile);
     require(path.basename(configuration.trampoline.executable).toLowerCase() === "aidn-validation-trampoline.exe",
@@ -182,6 +246,7 @@ export function createStandardValidationLaunchRecoveryObserver({ targetRoot, sta
     const processesAfter = observeCodexValidationChildRunners();
     require(processesAfter.active_count === 0, "STANDARD_VALIDATION_RECOVERY_CHILD_RUNNER_ACTIVE");
     observeContext();
+    launches.assertStable();
     const assertStable = () => {
       pinned(originalConfiguration); pinned(validationProfile); assertExecutionPins(); observeContext();
       require(H(journals.read(operationId).record) === H(record) && instances.read(instanceId).record.instance_sha256 === instance.instance_sha256
@@ -191,13 +256,13 @@ export function createStandardValidationLaunchRecoveryObserver({ targetRoot, sta
       for (const check of plan.checks) readAgentRunFile(check.script.path, { sha256: check.script.sha256, json: false });
       pinned(profile.boundary_configuration); pinned(profile.qualification); readAgentRunFile(profile.public_key.path, { sha256: profile.public_key.sha256, json: false });
       // The inner boundary witnesses are immutable files; reread their exact bytes.
-      for (const item of operation.evidence) readAgentRunFile(path.join(profile.evidence_root, item.ref), { sha256: item.sha256, json: false });
+      launches.assertStable();
       for (const binary of [configuration.client, configuration.runner, configuration.trampoline])
         readAgentRunFile(binary.executable, { sha256: binary.sha256, json: false, maxBytes: 536870912 });
       readAgentRunFile(configuration.controller.helperPath, { sha256: configuration.controller.helperSha256, json: false });
       require(observeCodexValidationChildRunners().active_count === 0, "STANDARD_VALIDATION_RECOVERY_CHILD_RUNNER_ACTIVE");
     };
-    return { instance, record, capsule, original, native, profile, operation, startup, invocation, snapshot, work,
+    return { instance, record, capsule, original, native, profile, operation, startup, launchHistory: launches.history, invocation, snapshot, work,
       context, assertStable, owner: { lock, lease, intention, fence }, processes: [processesBefore, processesAfter], scope: artifacts.describe(), signer };
   };
 }

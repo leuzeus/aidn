@@ -7,6 +7,19 @@
   "properties": {
     "contract_version": { "const": "standard-workflow-execution.v1" },
     "parameters": { "type": "object" },
+    "retained_reopen_acceptance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["original_execution", "instance_sha256", "operation_id", "receipt_sha256"],
+      "properties": {
+        "original_execution": {
+          "type": "object", "additionalProperties": false, "required": ["path", "sha256"],
+          "properties": { "path": { "type": "string", "minLength": 1 }, "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+        },
+        "instance_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "operation_id": { "type": "string", "pattern": "^op_[a-f0-9]{40}$" },
+        "receipt_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
     "windows_operator_authority_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "validation_profile": {
       "type": "object", "additionalProperties": false, "required": ["path", "sha256"],

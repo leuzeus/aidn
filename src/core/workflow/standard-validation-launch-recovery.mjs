@@ -37,7 +37,8 @@ export function validationLaunchRecoveryEvidence(value) {
   return { instance_id: value.instance.instance_id, operation_id: value.record.operation_id,
     scope_id: value.instance.scope_id, model_sha256: value.instance.model_sha256, instance_sha256: value.instance.instance_sha256,
     journal_sha256: H(value.record), dispatch_sha256: H(value.capsule), native_sha256: H(value.native), work_sha256: H(value.work),
-    profile_sha256: H(value.profile), snapshot_sha256: H(value.snapshot), startup_sha256: H(value.startup),
+    profile_sha256: H(value.profile), snapshot_sha256: H(value.snapshot),
+    startup_sha256: value.launchHistory ? H({ startup: value.startup, history: value.launchHistory }) : H(value.startup),
     authority_sha256: value.context.authority_sha256, context_sha256: value.context.context_sha256,
     original_fence_sha256: H(value.owner.lease.resource_fence), lock_sha256: value.owner.lock.sha256 };
 }

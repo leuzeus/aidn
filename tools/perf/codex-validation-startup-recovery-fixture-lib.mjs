@@ -4,7 +4,7 @@ import { fingerprintAgentExecutionValue as H } from "../../src/core/agents/agent
 import { observeCodexValidationStartupFailure } from "../../src/adapters/runtime/codex-validation-startup-failure.mjs";
 import { createCodexValidationStderr } from "../../src/adapters/runtime/codex-validation-diagnostics.mjs";
 import { buildCodexSandboxValidationInvocation } from "../../src/adapters/runtime/codex-sandbox-validation-boundary.mjs";
-import { reconstructStandardValidationLaunch } from "../../src/application/runtime/standard-validation-launch-recovery.mjs";
+import { reconstructStandardValidationLaunch, selectValidationLaunch } from "../../src/application/runtime/standard-validation-launch-recovery.mjs";
 import { shadowHash } from "../../src/core/workflow/shadow-json.mjs";
 
 export async function verifyCodexValidationStartupRecovery({ check, fixture }) {
@@ -93,6 +93,47 @@ export async function verifyCodexValidationStartupRecovery({ check, fixture }) {
     return { record, operation, configuration, profile, invocation };
   }
   const reconstruct = value => reconstructStandardValidationLaunch(value.record, value.operation, value.configuration, value.profile);
+  await check("one interrupted first check alongside a complete earlier Native plan", () => {
+    const { record, operation } = launch();
+    const current = { ...operation, recovery_required: true, intent: { observed_at: "2026-03-02T00:00:00Z" }, terminal: {} };
+    const prepared = record.preview.prepared;
+    const select = ({ operations, manifests, uncertain_read }) => selectValidationLaunch(prepared, { operations, uncertain_read }, manifests);
+    assert.equal(select({ operations: [current], manifests: [] }), current);
+    const manifest = { proof_class: "native", status: "passed", plan_sha256: "e".repeat(64), checks: [] };
+    const earlier = prepared.plan.checks.map(({ test_ref }, index) => {
+      const id = "validation:" + shadowHash({ plan: manifest.plan_sha256, id: test_ref }).slice(0, 40);
+      const request_sha256 = shadowHash({ id });
+      const membership = { pid: 10 + index, job_name: id, started_at: "2026-03-01T00:00:01Z", environment_sha256: shadowHash({}) };
+      const child = { pid: membership.pid, job_name: id, started_at: membership.started_at, runner_id: id, request_sha256,
+        outcome: "completed", exit_code: 0, termination_state: "confirmed", active_processes: 0 };
+      const controller = { outcome: "completed", exit_code: 0, termination_proof: { active_processes: 0, runner_id: id } };
+      manifest.checks.push({ test_ref, status: "passed", request_sha256,
+        process: { outcome: "completed", exit_code: 0, termination_state: "confirmed" },
+        process_evidence: { controller: controller.termination_proof, child: structuredClone(child), environment: membership.environment_sha256 } });
+      return { invocation_id: id, request_sha256, termination_state: "confirmed", recovery_required: false,
+        intent: { observed_at: "2026-03-01T00:00:00Z" }, terminal: { controller, child, membership, observed_at: "2026-03-01T00:00:02Z" } };
+    });
+    const history = { operations: [...earlier, current], manifests: [manifest] };
+    assert.equal(select(history), current);
+    for (const mutate of [
+      x => { x.uncertain_read = {}; },
+      x => x.operations.pop(),
+      x => x.operations.shift(),
+      x => x.operations.push(current),
+      x => x.operations.push({ ...current, invocation_id: "foreign" }),
+      x => { x.operations[0].recovery_required = true; },
+      x => { x.operations[0].terminal.observed_at = current.intent.observed_at; },
+      x => { x.operations[0].terminal.child.active_processes = 1; },
+      x => { x.manifests[0].plan_sha256 = prepared.plan_sha256; },
+      x => { x.manifests[0].checks[0].request_sha256 = "0".repeat(64); },
+      x => { x.manifests[0].checks[0].process_evidence.child.pid++; },
+      x => x.manifests.pop(),
+    ]) {
+      const changed = structuredClone(history);
+      mutate(changed);
+      assert.throws(() => select(changed), { code: "STANDARD_VALIDATION_RECOVERY_BOUNDARY_AMBIGUOUS" });
+    }
+  });
   await check("first check of a seven-check plan retains exact request and complete launcher hashes", () => {
     const value = launch(), before = structuredClone(value);
     assert.deepEqual(reconstruct(value), value.invocation); assert.deepEqual(value, before);

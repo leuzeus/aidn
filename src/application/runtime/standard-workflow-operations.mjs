@@ -152,6 +152,7 @@ const files = [
   "workflow-transition-lib.mjs", "workflow-transition-constants.mjs", "workflow-continuity-context-service.mjs", "pre-write-admit-use-case.mjs"];
 function implementationPaths() {
   const refs = [
+    new URL("standard-retained-reopen-acceptance.mjs", import.meta.url),
     new URL("standard-retained-verification-source.mjs", import.meta.url),
     new URL("standard-retained-audit-source.mjs", import.meta.url),
     new URL("standard-retained-closure-source.mjs", import.meta.url),

@@ -1,5 +1,15 @@
 # CLI Surface Inventory
 
+For an interrupted reopening that already has a confirmed second receipt
+after an implementation change, `runtime workflow-run --configuration`
+supports the optional `retained_reopen_acceptance` object. Supply
+`original_execution` (path and sha256 of the original resolved execution),
+`instance_sha256`, `operation_id` and `receipt_sha256`. Keep the other
+request fields unchanged. Preview first and use only that new action with
+`--action-file`, `--execute` and `--expect-plan`. Do not supply Native
+authorization, decision sources, controls, replay or simulation. The action
+accepts the existing confirmed receipt and does not run the reopening again.
+
 The existing `runtime workflow-run` retained entry accepts
 `retained_post_merge` v2 with `boundary: authorized_merge_aligned`, the protected
 original configuration, its frozen instance digest, fetch ID and measurement
@@ -405,8 +415,11 @@ finalization; `--verify` retains its read-only verification behavior.
     exact reviewed logon error 267 and setup-helper cancellation 1223. The latter
     also requires complete, untruncated v2 stderr evidence. Only the first check
     of a plan with at most 64 checks and a ten-minute maximum can be reconstructed;
-    its exact request and complete launcher hashes must match the sole retained
-    boundary operation. Later checks and other failures refuse.
+    its exact request and complete launcher hashes must match the only launch
+    for that plan. A shared journal may also contain up to 64 earlier successful
+    Native plans. Each protected result manifest must account for every check
+    with matching requests and closed processes before the interrupted launch.
+    Missing, duplicate, overlapping or unexplained operations refuse recovery.
     The original UNKNOWN receipt and instance remain unchanged. The result
     reports `reconciled_not_started`, never a passing validation or resumed
     workflow. A completed replay returns its retained result without writing;
