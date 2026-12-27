@@ -1,3 +1,4 @@
+import { readFixtureActivityDiagnostic } from "./agentic-native-rpc-fixture-lib.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,7 +23,7 @@ export async function verifyPublishedExistingOpen(check, { mixedFixture, selecte
     let initialAudits = 0;
     const f = mixedFixture(mode, { standardModel: true, planning: true, hostTrace: true, ...(complete ? { validation: true } : {}), async answer({ params }) {
       try {
-        const observed = JSON.parse(params.input[0].text.split("\n").at(-1));
+        const observed = readFixtureActivityDiagnostic(params.input[0].text);
         if (observed.context.contract_version === "standard-cycle-prework-context.v1") {
           assert.equal(complete, false, "complete canonical work bypasses initial assessment");
           assert.equal(initialAudits++, 0);

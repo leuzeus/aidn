@@ -77,6 +77,11 @@ test("source manifests reopen every address and hash the original ordered bytes"
     } finally { fs.readFileSync = original; }
   }
   const first = observe(assertStandardWorkflowImplementation);
+  const paths = new Set(first.rows.map(row => row.path));
+  assert.equal(paths.size, first.rows.length);
+  for (const name of ["adapters/runtime/local-git-adapter.mjs", "adapters/runtime/standard-github-provider-host.mjs",
+    "adapters/runtime/standard-host-authority.mjs", "application/runtime/sync-db-first-selective-use-case.mjs",
+    "application/runtime/standard-workflow-mixed-composition.mjs"]) assert(paths.has("src/" + name), name);
   assert.equal(shadowHash(first.rows), standardWorkflowOperationBindings()[0].implementation_sha256);
   assert.deepEqual(observe(assertStandardWorkflowImplementation).rows, first.rows);
   const { result, rows } = observe(agenticProcessImplementationPins);

@@ -6,6 +6,7 @@ import { shadowHash } from "../../core/workflow/shadow-json.mjs";
 // their separately retained build-lock/installed-version pins. npm distributions
 // exclude package-lock.json; direct code pins must use distributed assets only.
 const files = [
+  "src/application/runtime/standard-retained-reopen-acceptance.mjs",
   'src/application/runtime/standard-accepted-session-start.mjs',
   'src/application/runtime/standard-accepted-session-checkpoint-source.mjs',
   'src/core/workflow/standard-accepted-session-checkpoint.mjs',
@@ -250,7 +251,9 @@ const files = [
   "src/core/workflow/standard-cycle-entry-selected-source.mjs", "src/core/workflow/standard-cycle-entry-selected-checkpoint.mjs",
   "src/core/contracts/workflow-definition/standard-cycle-entry-selected-input.v1.schema.json", "src/core/contracts/workflow-definition/standard-cycle-entry-selected-checkpoint-plan.v1.schema.json", "src/core/contracts/workflow-definition/standard-cycle-entry-selected-checkpoint-output.v1.schema.json",
   "src/application/runtime/agentic-process-persistence.mjs", "src/application/runtime/runtime-persistence-service.mjs",
+  "src/application/runtime/runtime-artifact-command-service.mjs",
   "src/application/runtime/project-artifact-store-service.mjs", "src/application/runtime/project-artifact-store-worker.mjs",
+  "src/application/runtime/session-initialize-postgres-writer.mjs", "src/application/runtime/session-initialize-writer-bridge.mjs",
   "src/core/ports/project-artifact-store-port.mjs", "src/adapters/runtime/artifact-store.mjs",
   "src/adapters/runtime/postgres-runtime-artifact-store.mjs", "src/adapters/runtime/postgres-artifact-command-lib.mjs",
   "src/adapters/runtime/artifact-row.mjs",

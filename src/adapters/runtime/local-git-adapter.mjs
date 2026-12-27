@@ -37,8 +37,23 @@ export function readLocalWorkspaceGit(targetRoot) {
     headCommit, insideWorkTree: true };
 }
 
+// One observation for callers that need both values. Detached HEAD has
+// a commit but no branch. The caller owns the failure policy.
+export function readGitBranchAndHead(run) {
+  const rows = run(["rev-parse", "HEAD", "--symbolic-full-name", "HEAD"]).trimEnd().split(/\r?\n/);
+  if (rows.length !== 2 || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(rows[0])
+    || rows[1] !== "HEAD" && !rows[1].startsWith("refs/heads/")) return null;
+  return { branch: rows[1] === "HEAD" ? "" : rows[1].slice(11), head: rows[0] };
+}
+
 export function createLocalGitAdapter() {
   return assertVcsAdapter({
+    getBranchAndHead(targetRoot) {
+      const pair = readGitBranchAndHead(args => runGitString(targetRoot, args));
+      // An unborn repository still has a branch. Preserve each independent fallback.
+      if (!pair) return { branch: this.getCurrentBranch(targetRoot), headCommit: this.getHeadCommit(targetRoot) };
+      return { branch: pair.branch || "unknown", headCommit: pair.head };
+    },
     getCurrentBranch(targetRoot) {
       return runGitString(targetRoot, ["branch", "--show-current"]) || "unknown";
     },

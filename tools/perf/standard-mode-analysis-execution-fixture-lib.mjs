@@ -1,3 +1,4 @@
+import { readFixtureActivityDiagnostic } from "./agentic-native-rpc-fixture-lib.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -33,7 +34,7 @@ export async function verifyModeAnalysisExecution({ storageMode, sessionMode, di
   let sourceFile;
   const humanSource = { read: input => closureHumanSource(sourceFile).read(input), verify: input => closureHumanSource(sourceFile).verify(input) };
   const f = mixedFixture(storageMode, { standardModel: true, humanSource, hostTrace: true, async answer({ params }) {
-    const observed = JSON.parse(params.input[0].text.split("\n").at(-1));
+    const observed = readFixtureActivityDiagnostic(params.input[0].text);
     if (closeSession && observed.context.contract_version === "standard-drift-context.v2") {
       assert.equal(observed.context.mode, sessionMode);
       return { outcome: "completed", summary: "Fixture diagnostic bound to actual session scope", report: {

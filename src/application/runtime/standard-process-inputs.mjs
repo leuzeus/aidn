@@ -1,5 +1,5 @@
 import { inspectAgenticProcess } from "../../core/workflow/agentic-process.mjs";
-import { resolveProcessOperationInput } from "../../core/workflow/process-input-resolution.mjs";
+import { resolveProcessFrameInput } from "../../core/workflow/process-frame-input.mjs";
 import { assertResolvedProcessInput } from "../../core/workflow/process-data-contracts.mjs";
 import { normalizeStandardOperationInput } from "../../core/workflow/standard-operation-contracts.mjs";
 import { checkShadowJson, shadowHash } from "../../core/workflow/shadow-json.mjs";
@@ -8,11 +8,12 @@ import { processModels, processFrameNode, processFrameModel } from "../../core/w
 
 const fail = code => { throw Object.assign(new Error(code), { code }); };
 export function resolveStandardProcessInput({ instance, occurrenceId, input = {}, readOperation }) {
-  const frame = inspectAgenticProcess(instance).occurrences.find(row => row.occurrence_id === occurrenceId);
+  const cursor = inspectAgenticProcess(instance);
+  const frame = cursor.occurrences.find(row => row.occurrence_id === occurrenceId);
   const model = processFrameModel(instance.model, frame);
   if (!model.data_bindings) return { input };
   if (checkShadowJson(input) || !input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).length) fail("PROCESS_INPUT_OVERRIDE_FORBIDDEN");
-  const resolution = resolveProcessOperationInput({ instance, occurrenceId, readOperation });
+  const resolution = resolveProcessFrameInput({ instance, cursor, occurrenceId, readOperation });
   const binding = processFrameNode(instance.model, frame).binding_ref;
   return { input: normalizeStandardOperationInput(binding, resolution.input), input_resolution: resolution };
 }

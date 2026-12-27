@@ -1,5 +1,5 @@
 import path from "node:path";
-import { transport } from "./agentic-native-rpc-fixture-lib.mjs";
+import { readFixtureActivityDiagnostic, transport } from "./agentic-native-rpc-fixture-lib.mjs";
 import { createNativeAllocationWorkerAuthority } from "../../src/application/runtime/native-allocation-worker-authority.mjs";
 import { createProjectAgenticProcessExecution } from "../../src/application/runtime/agentic-process-execution-composition.mjs";
 import { createAgenticProcessStore } from "../../src/adapters/runtime/agentic-process-store.mjs";
@@ -33,7 +33,7 @@ const t = transport(f, {
     });
   },
   answer({ params }) {
-    const context = JSON.parse(params.input[0].text.split("\n").at(-1));
+    const context = readFixtureActivityDiagnostic(params.input[0].text);
     return { outcome: "completed", summary: "Independent fixture diagnostic.", report: {
       contract_version: "standard-drift-report.v1", context_sha256: context.context_sha256,
       original_objective: context.context.original_objective, current_objective: context.context.original_objective,

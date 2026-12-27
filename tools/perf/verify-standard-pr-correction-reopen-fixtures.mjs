@@ -299,7 +299,7 @@ if (process.argv[2] === '--retirement-owner-worker') {
       archive_sha256: archivedWitness.sha256, original_dispatch_preserved: true, original_result: 'unknown', application_consent: 'FIXTURE',
       application_receipt: 'NOT_RUN', retained_fixture_intents: reservations }));
   });
-  if (mode === 'files') await test('cold disposition preserves UNKNOWN and accepts one confirmation under a current separate grant', verifyReopenDisposition);
+  if (mode === 'dual') await test('cold disposition preserves UNKNOWN and accepts one confirmation under a current separate grant', verifyReopenDisposition);
   console.log(JSON.stringify({ status: 'PASS', checks, mode, canonical_cas_projection_git_admission: 'ACTUAL', accepted_triage_and_external_source: 'DOUBLED',
     source_factory: 'SEPARATE_SUITE', host_ir_binding: 'NOT_EXERCISED_BY_THIS_SUITE', native_corrections: 'NOT_RUN', full_standard: false, installed_archive: 'NOT_RUN' }));
 } finally {

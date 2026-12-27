@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { withSessionInitializeWriter } from "./session-initialize-postgres-writer.mjs";
+import { createRetainedReopenAcceptance } from "./standard-retained-reopen-acceptance.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -58,6 +60,12 @@ export async function runStandardWorkflowEntry({ request, actionFile = null, pre
     windowsOperatorAuthoritySha256: request.windows_operator_authority_sha256 }, { providerTransport, useProvider: observation === null });
   const provider = authority.githubProvider;
   const compose = (authorize, dispositionSource, nativeSources) => {
+    if (request.retained_reopen_acceptance) {
+      if (authorization || decisionSource || controlSource || observation || !dispositionSource || !authority.keyId())
+        fail("STANDARD_ENTRY_ACTION_CONFLICT");
+      return createRetainedReopenAcceptance({ ref: request.retained_reopen_acceptance, current: configuration,
+        authority, environment, validationProfile, dispositionSource });
+    }
     let host;
     const handoffResourceSource = authority.createHandoffResourceSource({
       readInventory: () => host.prepareReconciliationInventory({ expectedSha256: host.inspectDiagnostic().record.instance_sha256 }),
@@ -89,6 +97,8 @@ export async function runStandardWorkflowAction({ request, configuration, parame
     isStandardNativeEntryAction(candidate) ? standardNativeEntryActionSchema(candidate) : candidate?.contract_version === callActionSchema["x-aidn-contract-version"] ? callActionSchema : actionSchema,
     "$", { contractKind: "workflow-definition" }).length)) fail("STANDARD_ENTRY_ACTION_INVALID");
   const supplied = candidate === null ? null : structuredClone(candidate);
+  if (request.retained_reopen_acceptance && supplied && supplied.kind !== "operation_disposition_accept")
+    fail("STANDARD_ENTRY_ACTION_CONFLICT");
   if (execute && (!supplied || expectPlan !== shadowHash(supplied))) fail("STANDARD_ENTRY_EXACT_ACTION_REQUIRED");
   if (execute && signal?.aborted) fail("STANDARD_ENTRY_ABORTED");
   let permittedOperation = null, permittedDisposition = null, permittedNative = null;
@@ -105,6 +115,7 @@ export async function runStandardWorkflowAction({ request, configuration, parame
       && !decisionSource && !controlSource && !observation) { state = host.inspectDiagnostic(); nativeRecovery = true; }
     else if (cause.code !== "PROCESS_INSTANCE_NOT_FOUND") throw cause;
   }
+  if (request.retained_reopen_acceptance && !state) fail("STANDARD_ENTRY_INSTANCE_REQUIRED");
   const initial = state ? null : host.initialize({ parameters });
   if (!state && (decisionSource || controlSource || observation)) fail("STANDARD_ENTRY_INSTANCE_REQUIRED");
   if (state && authority.keyId() === null) fail("STANDARD_HOST_RETAINED_KEY_REQUIRED");
@@ -125,6 +136,7 @@ export async function runStandardWorkflowAction({ request, configuration, parame
     return { kind: "dispatch", payload: { operation_id: operationId, journal_sha256: shadowHash(record) } };
   };
   const currentKind = async () => {
+    if (request.retained_reopen_acceptance) return host.reopenAcceptance(state, signal);
     if (authority.keyId() === null) return { kind: "prepare_host", payload: {} };
     if (!state) return { kind: "initialize", payload: { instance_sha256: initial.record.instance_sha256 } };
     if (observation) return { kind: observation, payload: {} };
@@ -302,19 +314,23 @@ export async function runStandardWorkflowAction({ request, configuration, parame
   } else if (action.kind === "operation" || action.kind === "dispatch" || action.kind === "decision") {
     const preview = action.kind === "operation" ? action.payload.preview : host.readOperation(action.payload.operation_id).preview;
     permittedOperation = shadowHash(preview);
-    let id = action.payload.operation_id;
-    const beforeJournal = id ? shadowHash(host.readOperation(id)) : null;
-    if (action.kind === "operation") id = (await host.stageOperation(preview, { write: true, expectedPreviewSha256: permittedOperation })).operation_id;
-    const retainedCheckpoint = action.kind === "dispatch" ? host.readOperation(id) : null;
-    const checkpointReceipt = retainedCheckpoint?.results.at(-1)?.receipt;
-    const recoverCheckpoint = retainedCheckpoint?.intent.binding_ref === "session_pr_correction_checkpoint"
-      && (retainedCheckpoint.phase === "dispatching" && retainedCheckpoint.results.length === 0 || retainedCheckpoint.phase === "receipted"
-        && checkpointReceipt?.outcome === "reconciliation_required" && checkpointReceipt.effect_status === "unknown");
-    const result = action.kind === "decision" ? await host.receiveDecision(id, { sourceRef: action.payload.source_ref, write: true, signal })
-      : recoverCheckpoint ? await host.reconcileCorrectionCheckpoint(id, { write: true, signal })
-      : await host.dispatchOperation(id, { write: true, signal });
-    output.result = ["receipted", "retained_result"].includes(result.status) ? { ...result, accepted: await host.acceptOperation(id, { write: true, signal }) } : result;
-    output.written = beforeJournal !== shadowHash(host.readOperation(id)) || host.inspect().record.instance_sha256 !== state.record.instance_sha256;
+    const apply = async () => {
+      let id = action.payload.operation_id;
+      const beforeJournal = id ? shadowHash(host.readOperation(id)) : null;
+      if (action.kind === "operation") id = (await host.stageOperation(preview, { write: true, expectedPreviewSha256: permittedOperation })).operation_id;
+      const retainedCheckpoint = action.kind === "dispatch" ? host.readOperation(id) : null;
+      const checkpointReceipt = retainedCheckpoint?.results.at(-1)?.receipt;
+      const recoverCheckpoint = retainedCheckpoint?.intent.binding_ref === "session_pr_correction_checkpoint"
+        && (retainedCheckpoint.phase === "dispatching" && retainedCheckpoint.results.length === 0 || retainedCheckpoint.phase === "receipted"
+          && checkpointReceipt?.outcome === "reconciliation_required" && checkpointReceipt.effect_status === "unknown");
+      const result = action.kind === "decision" ? await host.receiveDecision(id, { sourceRef: action.payload.source_ref, write: true, signal })
+        : recoverCheckpoint ? await host.reconcileCorrectionCheckpoint(id, { write: true, signal })
+        : await host.dispatchOperation(id, { write: true, signal });
+      output.result = ["receipted", "retained_result"].includes(result.status) ? { ...result, accepted: await host.acceptOperation(id, { write: true, signal }) } : result;
+      output.written = beforeJournal !== shadowHash(host.readOperation(id)) || host.inspect().record.instance_sha256 !== state.record.instance_sha256;
+    };
+    if (action.kind === "operation" && preview.binding.id === "session_initialize") await withSessionInitializeWriter(configuration.target_root, apply);
+    else await apply();
   } else if (action.kind === "question_recovery") {
     const plan = action.payload.recovery_plan;
     permittedOperation = shadowHash(plan);

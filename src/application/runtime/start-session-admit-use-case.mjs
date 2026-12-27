@@ -67,13 +67,9 @@ function makeResult(base, overrides = {}) {
 }
 
 export async function runStartSessionAdmitUseCase({ targetRoot, mode = "UNKNOWN", runtimeSnapshotReaderFactory }) {
-  const gitAdapter = createLocalGitAdapter();
   const absoluteTargetRoot = path.resolve(process.cwd(), targetRoot);
   const { effectiveStateMode, dbBackedMode } = resolveDbBackedMode(absoluteTargetRoot);
-  const workspace = resolveWorkspaceContext({
-    targetRoot: absoluteTargetRoot,
-    gitAdapter,
-  });
+  const workspace = resolveWorkspaceContext({ targetRoot: absoluteTargetRoot });
   const auditRoot = path.join(absoluteTargetRoot, "docs", "audit");
   const canonicalRequired = true;
   const visibleCurrentState = canonicalRequired ? {
@@ -86,7 +82,7 @@ export async function runStartSessionAdmitUseCase({ targetRoot, mode = "UNKNOWN"
     visibleCycles: canonicalRequired ? [] : listCycleStatuses(auditRoot), runtimeSnapshotReaderFactory });
   const currentState = continuity.current_state;
   const sourceBranch = readSourceBranch(absoluteTargetRoot);
-  const branch = gitAdapter.getCurrentBranch(absoluteTargetRoot);
+  const branch = createLocalGitAdapter().getCurrentBranch(absoluteTargetRoot);
   const branchKind = classifyAidnBranch(branch, {
     sourceBranch,
     includeSource: true,

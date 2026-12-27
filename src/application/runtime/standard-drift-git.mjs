@@ -1,4 +1,5 @@
 import path from "node:path";
+import { readGitBranchAndHead } from "../../adapters/runtime/local-git-adapter.mjs";
 import { execFileSync } from "node:child_process";
 import { artifactContentHash } from "../../core/workflow/artifact-compare-swap.mjs";
 import { shadowHash } from "../../core/workflow/shadow-json.mjs";
@@ -13,10 +14,9 @@ export function assertDiagnosticPathScope(file, deniedRoots = []) {
 // symbolic name. Detached HEAD remains an empty branch, as with branch/show-current.
 // This observation is never retained for another call or an awaited boundary.
 export function readStandardGitHead(run) {
-  const rows = run(["rev-parse", "HEAD", "--symbolic-full-name", "HEAD"]).trimEnd().split(/\r?\n/);
-  if (rows.length !== 2 || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(rows[0])
-    || rows[1] !== "HEAD" && !rows[1].startsWith("refs/heads/")) fail("STANDARD_DRIFT_GIT_OBSERVATION_FAILED");
-  return { branch: rows[1] === "HEAD" ? "" : rows[1].slice(11), head: rows[0] };
+  const pair = readGitBranchAndHead(run);
+  if (!pair) fail("STANDARD_DRIFT_GIT_OBSERVATION_FAILED");
+  return pair;
 }
 // Only declared product contents enter a model prompt. The trusted host hashes
 // the other changes to detect staleness, without forwarding their paths/content.

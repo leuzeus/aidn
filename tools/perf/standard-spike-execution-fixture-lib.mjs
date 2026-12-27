@@ -1,3 +1,4 @@
+import { readFixtureActivityDiagnostic } from "./agentic-native-rpc-fixture-lib.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,7 +39,7 @@ export async function verifyStandardSpikeExecution({ mixedFixture, storageMode, 
   let sourceFile;
   const humanSource = { read: input => closureHumanSource(sourceFile).read(input), verify: input => closureHumanSource(sourceFile).verify(input) };
   const f = mixedFixture(storageMode, { standardModel: true, validation: !!experiment, humanSource, hostTrace: true, async answer({ params }) {
-    const observed = JSON.parse(params.input[0].text.split("\n").at(-1));
+    const observed = readFixtureActivityDiagnostic(params.input[0].text);
     if (experiment && ["standard-cycle-plan-context.v1", "standard-cycle-prework-context.v1"].includes(observed.context.contract_version)) {
       const prework = observed.context.contract_version === "standard-cycle-prework-context.v1";
       const planning = prework ? preworkPlanningContext(observed) : observed;

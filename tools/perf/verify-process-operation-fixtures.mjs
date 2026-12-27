@@ -64,7 +64,7 @@ async function check(name, callback) { await callback(); count++; console.log("P
 function fixture(mode = "dual", timeout = 1000, m = model()) {
   const targetRoot = path.join(root, "case-" + ++serial); fs.mkdirSync(path.join(targetRoot, ".aidn"), { recursive: true });
   fs.writeFileSync(path.join(targetRoot, ".aidn/config.json"), JSON.stringify({ runtime: { stateMode: mode } }));
-  if (mode !== "files") createArtifactStore({ sqliteFile: path.join(targetRoot, ".aidn/runtime/index/workflow-index.sqlite") }).close();
+  createArtifactStore({ sqliteFile: path.join(targetRoot, ".aidn/runtime/index/workflow-index.sqlite") }).close();
   const b = binding(), store = () => createAgenticProcessStore({ targetRoot, stateMode: mode });
   const state = { authentic: true, binding: b, intent: null, receipt: null, scope: "scope-1", onVerifyReceipt: () => {}, prepare: null };
   const operationAuthority = {
@@ -194,7 +194,7 @@ try {
   });
   await check("a matching mutating binding still requires explicit authorization before canonical intent", async () => {
     const b = binding("reload", "deterministic", "mutating"), m = { ...model(), operation_pins: { reload: shadowHash(b) } };
-    const c = fixture("files", 1000, m); c.state.binding = b;
+    const c = fixture("db-only", 1000, m); c.state.binding = b;
     await assert.rejects(() => c.service().prepareOperation({ instanceId: "fixture", expectedSha256: c.start.record.instance_sha256, occurrenceId: "root", eventId: "admit", write: true }), /INTENT_BINDING_CHANGED/);
     assert.equal(c.store().read("fixture").record.revision, 1);
   });
@@ -217,7 +217,7 @@ try {
     assert.equal(c.store().read("fixture").record.events.length, 2);
   });
   await check("operation authority timeouts are bounded, aborted and retain no partial canonical intent", async () => {
-    const c = fixture("files", 15); let signal;
+    const c = fixture("db-only", 15); let signal;
     const service = createAgenticProcessService({ store: c.store(), readAuthority: () => ({ scope_id: "scope-1", model_sha256: c.start.record.model_sha256, policy_pins: {} }),
       authorityTimeoutMs: 15, operationAuthority: { prepare(input) { signal = input.signal; return new Promise(() => {}); } } });
     await assert.rejects(() => service.prepareOperation({ instanceId: "fixture", expectedSha256: c.start.record.instance_sha256, occurrenceId: "root", eventId: "admit", write: true }), /AUTHORITY_TIMEOUT/);
@@ -253,7 +253,7 @@ try {
     assert.throws(() => control(second, delivery(second, "different-delivery", "provider-event")), /CONTROL_REUSED/);
   });
   await check("service delivers only host-authenticated human/external envelopes and retains preview purity", async () => {
-    const c = fixture("files", 1000, eventModel()), value = { ...delivery(c.start.record), source_kind: "human" }; let authentic = false;
+    const c = fixture("db-only", 1000, eventModel()), value = { ...delivery(c.start.record), source_kind: "human" }; let authentic = false;
     const service = c.service({ controlAuthority: {
       read() { return value; }, verify() { return { outcome: authentic ? "verified" : "refused", authority_id: value.authority_id, delivery_sha256: shadowHash(value) }; },
     } });

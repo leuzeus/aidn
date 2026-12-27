@@ -1,7 +1,7 @@
 import { readAgentRunFile } from "./agent-run-configuration-service.mjs";
 import { createStandardProcessAuthority } from "./standard-process-authority.mjs";
 import { readAgenticProductSnapshot } from "./agentic-process-execution-composition.mjs";
-import { createStandardWorkflowOperationHost } from "./standard-workflow-operation-host.mjs";
+import { createStandardWorkflowOperationHost, standardWorkflowCallPort } from "./standard-workflow-operation-host.mjs";
 import { createJournaledNativeAllocation } from "./journaled-native-allocation.mjs";
 import { createStandardHandoffResources } from "./standard-handoff-resources.mjs";
 import { createStandardHandoffContext } from "./standard-handoff-context.mjs";
@@ -15,26 +15,7 @@ import { processModels, processFrameNode } from "../../core/workflow/process-cal
 
 const fail = code => { throw Object.assign(new Error(code), { code }); };
 
-// Both mixed-host stepping and ordinary action application use this port.
-export function standardWorkflowCallPort(operations, instanceId) {
-  function dispatch({ transition, occurrence_id, event_id }, { expectedSha256, write, expectedResultSha256 }) {
-    const method = transition === "call_entry" ? "enterCall" : transition === "call_return" ? "returnCall" : null;
-    if (!method) fail("STANDARD_HOST_CALL_TRANSITION_INVALID");
-    return operations[method]({ instanceId, expectedSha256, occurrenceId: occurrence_id, eventId: event_id, write, expectedResultSha256 });
-  }
-  return Object.freeze({
-    async step(state, frame, write) {
-      const transition = { transition: frame.wait_reason, occurrence_id: frame.occurrence_id, event_id: `call_${state.record.revision}` };
-      const changed = await dispatch(transition, { expectedSha256: state.record.instance_sha256, write });
-      return { kind: "call", status: changed.cursor.status, ...changed,
-        transition: { ...transition, result_sha256: changed.record.instance_sha256 } };
-    },
-    apply(transition, { expectedSha256, write }) {
-      if (write !== true || !/^[a-f0-9]{64}$/.test(transition.result_sha256)) fail("STANDARD_HOST_CALL_EXACT_WRITE_REQUIRED");
-      return dispatch(transition, { expectedSha256, write, expectedResultSha256: transition.result_sha256 });
-    },
-  });
-}
+export { standardWorkflowCallPort };
 // The common reducer owns control flow. This adapter selects a port for the
 // cursor's ready leaf; it contains no standard-workflow routing decisions.
 export function createStandardWorkflowMixedHost({ configuration: suppliedConfiguration, modelSource = null, readSigningKey, authorize, humanSource, controlSource,
@@ -45,7 +26,7 @@ export function createStandardWorkflowMixedHost({ configuration: suppliedConfigu
   if (!processModels(model).some(component => component.nodes.some(node => node.kind === "operation"))) fail("STANDARD_PROCESS_MIXED_MODEL_REQUIRED");
   let native;
   const processAuthority = createStandardProcessAuthority({ configuration, model, modelSource, readSigningKey, humanSource, environment,
-    readProductSha256: () => nativeHost().preview().product_sha256,
+    readProductSha256: () => nativeHost().preview().product_sha256, readNativePreview: () => nativeHost().preview(),
     readProductSnapshot: () => readAgenticProductSnapshot(configuration.product_root, configuration.product_files) });
   function nativeHost() {
     return native ??= createJournaledNativeAllocation({ configuration, readSigningKey, environment, processAuthority, nativeAuthorizationSource }, { controllerFactory });
@@ -135,32 +116,20 @@ export function createStandardWorkflowMixedHost({ configuration: suppliedConfigu
     async step({ write = false, input = {}, authorization, signal, expectedInstanceSha256 = null, decisionSelected = false } = {}) {
       if (typeof write !== "boolean") fail("STANDARD_HOST_EXPLICIT_WRITE_REQUIRED");
       if (model.data_bindings && (checkShadowJson(input) || !input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).length)) fail("PROCESS_INPUT_OVERRIDE_FORBIDDEN");
-      const state = inspect(), cursor = state.cursor;
-      if (expectedInstanceSha256 !== null && state.record.instance_sha256 !== expectedInstanceSha256)
-        fail("STANDARD_ENTRY_PRECONDITIONS_CHANGED");
-      if (["COMPLETED", "FAILED", "CANCELLED"].includes(cursor.status)) return { kind: "terminal", ...state, written: false, status: cursor.status };
-      const call = cursor.occurrences.find(frame => frame.status === "WAITING" && ["call_entry", "call_return"].includes(frame.wait_reason));
-      if (call) return callTransition.step(state, call, write);
-      const ready = cursor.ready.map(id => cursor.occurrences.find(row => row.occurrence_id === id));
-      const operation = ready.find(frame => nodeFor(frame).kind === "operation")
-        // inspect() validates the entire cursor first. Ineligible occurrences
-        // cannot supply this pending operation and need no model lookup here.
-        ?? cursor.occurrences.find(frame => frame.status === "WAITING"
-          && ["blocked", "deferred"].includes(frame.operation?.receipt?.outcome) && nodeFor(frame).kind === "operation");
-      if (operation) {
-        if (operation.operation?.receipt?.outcome === "blocked") {
-          const id = operation.operation.intent.operation_id, record = operations.readJournal(id);
-          if (record.results.at(-1)?.output.observations?.reason_code === "STANDARD_PLAN_EXPIRED")
-            return { kind: "operation_reprepare_required", status: "WAITING", written: false, operation_id: id };
-        }
-        const preview = await operations.preview({ instanceId: configuration.instance_id, expectedSha256: state.record.instance_sha256,
-          occurrenceId: operation.occurrence_id, input, signal });
-        if (!write) return { kind: "operation_preview", status: cursor.status, written: false, preview };
+      const next = operations.prepareStep({ instanceId: configuration.instance_id, expectedInstanceSha256, input, signal, previewCall: !write });
+      if (next.terminal) return { kind: "terminal", ...next.state, written: false, status: next.state.cursor.status };
+      if (next.callPreview) return next.callPreview;
+      if (next.call) return callTransition.step(next.state, next.call, write);
+      if (next.expired) return { kind: "operation_reprepare_required", status: "WAITING", written: false, operation_id: next.expired };
+      if (next.preview) {
+        const preview = await next.preview;
+        if (!write) return { kind: "operation_preview", status: next.status, written: false, preview };
         if (preview.binding.id === "handoff_packet_publish" && preview.prepared.can_apply === false)
           return { kind: "operation_wait", status: "WAITING", written: false, preview };
         const staged = await operations.stage(preview, { write: true, expectedPreviewSha256: shadowHash(preview) });
         return finishOperation(staged.operation_id, signal);
       }
+      const { state, ready } = next, { cursor } = state;
       const pending = cursor.occurrences.filter(frame => nodeFor(frame).kind === "operation" && frame.status === "WAITING" && frame.operation && !frame.operation.receipt);
       const deterministic = pending.find(frame => bindings.get(nodeFor(frame).binding_ref).executor_kind !== "human");
       if (deterministic) {

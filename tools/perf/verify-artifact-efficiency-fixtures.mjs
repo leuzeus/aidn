@@ -122,18 +122,31 @@ try {
   });
   for (const reserved of [false,true]) {
     const queries=[];
-    const client={async query(sql){queries.push(sql);
+    const artifactId = '9007199254740993'; // PostgreSQL BIGINT, beyond the safe integer range.
+    let storedId;
+    const client={async query(sql,values){queries.push(sql);
       if(sql.includes('MAX(schema_version)'))return {rows:[{version:POSTGRES_RUNTIME_RELATIONAL_TARGET_SCHEMA_VERSION}]};
       if(sql.includes('SELECT DISTINCT scope_key'))return {rows:[{scope_key:'fixture-scope'}]};
       if(sql.includes('to_regclass'))return {rows:[{execution_runs:'aidn_shared.execution_runs'}]};
       if(sql.includes('SELECT run_id'))return {rows:reserved?[{run_id:'reserved'}]:[]};
-      if(sql.includes('v_materializable_artifacts'))return {rows:[{...initial,path:'notes.md',sha256,canonical_json:{duplicate:content}}]};
-      if(sql.includes('SELECT artifact_id'))return {rows:[{artifact_id:1}]};
+      if(sql.includes('v_materializable_artifacts'))return {rows:[{...initial,artifact_id:artifactId,path:'notes.md',sha256,canonical_json:{duplicate:content}}]};
+      const insert = sql.match(/INSERT INTO aidn_runtime\.artifacts \(([^)]+)\)/);
+      if (insert) storedId = values[insert[1].split(',').indexOf('artifact_id')];
       return {rows:[]};
     }};
     const request={path:'notes.md',replacements,expectedSha256:sha256};
-    if(reserved){await assert.rejects(executePostgresArtifactCommand(client,['fixture-scope'],'replace',request),/EXECUTION_SCOPE_RESERVED/);assert(!queries.some(q=>q.startsWith('INSERT')));assert.equal(queries.at(-1),'ROLLBACK');}
-    else {const result=await executePostgresArtifactCommand(client,['fixture-scope'],'replace',request);assert(result.content.includes('VERIFYING'));assert.equal(queries.filter(q=>q.includes('v_materializable_artifacts')).length,1);assert.equal(queries.at(-1),'COMMIT');}
+    if (reserved) {
+      await assert.rejects(executePostgresArtifactCommand(client, ['fixture-scope'], 'replace', request), /EXECUTION_SCOPE_RESERVED/);
+      assert(!queries.some(q => q.includes('INSERT INTO')));
+      assert.equal(queries.at(-1), 'ROLLBACK');
+    } else {
+      const result = await executePostgresArtifactCommand(client, ['fixture-scope'], 'replace', request);
+      assert(result.content.includes('VERIFYING'));
+      assert.equal(queries.filter(q => q.includes('v_materializable_artifacts')).length, 1);
+      assert(!queries.some(q => q.includes('SELECT artifact_id') || q.includes('MAX(artifact_id)')));
+      assert.equal(storedId, artifactId);
+      assert.equal(queries.at(-1), 'COMMIT');
+    }
     assert(queries.indexOf('LOCK TABLE aidn_runtime.artifacts IN SHARE ROW EXCLUSIVE MODE')<queries.findIndex(q=>q.includes('pg_advisory_xact_lock')));checks++;
   }
   check('overlapping occurrences and oversized replacement sets fail closed', () => {

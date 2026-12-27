@@ -377,6 +377,30 @@ function composition(m = model(), { stateMode = "dual", resultTimeoutMs = 1000 }
 }
 try {
   await verifyProcessDataFixtures(check);
+  await check("initial preview uses one local observation and a write rechecks authority", () => {
+    const m = model(), { store, state } = composition(m, { stateMode: "db-only" });
+    let reads = 0, changeAt = 0;
+    const service = createAgenticProcessService({ store, readAuthority() {
+      const value = structuredClone(state.authority);
+      if (++reads === changeAt) value.model_sha256 = "0".repeat(64);
+      return value;
+    } });
+    const input = { instanceId: "fixture", model: m };
+    const preview = service.initialize(input);
+    assert.equal(preview.written, false);
+    assert.equal(reads, 1);
+    changeAt = reads + 1;
+    assert.throws(() => service.initialize(input), { code: "PROCESS_AUTHORITY_CHANGED" });
+    assert.throws(() => service.initialize({ ...input, expectedResultSha256: "0".repeat(64) }), { code: "PROCESS_PREVIEW_CHANGED" });
+    const write = { ...input, write: true, expectedResultSha256: preview.record.instance_sha256 };
+    changeAt = reads + 2;
+    assert.throws(() => service.initialize(write), { code: "PROCESS_AUTHORITY_CHANGED" });
+    assert.equal(store.read(input.instanceId).record, null);
+    const created = service.initialize(write);
+    assert.equal(created.written, true);
+    assert.deepEqual(created.record, preview.record);
+    assert.deepEqual(created.cursor, preview.cursor);
+  });
   for (const stateMode of ["dual", "db-only"]) await check("V2 XML event/loop/collection/calls use canonical authorities and deterministic simulation: " + stateMode, async () => {
     const m = extendedModel(), c = composition(m, { stateMode });
     assert.equal(c.initialize(false).written, false);

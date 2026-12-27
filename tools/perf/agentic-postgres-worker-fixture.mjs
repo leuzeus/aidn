@@ -27,16 +27,18 @@ try {
     }
     if (sql.startsWith("SELECT artifact_id FROM")) return { rows: working.artifacts.filter(row => row.scope_key === values[0] && row.path === values[1]).map(row => ({ artifact_id: row.artifact_id })) };
     if (sql.startsWith("SELECT COALESCE(MAX(artifact_id)")) return { rows: [{ id: working.artifacts.length + 1 }] };
-    const insert = sql.match(/^INSERT INTO aidn_runtime\.([a-z_]+) \(([^)]+)\)/);
-    if (insert) {
-      const [, table, columns] = insert;
+    const inserts = [...sql.matchAll(/INSERT INTO aidn_runtime\.([a-z_]+) \(([^)]+)\)/g)];
+    let saved;
+    for (const [, table, columns] of inserts) {
       if (state.failBlob && table === "artifact_blobs") throw Error("ARTIFACT_POSTGRES_COMMAND_FAILED");
-      const row = Object.fromEntries(columns.split(",").map((key, index) => [key.trim(), values[index]]));
+      const row = Object.fromEntries(columns.split(",").map((key, index) =>
+        [key.trim(), table === "artifact_blobs" ? saved[key.trim()] : values[index]]));
+      if (table === "artifacts") saved = row;
       if (!working[table]) throw Error("ARTIFACT_FIXTURE_UNKNOWN_TABLE");
       const existing = working[table].findIndex(item => item.scope_key === row.scope_key && (table === "artifacts" ? item.path === row.path : item.artifact_id === row.artifact_id));
       if (existing < 0) working[table].push(row); else working[table][existing] = row;
-      return { rows: [] };
     }
+    if (inserts.length) return { rows: [] };
     throw Error("ARTIFACT_FIXTURE_UNSUPPORTED_QUERY");
   } };
   const resolution = resolveEffectiveRuntimePersistence({ targetRoot: request.targetRoot });

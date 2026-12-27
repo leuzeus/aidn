@@ -1,3 +1,4 @@
+import { readFixtureActivityDiagnostic } from "./agentic-native-rpc-fixture-lib.mjs";
 import { verifyCycleClosureExecution } from "./cycle-closure-fixture-lib.mjs";
 import { configureCyclePreworkFixture, preworkPlanningContext, preworkPlanningReport } from "./standard-cycle-prework-native-fixture-lib.mjs";
 import { cycleAuditProposal } from "./cycle-audit-fixture-lib.mjs";
@@ -236,7 +237,7 @@ export async function verifyCyclePlanExecution(check, { mixedFixture, bootstrapM
         finally { store.close(); }
       }
       return { ...grant, authorized: allowed };
-    }, async answer({ params }) { const observed = JSON.parse(params.input[0].text.split("\n").at(-1));
+    }, async answer({ params }) { const observed = readFixtureActivityDiagnostic(params.input[0].text);
       if (objectiveCompletion && observed.context.contract_version === "standard-drift-context.v2") return { outcome: "completed", summary: "Exact terminal context diagnostic fixture", report: {
         contract_version: "standard-drift-report.v1", context_sha256: observed.context_sha256, original_objective: observed.context.original_objective,
         current_objective: observed.context.original_objective, drift_level: "none", objective_changed: false, changes: [], keep: ["Exact scope"], discard: [],

@@ -38,18 +38,73 @@ await check("creation, missing ownership and unknown output fields cannot select
   assert.equal(selectStandardEntry(parameters,missing).outcome,"blocked");
   const invented=selectStandardEntry(parameters,entry,continuation);invented.approved=true;assert.throws(()=>assertStandardEntrySelection(invented));
 });
-await check("the fixed provider reads the pinned parameters and rechecks process identity after admission",async()=>{
-  let revision="a".repeat(64),calls=0,change=false;
-  const record={instance_id:"entry-fixture",instance_sha256:revision,initial_parameters:structuredClone(parameters)};
-  const provider=createStandardOperationProvider({entryContinuation:async()=>continuation,reviewEffects:new Map(),current:()=>({record:{...record,instance_sha256:revision}}),
-    operations:{async admitCycleEntry(input){calls++;assert.equal(input.session_id,"S001");if(change)revision="b".repeat(64);return ownedResumeSourceContractFixture().source.output;}},
-    fail:code=>{throw Object.assign(Error(code),{code});}});
-  const operation=provider.operations.find(row=>row.binding.id==="workflow_entry_select");
-  assert.equal(operation.binding.effect_class,"read-only");
-  assert.equal((await operation.prepare({state:{record},input:{}})).facts.owned_cycle_continuation_requested,true);assert.equal(calls,1);
-  change=true;await assert.rejects(operation.dispatch({state:{record}}),{code:"STANDARD_ENTRY_PROCESS_CHANGED"});
-  revision=record.instance_sha256;record.initial_parameters={};change=false;
-  assert.equal((await operation.prepare({state:{record},input:{}})).facts.owned_cycle_continuation_requested,false);assert.equal(calls,2);
+await check("ordinary session entry verifies the instance once per preview or dispatch", async () => {
+  for (const initial_parameters of [{}, { entry_point: "session" }]) {
+    const record = { instance_id: "session-entry", instance_sha256: "a".repeat(64), initial_parameters };
+    let reads = 0, revision = record.instance_sha256;
+    const provider = createStandardOperationProvider({
+      reviewEffects: new Map(),
+      current(id) {
+        assert.equal(id, record.instance_id);
+        reads++;
+        return { record: { ...record, instance_sha256: revision } };
+      },
+      operations: { admitCycleEntry() { assert.fail("session entry cannot admit a cycle"); } },
+      entryContinuation() { assert.fail("session entry cannot resume a cycle"); },
+      fail(code) { throw Object.assign(Error(code), { code }); },
+    });
+    const operation = provider.operations.find(row => row.binding.id === "workflow_entry_select");
+    const context = { state: { record } }, expected = selectStandardEntry(initial_parameters);
+    assert.deepEqual(await operation.prepare(context), expected);
+    assert.equal(reads, 1);
+    revision = "b".repeat(64);
+    await assert.rejects(operation.dispatch(context), { code: "STANDARD_ENTRY_PROCESS_CHANGED" });
+    assert.equal(reads, 2);
+    revision = record.instance_sha256;
+    assert.deepEqual(await operation.dispatch(context), expected);
+    assert.equal(reads, 3);
+    revision = "c".repeat(64);
+    await assert.rejects(operation.dispatch({ ...context, claimed: {} }), { code: "STANDARD_HOST_PROCESS_CHANGED" });
+    assert.equal(reads, 4);
+  }
+});
+await check("owned entry rechecks the instance after admission and after continuation", async () => {
+  const record = { instance_id: "entry-fixture", instance_sha256: "a".repeat(64), initial_parameters: structuredClone(parameters) };
+  let revision = record.instance_sha256, changeAt, admissions = 0, continuations = 0;
+  const provider = createStandardOperationProvider({
+    reviewEffects: new Map(),
+    current: () => ({ record: { ...record, instance_sha256: revision } }),
+    operations: {
+      async admitCycleEntry(input) {
+        admissions++;
+        assert.equal(input.session_id, "S001");
+        if (changeAt === "admission") revision = "b".repeat(64);
+        return ownedResumeSourceContractFixture().source.output;
+      },
+    },
+    async entryContinuation() {
+      continuations++;
+      if (changeAt === "continuation") revision = "c".repeat(64);
+      return continuation;
+    },
+    fail(code) { throw Object.assign(Error(code), { code }); },
+  });
+  const operation = provider.operations.find(row => row.binding.id === "workflow_entry_select");
+  const context = { state: { record }, input: {} };
+  assert.equal(operation.binding.effect_class, "read-only");
+  assert.equal((await operation.prepare(context)).facts.owned_cycle_continuation_requested, true);
+  assert.equal(admissions, 1);
+  changeAt = "admission";
+  await assert.rejects(operation.dispatch(context), { code: "STANDARD_ENTRY_PROCESS_CHANGED" });
+  assert.equal(continuations, 1);
+  revision = record.instance_sha256;
+  changeAt = "continuation";
+  await assert.rejects(operation.prepare(context), { code: "STANDARD_ENTRY_PROCESS_CHANGED" });
+  assert.equal(continuations, 2);
+  revision = record.instance_sha256;
+  record.initial_parameters = {};
+  assert.equal((await operation.prepare(context)).facts.owned_cycle_continuation_requested, false);
+  assert.equal(admissions, 3);
 });
 await (await import("./standard-validation-layout-fixture-lib.mjs")).verifyStandardValidationLayout({check});
 console.log(JSON.stringify({status:"PASS",checks:checks.length,scope:"ENTRY_SELECTION_CONTRACT_AND_CONTROLLED_PROVIDER",native_calls:0,public_cli:"NOT_RUN",p0:false}));

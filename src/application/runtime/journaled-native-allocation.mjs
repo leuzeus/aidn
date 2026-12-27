@@ -29,8 +29,8 @@ const json = file => { const data = readAgentRunFile(file, { json: false, maxByt
 export function createJournaledNativeAllocation({ configuration, readSigningKey, environment = process.env, controlSource, processAuthority, nativeAuthorizationSource }, { controllerFactory } = {}) {
   if (checkShadowJson(configuration)) fail("NATIVE_ALLOCATION_CONFIGURATION_INVALID");
   const config = structuredClone(configuration), configurationSha = shadowHash(config);
-  const { executor, stateMode } = composeProjectAgenticProcessExecution(config, { environment, processAuthority });
-  const preview = executor.preview();
+  const { executor, stateMode, journalIdentity } = composeProjectAgenticProcessExecution(config, { environment, processAuthority, forJournal: true });
+  const preview = journalIdentity ?? executor.preview();
   const model = json(config.model.path).value;
   if (model.contract_version !== "agentic-process-model.v2") fail("NATIVE_ALLOCATION_PROFILE_UNSUPPORTED");
   const signer = createOperationJournalSigner(readSigningKey);

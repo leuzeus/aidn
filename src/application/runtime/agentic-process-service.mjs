@@ -21,15 +21,18 @@ export function createAgenticProcessService({ store, readAuthority, readBinding,
     if (!expectedSha256 || previous.record.instance_sha256 !== expectedSha256) fail("PROCESS_REVISION_CONFLICT");
     return previous;
   }
-  function authority(instance) {
-    let observed;
-    try { observed = readAuthority(); } catch { fail("PROCESS_AUTHORITY_UNAVAILABLE"); }
+  function observeAuthority() {
+    try { return readAuthority(); } catch { fail("PROCESS_AUTHORITY_UNAVAILABLE"); }
+  }
+  function authority(instance, observed = observeAuthority()) {
     if (observed?.scope_id !== instance.scope_id || observed.model_sha256 !== instance.model_sha256
       || !observed.policy_pins || shadowHash(observed.policy_pins) !== shadowHash(instance.policy_pins)) fail("PROCESS_AUTHORITY_CHANGED");
   }
-  function commit(instance, previous, write, expectedResultSha256) {
+  function commit(instance, previous, write, expectedResultSha256, initialAuthority) {
     if (typeof write !== "boolean") fail("PROCESS_EXPLICIT_WRITE_REQUIRED");
-    authority(instance);
+    // Only the initial preview follows pure, synchronous construction.
+    // Every write and every later transition takes its own fresh observation.
+    authority(instance, write ? undefined : initialAuthority);
     if (expectedResultSha256 != null && expectedResultSha256 !== instance.instance_sha256) fail("PROCESS_PREVIEW_CHANGED");
     if (!write || instance.instance_sha256 === previous.record?.instance_sha256)
       return { written: false, record: instance, cursor: inspectAgenticProcess(instance) };
@@ -156,11 +159,10 @@ export function createAgenticProcessService({ store, readAuthority, readBinding,
     initialize({ instanceId, model, facts = {}, parameters, write = false, expectedResultSha256 = null }) {
       const previous = store.read(instanceId);
       if (previous.record) fail("PROCESS_INSTANCE_ALREADY_EXISTS");
-      let observed;
-      try { observed = readAuthority(); } catch { fail("PROCESS_AUTHORITY_UNAVAILABLE"); }
+      const observed = observeAuthority();
       if (!observed?.policy_pins || !observed.scope_id) fail("PROCESS_AUTHORITY_UNAVAILABLE");
       const instance = createAgenticProcess({ instanceId, model, facts, parameters, scopeId: observed.scope_id, policyPins: observed.policy_pins });
-      return commit(instance, previous, write, expectedResultSha256);
+      return commit(instance, previous, write, expectedResultSha256, observed);
     },
     // A timer/message is delivered by the trusted host, not polled by an agent.
     // Model JSON cannot choose its event adapter or authenticate a sender.
