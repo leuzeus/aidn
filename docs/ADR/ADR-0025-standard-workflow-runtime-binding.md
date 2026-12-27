@@ -5702,6 +5702,20 @@ Native allocation budgets and accepted business decisions remain unchanged.
 
 ### Retained work after a recovered validation launch
 
+The recovery observer identifies the first check by the authenticated plan
+digest and test reference. A protected supervisor directory can retain results
+from earlier plans. It admits at most 64 distinct earlier Native result
+manifests of up to 64 checks each. Each must have passed and match the journal
+one to one by invocation, request, controller proof and child termination.
+All earlier checks must have closed before the current intent. Time alone
+cannot establish identity. The observer refuses a second current launch,
+incomplete history or unexplained evidence. The startup evidence digest binds
+the ordered witnesses and prior manifest hashes when history exists. The
+observer rereads directory membership and file hashes at every write fence.
+The original single-launch evidence digest is preserved for an empty history.
+Historical results establish attribution only. Continuation uses a fresh
+qualified evidence directory and runs current validation.
+
 `parameters.entry_point.kind=retained_validation` names the completed launch
 recovery operation and the pinned original resolved configuration. It starts a
 new technical instance for the same owned COMMITTING session/cycle. The original

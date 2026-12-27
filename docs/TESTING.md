@@ -8704,7 +8704,10 @@ refuses missing, altered or truncated diagnostics, child/membership output and
 contradictory Job, request, binary and incarnation evidence. Reconstruction covers
 the first check of a seven-check plan with an unchanged full launcher hash;
 later checks, changed launchers, unmatched requests and plans outside the profile
-bounds refuse. These are offline evidence checks, not a Windows setup launch.
+bounds refuse. The shared journal case pairs an interrupted first launch with
+seven earlier completed checks. Negative cases cover missing, duplicate,
+concurrent and unrelated launches, uncertain reads and mismatched manifests,
+requests and process witnesses. These checks use offline evidence.
 The second uses controlled persistence/process ports to exercise exact
 preview, signed evidence, active-owner refusal, subject drift, completed replay
 and nine interruption boundaries, retaining prior attempts and one retirement.
