@@ -1,5 +1,11 @@
 # 05 Local-First Shared Runtime
 
+Retained reopening acceptance uses the original instance, signing key,
+project binding and configured local or PostgreSQL artifact store. Control
+and admission records, the lease and the instance event use their ordinary
+guarded writers. The business documents and the two prior journal results
+remain unchanged. The historical host exposes no dispatch or Native worker.
+
 The cycle close writer carries its exact lock assertion through the live
 retained verification read. A preview still requires an idle owner. After
 confirmed closure the terminal checkpoint verifies the pinned historical

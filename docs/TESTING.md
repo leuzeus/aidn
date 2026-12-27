@@ -1085,6 +1085,16 @@ component rerun never rewrites their original deadline, exit or UNKNOWN effect.
 
 ## Bounded correction acceptance history
 
+The composition fixture also checks the closed retained reopening reference
+and the exact UNKNOWN then confirmed sequence. Reject missing, additional,
+reordered and changed results and an unrelated intent. For a versioned
+qualification, preserve the original resolved execution and waiting revision.
+Verify denial of a stale action, Native authorization, a foreign instance or
+receipt, extra fields and any attempt to redispatch. Compare the signed journal,
+document versions and transaction counters before and after acceptance.
+Require exactly one additional process event for the confirmed receipt.
+The offline fixture alone cannot prove a real cross-version acceptance.
+
 Run `node tools/perf/verify-standard-pr-correction-reopen-fixtures.mjs --mode=dual`
 for the cold disposition case, or run
 `node tools/perf/verify-standard-pr-correction-reopen-disposition-fixtures.mjs`
