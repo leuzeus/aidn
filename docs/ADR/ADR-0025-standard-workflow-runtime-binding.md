@@ -1,5 +1,28 @@
 # ADR-0025 — Typed host operations in the common process IR
 
+## Acceptance of a confirmed reopening across implementations
+
+A change to evidence storage changes the published operation pins. At a
+waiting `session_pr_correction_reopen` the old process may already have an
+accepted UNKNOWN followed by one confirmed journal receipt for the same
+intent. The host can accept that second receipt through a dedicated, explicit
+`retained_reopen_acceptance` request. It must preserve the original process
+identity, model, scope, event history and business postimages.
+
+Read the original resolved execution and model as data. Authenticate both
+against the signed operation preview and retained catalog. Require the same
+execution inputs, skill contents and operation descriptors except for the
+historical implementation digest. Validate all component pins, signed history,
+closed Native checkpoints, product and current implementation. Use historical
+bindings only to authenticate the old events. No old code is loaded.
+
+The restricted host exposes only inspection and acceptance of that operation.
+Require a fresh exact action under the current implementation, current
+disposition authorization, the original retired owner, new inventory, lease,
+provider and postimage checks, then the ordinary reducer and instance CAS.
+No permission transfers to dispatch, a new cycle, a reply, merge or Native
+allocation. A repeated request at the advanced revision fails closed.
+
 ## Accepted merge consent across a versioned continuation
 
 A new technical instance may continue an ordinary session immediately after

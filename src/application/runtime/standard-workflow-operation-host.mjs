@@ -1293,7 +1293,10 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     readCurrent: id => current(id).record }) : null;
   function assertCurrentBindings() {
     for (const component of processModels(model)) for (const node of component.nodes.filter(node => node.kind === "operation")) {
-      const operation = providers.resolve(node.binding_ref, component.operation_pins[node.binding_ref]);
+      const digest = component.operation_pins[node.binding_ref];
+      const operation = processAuthority?.reopenHistory
+        ? processAuthority.reopenHistory.checkBinding(node.binding_ref, digest)
+        : providers.resolve(node.binding_ref, digest);
       if (node.reliability) assertOperationReliability(node.reliability, operation.reliability);
     }
   }
@@ -1391,7 +1394,8 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
         || shadowHash(preview.input) !== shadowHash(preview.prepared.plan.input)) fail("STANDARD_HOST_PREVIEW_INVALID");
     }
     assertStandardResolvedPreview(preview, model);
-    providers.resolve(preview.binding.id, shadowHash(preview.binding));
+    if (processAuthority?.reopenHistory) processAuthority.reopenHistory.checkBinding(preview.binding.id, shadowHash(preview.binding));
+    else providers.resolve(preview.binding.id, shadowHash(preview.binding));
     return preview;
   }
   function retained(id) {
@@ -1501,6 +1505,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
         if (!record.results.some(row => shadowHash(row.receipt) === shadowHash(receipt)) || shadowHash(record.intent) !== shadowHash(intent)) fail("PROCESS_OPERATION_RESULT_NOT_AUTHENTICATED");
         return { outcome: "verified", authority_id: receipt.authority_id, receipt_sha256: shadowHash(receipt), intent_sha256: shadowHash(intent) };
       }
+      if (processAuthority?.reopenHistory) fail("STANDARD_RETAINED_REOPEN_DISPOSITION_REQUIRED");
       const recovery = postMergeRecoveryResult(record);
       if (recovery) {
         if (shadowHash(recovery.receipt) !== shadowHash(receipt) || shadowHash(record.intent) !== shadowHash(intent))
@@ -1554,6 +1559,10 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
   } : undefined;
   service = createAgenticProcessService({ store, readAuthority, operationAuthority: authority, controlAuthority, now, authorityTimeoutMs: 5000,
     async operationCommitGuard({ instance, intent, receipt, signal }) {
+      if (processAuthority?.reopenHistory) {
+        processAuthority.reopenHistory.checkAcceptance(instance, intent, receipt);
+        return;
+      }
       if (!['cycle_closure_decision', 'baseline_promotion_decision', 'session_closure_decision', 'session_branch_integration_decision'].includes(intent.binding_ref)) return;
       const record = retained(intent.operation_id).record;
       if (shadowHash(record.intent) !== shadowHash(intent) || !record.results.some(row => shadowHash(row.receipt) === shadowHash(receipt)))
@@ -2401,6 +2410,7 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
       const index = selectedReceiptId === undefined ? record.results.length - 1 : record.results.findIndex(row => row.receipt.receipt_id === selectedReceiptId);
       const receipt = record.results[index]?.receipt;
       if (!receipt) fail("PROCESS_OPERATION_RECEIPT_UNAVAILABLE");
+      processAuthority?.reopenHistory?.checkAcceptance(state.record, record.intent, receipt);
       if (state.record.events.some(event => event.kind === "operation_result" && shadowHash(event.receipt) === shadowHash(receipt))) {
         const retired = await disposition.retireAcceptedControl(id, receipt, { signal });
         return { ...state, ...retired };
@@ -2455,5 +2465,13 @@ export function createStandardWorkflowOperationHost({ targetRoot, environment = 
     current_dispatch_id: activeDispatches.has(dispatchContext.getStore()) ? dispatchContext.getStore() : null,
     active_dispatches: Object.freeze([...activeDispatches.values()].map(row => Object.freeze({ ...row }))),
     snapshot_only: true, complete_resource_closure: false, permits_effects: false, permits_handoff: false, written: false });
+  if (processAuthority?.reopenHistory) {
+    const only = fn => (id, options) => {
+      if (id !== processAuthority.reopenHistory.operationId) fail("STANDARD_RETAINED_REOPEN_CHANGED");
+      return fn(id, options);
+    };
+    return Object.freeze({ inspect: operationHost.inspect, readJournal: only(operationHost.readJournal),
+      prepareOperationDisposition: only(operationHost.prepareOperationDisposition), accept: only(operationHost.accept) });
+  }
   return Object.freeze(operationHost);
 }

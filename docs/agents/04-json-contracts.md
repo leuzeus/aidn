@@ -1,5 +1,14 @@
 # 04 JSON Contracts
 
+The optional closed `retained_reopen_acceptance` field on
+`standard-workflow-execution.v1` identifies the original resolved execution
+by path and SHA-256, the waiting instance digest, operation ID and confirmed
+receipt digest. This is an explicit acceptance-only request. The existing
+`operation_disposition_accept` payload binds the journal and receipt. Its
+action context binds the current configuration and request, plus prior model,
+execution, closed Native journal and product digests. A prior action cannot be
+used as consent. The original request without this field keeps its semantics.
+
 Retained session-checkpoint entry v2 names an accepted checkpoint in a
 `retained_validation` continuation, before any final-hook intent. It pins the
 original configuration and instance, writer, checkpoint and original validation

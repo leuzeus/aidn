@@ -6,6 +6,7 @@ import { shadowHash } from "../../core/workflow/shadow-json.mjs";
 // their separately retained build-lock/installed-version pins. npm distributions
 // exclude package-lock.json; direct code pins must use distributed assets only.
 const files = [
+  "src/application/runtime/standard-retained-reopen-acceptance.mjs",
   'src/application/runtime/standard-accepted-session-start.mjs',
   'src/application/runtime/standard-accepted-session-checkpoint-source.mjs',
   'src/core/workflow/standard-accepted-session-checkpoint.mjs',
