@@ -50,8 +50,8 @@ if (process.argv[2] === "--accept") {
   const changed = structuredClone(assets.catalog); changed.scope.complete_standard_workflow = true;
   assert.throws(() => assertStandardWorkflowComponentCatalog(changed, assets.model), { code: "STANDARD_STARTUP_CATALOG_INVALID" });
   pass("distributed cycle component is pinned, deterministic and explicitly incomplete as a standard workflow");
-  const cases = { files: ["files", "COMMITTING"], dual: ["dual", "COMMITTING"], "db-only": ["db-only", "COMMITTING"],
-    exploring: ["db-only", "EXPLORING"], partial: ["db-only", "COMMITTING", true], "checkpoint-partial": ["files", "COMMITTING", false, true] };
+  const cases = { dual: ["dual", "COMMITTING"], "db-only": ["db-only", "COMMITTING"],
+    exploring: ["db-only", "EXPLORING"], partial: ["db-only", "COMMITTING", true], "checkpoint-partial": ["dual", "COMMITTING", false, true] };
   const selectedCase = process.argv[2] === "--db-only" ? "db-only" : process.argv[2]?.startsWith("--case=") ? process.argv[2].slice(7) : null;
   if (process.argv.length > 3 || process.argv[2] && selectedCase === null || selectedCase !== null && !Object.hasOwn(cases, selectedCase)) throw Error("STANDARD_CYCLE_FIXTURE_ARGUMENT_INVALID");
   const modes = selectedCase === null ? Object.values(cases) : [cases[selectedCase]];
@@ -70,6 +70,7 @@ if (process.argv[2] === "--accept") {
     const parameters = { cycle: requestedCycle };
     let host = open(root, keyFile), initial = host.initialize({ instanceId: "cycle", parameters });
     host.initialize({ instanceId: "cycle", parameters, write: true, expectedResultSha256: initial.record.instance_sha256 });
+    const coldCheckpointCase = mode === "dual" && !checkpointPartial;
     const label = `${mode}/${selectedMode}${partial ? "/partial" : checkpointPartial ? "/checkpoint-partial" : ""}`;
     async function execute(nodeId, expectedOutcome = "completed") {
       const state = host.inspect("cycle"), frame = state.cursor.occurrences.find(row => state.cursor.ready.includes(row.occurrence_id))
@@ -88,7 +89,7 @@ if (process.argv[2] === "--accept") {
         assert.equal(git(root, "branch", "--show-current"), cycle.base_branch);
       }
       const staged = await host.stage(preview, { write: true, expectedPreviewSha256: shadowHash(preview) });
-      const coldCheckpoint = nodeId === "checkpoint" && expectedOutcome === "completed" && mode === "files" && !checkpointPartial;
+      const coldCheckpoint = nodeId === "checkpoint" && expectedOutcome === "completed" && coldCheckpointCase;
       const dispatched = coldCheckpoint ? JSON.parse(execFileSync(process.execPath, [here, "--dispatch-checkpoint", root, keyFile, staged.operation_id],
         { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 90000, windowsHide: true })) : await host.dispatch(staged.operation_id, { write: true });
       const diagnostic = dispatched.receipt.outcome === expectedOutcome ? null
@@ -180,7 +181,7 @@ if (process.argv[2] === "--accept") {
       assertAuthorized() { throw Object.assign(new Error("fixture grant refused"), { code: "FIXTURE_GRANT_REFUSED" }); }, assertCurrent() {} }),
       error => error.code === "FIXTURE_GRANT_REFUSED" && error.effect_status === "no_effect");
     assert.deepEqual(eventBytes(), beforeHook); assert.equal(business.ownerPending(), false);
-    if (mode === "files" && !checkpointPartial) {
+    if (coldCheckpointCase) {
       const branch = git(root, "branch", "--show-current");
       try {
         await assert.rejects(operations.finalizeCycleCheckpoint(checkpointPlan, { write: true, expectPlan: checkpointPlan.plan_sha256,
